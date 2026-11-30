@@ -322,7 +322,6 @@
     if (mant.precioTotal > 0) filas.push([traducirDinamico(mant.label), '+' + eur2(mant.mensual) + ' ' + L('/ mes')]);
     else if (mant.free) filas.push([traducirDinamico(mant.label), L('Incluido gratis')]);
     if (flex) filas.push([L('Cuota final mes') + ' ' + CV2.meses + ' (' + Math.round(CV2.km / 1000) + '.000 ' + L('km/año') + ')', eur2(res.vr)]);
-    filas.push([L('Precio total a plazos'), eur2(totalConMant), 'total']);
 
     const claves = [[L('Plazo'), meses], [L('Entrada'), eur(CV2.entrada)], [L('T.I.N.'), pct(rules.tinFinal)]];
     if (flex) claves.push([L('Cuota final mes') + ' ' + CV2.meses, eur2(res.vr), 'fuerte']);
@@ -360,7 +359,6 @@
         [L('T.I.N. fijo'), pct(tin), 'sep'],
         [L('Nº de cuotas'), meses + ' ' + L('meses')],
         [L('Cuota mensual'), eur2(cuota) + ' ' + L('/ mes')],
-        [L('Precio total a plazos'), eur2(total), 'total'],
       ],
       legal,
     };
@@ -388,7 +386,6 @@
         [L('T.I.N. fijo'), pct(tin), 'sep'],
         [L('Nº de cuotas'), meses + ' ' + L('meses')],
         [L('Cuota mensual'), eur2(cuota) + ' ' + L('/ mes')],
-        [L('Precio total a plazos'), eur2(total), 'total'],
       ],
       legal,
       disponible: t.disponible,

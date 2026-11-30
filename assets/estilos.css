@@ -657,6 +657,17 @@ img { max-width: 100%; display: block; }
   display: block; text-align: center; text-decoration: none; background: var(--rd-red);
   color: #fff; font-weight: 700; font-size: 14px; padding: 11px 0; border-radius: 10px;
 }
+/* Modo asesor en la portada: sin «Destacados» ni reseñas y con la imagen de inicio minimizada, para tener la barra de búsqueda y los coches a la vista de entrada. */
+html.rd-asesor .rd-featured-strip, html.rd-asesor .rd-resenas { display: none !important; }
+html.rd-asesor .rd-hero { height: 96px; background-attachment: scroll; background-position: center 45%; }
+html.rd-asesor .rd-hero-copy { padding: 22px 0 0 28px; max-width: none; }
+html.rd-asesor .rd-hero-eyebrow, html.rd-asesor .rd-hero p { display: none; }
+html.rd-asesor .rd-hero h1 br { display: inline-block; width: .3em; }
+html.rd-asesor .rd-hero h1 { font-size: 26px; margin: 0; line-height: 1.05; letter-spacing: 0; }
+html.rd-asesor .rd-hero-bar { bottom: 20px; right: 28px; width: auto; padding: 8px 14px; display: flex; align-items: center; gap: 14px; }
+html.rd-asesor .rd-hero-count { margin: 0; }
+html.rd-asesor .rd-hero-cta { display: none; }
+@media (max-width: 640px) { html.rd-asesor .rd-hero { height: 80px; } html.rd-asesor .rd-hero-copy { padding: 14px 0 0 16px; } html.rd-asesor .rd-hero h1 { font-size: 20px; } html.rd-asesor .rd-hero-bar { display: none; } }
 #rd-catalogo-inicio { scroll-margin-top: 100px; }
 @media (max-width: 640px) {
   .rd-hero { height: 460px; background-attachment: scroll; }

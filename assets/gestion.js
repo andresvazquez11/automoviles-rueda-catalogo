@@ -29,6 +29,14 @@
     else if (/^alta/.test(e)) o.push(['ambar', '🟠 <b>Alta:</b> aún no está disponible ni publicado; puede estar reservado fuera de la web.']);
     else if (/disponible/.test(e)) o.push(['verde', '🟢 <b>Disponible para la venta.</b>']);
     else if (/reacond/.test(e)) o.push(['azul', '🔧 <b>En reacondicionamiento.</b>']);
+    var x = r.x || {};
+    if (x.atencion === true) {   // el Excel solo trae Sí/No: se deduce lo probable con los demás datos
+      var m = [];
+      if (!x.f_disp) m.push('aún sin fecha de disponibilidad');
+      if (x.pub_marca === false) m.push('sin publicar en la web de la marca');
+      if (!(r.compra > 1000)) m.push('sin precio de compra'); if (!(r.venta > 1000)) m.push('sin precio de venta');
+      o.push(['ambar', '⚠ <b>El sistema de la marca lo marca como «requiere atención».</b> El Excel no dice el motivo (solo se ve en el sistema de la marca). Es un coche a medio preparar' + (m.length ? ': ' + m.join(', ') : '') + '. Suele ser un trámite pendiente (documentación, datos o fecha de disponibilidad).']);
+    }
     if (d != null && d < 0) o.push(['ambar', '⏳ <b>Aún no se puede vender como ocasión:</b> faltan ' + Math.round(-d) + ' días (la marca exige 3 meses desde la matriculación). Algunos se venden igual.']);
     return o.map(function (a) { return '<div class="rd-gest-aviso ' + a[0] + '">' + a[1] + '</div>'; }).join('');
   }

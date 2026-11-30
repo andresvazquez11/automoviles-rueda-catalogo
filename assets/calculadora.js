@@ -1095,7 +1095,7 @@ function cv2BuildWaLink(res, rules, mantInfo, cuotaTotal) {
     msg += `📅 *CUOTA TOTAL: ${cv2Fmt2(cuotaTotal)} €/mes*\n`;
   }
   const totalConMant = Math.round(((res.total || 0) + (mantInfo ? mantInfo.precioTotal : 0)) * 100) / 100;
-  msg += `💰 Total a plazos: *${cv2Fmt2(totalConMant)} €*\n`;
+  // (el «total a plazos» no se envía al cliente: asusta; sigue visible en la pantalla del asesor)
   msg += `━━━━━━━━━━━━━━━\n`;
   msg += `_Cálculo orientativo. Condiciones exactas con ${ASESOR.nombreCorto} · ${ASESOR.telefonoDisplay}_`;
   const waEl = document.getElementById('cv2-btn-wa');
