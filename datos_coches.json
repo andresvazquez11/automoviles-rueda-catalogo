@@ -846,10 +846,10 @@
     "km": "10.831",
     "fecha": "02/2026",
     "cambio": "Automático",
-    "color": "",
+    "color": "Gris",
     "precio": "22.900",
     "ubicacion": "Málaga",
-    "estado": "No disponible",
+    "estado": "Retirado",
     "url": "/esp/concesionario-seat-automoviles-rueda/seat-leon-gasolina-150-cv-del-2026-en-malaga/209661993",
     "equipamiento": [
       "Sistema de cierre y arranque sin llave \"Keyless Advanced\" sin cierre de seguridad",
@@ -864,16 +864,18 @@
       "Sistema de aparcamiento asistido"
     ],
     "_total": 56,
+    "motivo_retiro": "Marcado como VENDIDO en Das WeltAuto",
     "fotos": [
-      "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/18 - SEAT León - 22.900€ · RESERVADO/foto_01.jpg",
-      "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/18 - SEAT León - 22.900€ · RESERVADO/foto_02.jpg",
-      "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/18 - SEAT León - 22.900€ · RESERVADO/foto_03.jpg",
-      "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/18 - SEAT León - 22.900€ · RESERVADO/foto_04.jpg",
-      "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/18 - SEAT León - 22.900€ · RESERVADO/foto_05.jpg",
-      "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/18 - SEAT León - 22.900€ · RESERVADO/foto_06.jpg",
-      "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/18 - SEAT León - 22.900€ · RESERVADO/foto_07.jpg",
-      "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/18 - SEAT León - 22.900€ · RESERVADO/foto_08.jpg"
+      "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/18 - SEAT León - 22.900€/foto_01.jpg",
+      "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/18 - SEAT León - 22.900€/foto_02.jpg",
+      "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/18 - SEAT León - 22.900€/foto_03.jpg",
+      "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/18 - SEAT León - 22.900€/foto_04.jpg",
+      "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/18 - SEAT León - 22.900€/foto_05.jpg",
+      "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/18 - SEAT León - 22.900€/foto_06.jpg",
+      "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/18 - SEAT León - 22.900€/foto_07.jpg",
+      "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/18 - SEAT León - 22.900€/foto_08.jpg"
     ],
+    "carpeta": "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/18 - SEAT León - 22.900€",
     "financiacion": {
       "meses": "60",
       "cuota": "161.21",
@@ -896,10 +898,10 @@
     "km": "100",
     "fecha": "08/2026",
     "cambio": "Manual",
-    "color": "",
+    "color": "Blanco",
     "precio": "22.500",
     "ubicacion": "Málaga",
-    "estado": "No disponible",
+    "estado": "Retirado",
     "url": "/esp/concesionario-seat-automoviles-rueda/seat-arona-gasolina-115-cv-del-2026-en-malaga/208988378",
     "equipamiento": [
       "Asistente frontal incluido función frenada de emergencia para ACC High",
@@ -914,16 +916,18 @@
       "Cierre centralizado \"Keyless-Entry\""
     ],
     "_total": 56,
+    "motivo_retiro": "Marcado como VENDIDO en Das WeltAuto",
     "fotos": [
-      "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/19 - SEAT Arona - 22.500€ · RESERVADO/foto_01.jpg",
-      "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/19 - SEAT Arona - 22.500€ · RESERVADO/foto_02.jpg",
-      "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/19 - SEAT Arona - 22.500€ · RESERVADO/foto_03.jpg",
-      "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/19 - SEAT Arona - 22.500€ · RESERVADO/foto_04.jpg",
-      "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/19 - SEAT Arona - 22.500€ · RESERVADO/foto_05.jpg",
-      "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/19 - SEAT Arona - 22.500€ · RESERVADO/foto_06.jpg",
-      "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/19 - SEAT Arona - 22.500€ · RESERVADO/foto_07.jpg",
-      "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/19 - SEAT Arona - 22.500€ · RESERVADO/foto_08.jpg"
+      "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/19 - SEAT Arona - 22.500€/foto_01.jpg",
+      "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/19 - SEAT Arona - 22.500€/foto_02.jpg",
+      "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/19 - SEAT Arona - 22.500€/foto_03.jpg",
+      "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/19 - SEAT Arona - 22.500€/foto_04.jpg",
+      "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/19 - SEAT Arona - 22.500€/foto_05.jpg",
+      "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/19 - SEAT Arona - 22.500€/foto_06.jpg",
+      "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/19 - SEAT Arona - 22.500€/foto_07.jpg",
+      "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/19 - SEAT Arona - 22.500€/foto_08.jpg"
     ],
+    "carpeta": "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/19 - SEAT Arona - 22.500€",
     "financiacion": {
       "meses": "60",
       "cuota": "200.48",
@@ -1046,10 +1050,10 @@
     "km": "21.374",
     "fecha": "01/2026",
     "cambio": "Manual",
-    "color": "",
+    "color": "Gris",
     "precio": "18.900",
     "ubicacion": "Málaga",
-    "estado": "No disponible",
+    "estado": "Retirado",
     "url": "/esp/concesionario-seat-automoviles-rueda/seat-arona-gasolina-115-cv-del-2026-en-malaga/208158251",
     "equipamiento": [
       "Velocidad máxima: 195 km/h",
@@ -1064,16 +1068,18 @@
       "Limitador de velocidad"
     ],
     "_total": 56,
+    "motivo_retiro": "Marcado como VENDIDO en Das WeltAuto",
     "fotos": [
-      "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/22 - SEAT Arona - 18.900€ · RESERVADO/foto_01.jpg",
-      "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/22 - SEAT Arona - 18.900€ · RESERVADO/foto_02.jpg",
-      "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/22 - SEAT Arona - 18.900€ · RESERVADO/foto_03.jpg",
-      "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/22 - SEAT Arona - 18.900€ · RESERVADO/foto_04.jpg",
-      "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/22 - SEAT Arona - 18.900€ · RESERVADO/foto_05.jpg",
-      "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/22 - SEAT Arona - 18.900€ · RESERVADO/foto_06.jpg",
-      "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/22 - SEAT Arona - 18.900€ · RESERVADO/foto_07.jpg",
-      "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/22 - SEAT Arona - 18.900€ · RESERVADO/foto_08.jpg"
+      "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/22 - SEAT Arona - 18.900€/foto_01.jpg",
+      "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/22 - SEAT Arona - 18.900€/foto_02.jpg",
+      "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/22 - SEAT Arona - 18.900€/foto_03.jpg",
+      "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/22 - SEAT Arona - 18.900€/foto_04.jpg",
+      "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/22 - SEAT Arona - 18.900€/foto_05.jpg",
+      "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/22 - SEAT Arona - 18.900€/foto_06.jpg",
+      "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/22 - SEAT Arona - 18.900€/foto_07.jpg",
+      "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/22 - SEAT Arona - 18.900€/foto_08.jpg"
     ],
+    "carpeta": "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/22 - SEAT Arona - 18.900€",
     "financiacion": {
       "meses": "60",
       "cuota": "155.64",
@@ -2294,7 +2300,7 @@
     "color": "Gris",
     "precio": "19.900",
     "ubicacion": "Málaga",
-    "estado": "No disponible",
+    "estado": "Retirado",
     "url": "/esp/concesionario-seat-automoviles-rueda/renault-clio-hibrido-electro-gasolina-143-cv-del-2025-en-malaga/159882925",
     "equipamiento": [
       "Velocidad máxima: 180 km/h",
@@ -2309,6 +2315,7 @@
       "Limitador de velocidad"
     ],
     "_total": 56,
+    "motivo_retiro": "Marcado como VENDIDO en Das WeltAuto",
     "fotos": [
       "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/47 - Renault Clio - 19.900€/foto_01.jpg",
       "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/47 - Renault Clio - 19.900€/foto_02.jpg",
@@ -2812,7 +2819,8 @@
       "tipo": "",
       "ejemplo": "* PVPR con campaña de 15.600,00 €. Precio financiando: 15.600,00 €. Precio al contado 15.600,00 €. Oferta para clientes particulares y autónomos que financien a través de Volkswagen Bank GmbH S.E. (según condiciones contractuales), sujeta a un capital mínimo de 10.000,00 €. TIN: 7,99%. TAE: 9,23%. La oferta incluye Seg. Protección Plus Ampliado por 807,02€, opcional/es y financiado/s que no está incluido como gasto en el cálculo de la TAE. Ejemplo de cuota a 60 meses: 162,72 €, y si lo deseas, al cabo de 5 años podrás cambiarlo por otro modelo, devolverlo o quedártelo pagando una cuota final en el mes 60 de 9.500,44 € (calculada con 15.000 km anuales). Entrada inicial: 2.000,00 €. Comisión de apertura al contado: 430,77 €. Importe total financiado 14.407,02 €. Importe total de los intereses: 4.856,62 €. Coste total del crédito: 5.287,39 €. Precio total a plazos 21.263,64 €. Importe total adeudado: 19.263,64 €. Sistema de amortización francés"
     },
-    "_intentos_desaparecido": 1
+    "_intentos_desaparecido": 2,
+    "fecha_reservado": "2026-11-30"
   },
   {
     "n": 58,
@@ -2864,7 +2872,7 @@
       "tipo": "",
       "ejemplo": "* PVPR con campaña de 22.900,00 €. Precio financiando: 22.900,00 €. Precio al contado 22.900,00 €. Oferta para clientes particulares y autónomos que financien a través de Volkswagen Bank GmbH S.E. (según condiciones contractuales), sujeta a un capital mínimo de 10.000,00 €. TIN: 7,99%. TAE: 9,13%. La oferta incluye Seg. Protección Plus Ampliado por 1.087,11€, opcional/es y financiado/s que no está incluido como gasto en el cálculo de la TAE. Ejemplo de cuota a 60 meses: 159,35 €, y si lo deseas, al cabo de 5 años podrás cambiarlo por otro modelo, devolverlo o quedártelo pagando una cuota final en el mes 60 de 17.193,55 € (calculada con 15.000 km anuales). Entrada inicial: 4.580,00 €. Comisión de apertura al contado: 580,27 €. Importe total financiado 19.407,11 €. Importe total de los intereses: 7.347,44 €. Coste total del crédito: 7.927,71 €. Precio total a plazos 31.334,55 €. Importe total adeudado: 26.754,55 €. Sistema de amortización francés"
     },
-    "_intentos_desaparecido": 2,
+    "_intentos_desaparecido": 3,
     "fecha_reservado": "2026-11-30"
   },
   {
@@ -2917,7 +2925,7 @@
       "tipo": "",
       "ejemplo": "* PVPR con campaña de 18.899,99 €. Precio financiando: 18.899,99 €. Precio al contado 18.899,99 €. Oferta para clientes particulares y autónomos que financien a través de Volkswagen Bank GmbH S.E. (según condiciones contractuales), sujeta a un capital mínimo de 10.000,00 €. TIN: 7,99%. TAE: 9,21%. La oferta incluye Seg. Protección Plus Ampliado por 897,22€, opcional/es y financiado/s que no está incluido como gasto en el cálculo de la TAE. Ejemplo de cuota a 60 meses: 174,78 €, y si lo deseas, al cabo de 5 años podrás cambiarlo por otro modelo, devolverlo o quedártelo pagando una cuota final en el mes 60 de 11.012,49 € (calculada con 15.000 km anuales). Entrada inicial: 3.780,00 €. Comisión de apertura al contado: 478,91 €. Importe total financiado 16.017,21 €. Importe total de los intereses: 5.482,08 €. Coste total del crédito: 5.960,99 €. Precio total a plazos 25.279,29 €. Importe total adeudado: 21.499,29 €. Sistema de amortización francés"
     },
-    "_intentos_desaparecido": 2,
+    "_intentos_desaparecido": 3,
     "fecha_reservado": "2026-11-30"
   },
   {
@@ -2970,7 +2978,7 @@
       "tipo": "",
       "ejemplo": "* PVPR con campaña de 27.900,00 €. Precio financiando: 27.900,00 €. Precio al contado 27.900,00 €. Oferta para clientes particulares y autónomos que financien a través de Volkswagen Bank GmbH S.E. (según condiciones contractuales), sujeta a un capital mínimo de 10.000,00 €. TIN: 7,99%. TAE: 9,17%. La oferta incluye Seg. Protección Plus Ampliado por 1.358,89€, opcional/es y financiado/s que no está incluido como gasto en el cálculo de la TAE. Ejemplo de cuota a 60 meses: 228,71 €, y si lo deseas, al cabo de 5 años podrás cambiarlo por otro modelo, devolverlo o quedártelo pagando una cuota final en el mes 60 de 19.323,68 € (calculada con 15.000 km anuales). Entrada inicial: 5.000,00 €. Comisión de apertura al contado: 725,34 €. Importe total financiado 24.258,89 €. Importe total de los intereses: 8.787,39 €. Coste total del crédito: 9.512,73 €. Precio total a plazos 38.046,28 €. Importe total adeudado: 33.046,28 €. Sistema de amortización francés"
     },
-    "_intentos_desaparecido": 2,
+    "_intentos_desaparecido": 3,
     "fecha_reservado": "2026-11-30"
   },
   {
@@ -3024,7 +3032,7 @@
     },
     "motivo_retiro": "CUPRA Born: VENDIDO en DWA y entregado el 26/11/2026 (Entregas VO). Comprobado 27/11/2026.",
     "sigue_en_dwa": false,
-    "_intentos_desaparecido": 4,
+    "_intentos_desaparecido": 5,
     "fecha_reservado": "2026-11-28"
   },
   {
