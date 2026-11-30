@@ -3074,8 +3074,8 @@ document.addEventListener('click', e => {{
   }});
 
   // ── Recordar búsqueda, filtros, orden y posición al volver atrás desde una ficha ──
-  // Se guarda en sessionStorage (solo esta pestaña) y solo se restaura si la
-  // página se abre con «atrás/adelante»; entrando de nuevo por la portada empieza limpia.
+  // Se guarda en sessionStorage (solo esta pestaña) y solo se restaura si la página se abre con «atrás/adelante»
+  // o viniendo de una ficha de este sitio; entrando de nuevo por la portada (o desde fuera) empieza limpia.
   const ST_KEY = 'rd_estado_catalogo';
   function guardarEstado() {{
     try {{
@@ -3090,6 +3090,11 @@ document.addEventListener('click', e => {{
   try {{
     const nav = performance.getEntriesByType('navigation')[0];
     volviendo = !!nav && nav.type === 'back_forward';
+    // También al volver con el enlace «Volver al catálogo» (o el logo) de una ficha: es una navegación normal, no «atrás», pero viene de una ficha de este mismo sitio.
+    if (!volviendo && document.referrer) {{
+      const ref = new URL(document.referrer);
+      volviendo = ref.origin === location.origin && /\/coches\//.test(ref.pathname);
+    }}
   }} catch (e) {{}}
   let estadoPrevio = null;
   if (volviendo) {{
