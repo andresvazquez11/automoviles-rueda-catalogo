@@ -13,13 +13,16 @@
   var sg = function (n) { return (n < 0 ? '−' : '') + eur(Math.abs(n)); };
   // Cuenta del margen, paso a paso: Excel (con IVA) → IVA → sin IVA → transferencia → FINAL
   function desgloseMargen(r) {
-    var m = A.margenNeto(r.venta, r.compra, r.gastos, r.regimen, r.margen); if (!m) return fila('Margen', '—');
+    var ex = r.desglose ? { reacond: r.reacond, transf: r.transf_real } : null, coche = r.desglose && r.coste_coche != null ? r.coste_coche : r.compra;
+    var m = A.margenNeto(r.venta, coche, r.gastos, r.regimen, r.desglose ? null : r.margen, ex); if (!m) return fila('Margen', '—');
     var rebu = /rebu/i.test(r.regimen || ''), ng = m.final < 0;
-    return fila('Margen del Excel <small>(venta − compra − gastos, con IVA)</small>', sg(m.bruto), r.venta ? pc(m.bruto / r.venta * 100) + ' de la venta' : '') +
+    return (r.desglose ? fila('<b>Costes desglosados</b>', 'coche ' + eur(coche) + ' · taller ' + eur(m.reacond) + ' · transferencia ' + eur(m.transf)) : '') +
+      fila('Margen ' + (r.desglose ? '<small>(venta − coste del coche' + (r.gastos ? ' − gastos' : '') + ', con IVA)</small>' : 'del Excel <small>(venta − compra − gastos, con IVA)</small>'), sg(m.bruto), r.venta ? pc(m.bruto / r.venta * 100) + ' de la venta' : '') +
       fila('− IVA del margen <small>(21/121' + (rebu ? ', REBU: solo sobre el margen' : '') + ')</small>', sg(-m.iva)) +
       fila('= Margen sin IVA', '<b>' + sg(m.neto) + '</b>') +
+      (r.desglose ? fila('− Reacondicionamiento (taller, sin IVA)', sg(-m.reacond)) : '') +
       fila('− Gasto de transferencia', sg(-m.transf)) +
-      fila('<b>= MARGEN FINAL</b> <small>(sin IVA, tras transferencia)</small>', '<b class="' + (ng ? 'rd-gest-neg' : '') + '" style="font-size:1.15em">' + sg(m.final) + '</b>', m.pct != null ? '<b>' + pc(m.pct) + '</b> <small>de la venta sin IVA (' + eur(m.ventaNeta) + ')</small>' : '');
+      fila('<b>= MARGEN FINAL</b> <small>(sin IVA, tras ' + (r.desglose ? 'taller y ' : '') + 'transferencia)</small>', '<b class="' + (ng ? 'rd-gest-neg' : '') + '" style="font-size:1.15em">' + sg(m.final) + '</b>', m.pct != null ? '<b>' + pc(m.pct) + '</b> <small>de la venta sin IVA (' + eur(m.ventaNeta) + ')</small>' : '');
   }
 
   // Estado del coche en el stock: avisos para el asesor
@@ -138,6 +141,12 @@
       if (n && b) { var abierto = b.querySelector('details') && b.querySelector('details').open; b.innerHTML = tarjetaVendidos(r, E); if (abierto) b.querySelector('details').open = true; }
     }).catch(function () {});
   }
+  // Tarjetita de ubicación junto al precio, para verla en cuanto se abre la ficha
+  function ubicChip() {
+    var b = rec && rec.bastidor, el = document.getElementById('rd-ubic-ficha');
+    if (!el) { var pf = document.getElementById('m-pf'); if (!pf || !pf.parentNode) return; el = document.createElement('div'); el.id = 'rd-ubic-ficha'; pf.parentNode.insertBefore(el, pf.nextSibling); }
+    el.innerHTML = b ? RDUBIC.chip(b) : '';
+  }
   function pintar() {
     window.RD_GESTION = rec; resolver(rec);
     bannerEstado(rec);
@@ -151,12 +160,14 @@
       fila('Precio de venta en stock', eur(rec.venta), dif ? '<b class="rd-gest-alerta">⚠ la web publica ' + eur(web) + '</b>' : '') +
       desgloseMargen(rec) + '</table>' +
       '<div class="rd-gest-neg-box"><b>Negociar:</b> si el cliente paga <input type="number" id="rd-gest-precio" step="100" value="' + (web || rec.venta || '') + '"> € → margen <b id="rd-gest-res"></b> <span class="rd-gest-nota" id="rd-gest-dto"></span></div>' +
-      '<table class="rd-gest-tabla rd-gest-ficha">' + fila('Origen', esc(rec.origen) || '—', campana) + fila('Régimen', esc(rec.regimen) || '—', rec.regimen === 'REBU' ? 'IVA solo sobre el margen' : rec.regimen === 'IVA' ? 'IVA sobre el precio completo' : '') +
+      '<table class="rd-gest-tabla rd-gest-ficha">' + fila('📍 Ubicación', RDUBIC.select(rec.bastidor), '<small>lo marcas tú; se guarda en el almacén común</small>') + fila('Origen', esc(rec.origen) || '—', campana) + fila('Régimen', esc(rec.regimen) || '—', rec.regimen === 'REBU' ? 'IVA solo sobre el margen' : rec.regimen === 'IVA' ? 'IVA sobre el precio completo' : '') +
       fila('Días en stock', rec.dias != null ? Math.round(rec.dias) : '—') + fila('Estado en stock', esc(rec.estado) || '—') + fila('Matrícula · matriculación', esc(rec.matricula) + ' · ' + esc(rec.f_matric)) + fila('Bastidor', esc(rec.bastidor)) + fila('TMAIMG', esc(rec.tmaimg)) + '</table>' + tarjetaStock(rec) + '<div id="rd-merc"></div><div id="rd-vend"></div>' +
       similares() + pie;
     mercadoYVendidos(rec);
+    ubicChip();
+    cuerpo.querySelectorAll('.rd-ubic-sel').forEach(function (s) { s.onchange = function () { RDUBIC.poner(s.dataset.b, s.value).catch(function (e) { alert(e.message); }).then(ubicChip); }; });
     var inp = document.getElementById('rd-gest-precio');
-    var calc = function () { var p = parseFloat(inp.value) || 0, m = A.margenNeto(p, rec.compra, rec.gastos, rec.regimen), el = document.getElementById('rd-gest-res'), mw = web && rec.compra ? A.margenNeto(web, rec.compra, rec.gastos, rec.regimen) : null;
+    var calc = function () { var p = parseFloat(inp.value) || 0, ex = rec.desglose ? { reacond: rec.reacond, transf: rec.transf_real } : null, cch = rec.desglose && rec.coste_coche != null ? rec.coste_coche : rec.compra, m = A.margenNeto(p, cch, rec.gastos, rec.regimen, null, ex), el = document.getElementById('rd-gest-res'), mw = web && cch ? A.margenNeto(web, cch, rec.gastos, rec.regimen, null, ex) : null;
       el.textContent = m ? sg(m.final) + (m.pct != null ? ' (' + pc(m.pct) + ')' : '') + ' final · ' + sg(m.neto) + ' sin IVA antes de la transferencia' : '—'; el.className = m && m.final < 0 ? 'rd-gest-neg' : '';
       document.getElementById('rd-gest-dto').textContent = web ? 'Descuento sobre el precio web: ' + eur(web - p) + (mw ? ' · margen final al precio web: ' + sg(mw.final) : '') : ''; };
     inp.oninput = calc; calc();
@@ -168,7 +179,7 @@
   }
   async function iniciar(visible) {
     datos = await A.obtener();
-    if (datos) { rec = A.buscar(datos, COCHE); pintar(); } else { resolver(null); if (visible) pedir(''); }
+    if (datos) { rec = A.buscar(datos, COCHE); pintar(); RDUBIC.cargar().then(function () { ubicChip(); if (rec) pintar(); }); } else { resolver(null); if (visible) pedir(''); }
   }
   det.addEventListener('toggle', function () { if (det.open && !datos) { cuerpo.textContent = 'Cargando…'; iniciar(true); } });
   if (document.documentElement.classList.contains('rd-asesor')) iniciar(false); else resolver(null);

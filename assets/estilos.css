@@ -1568,3 +1568,13 @@ html.rd-asesor .rd-gest-banner.ambar:not([hidden]) { border-color: #b26a00; back
 .precio-block.con-pf .precio { font-size: 20px; font-weight: 600; color: var(--rd-ink); }
 .rd-cont-lbl { font-size: 13px; font-weight: 500; color: var(--rd-ink-soft); }
 #m-precio-sticky small { font-size: 10px; font-weight: 600; text-transform: uppercase; margin-right: 3px; }
+
+/* Ubicación del coche (solo asesor): tarjetita pequeña con la ubicación marcada a mano */
+.rd-ubic { display: inline-block; font: 600 11.5px/1 var(--rd-body, sans-serif); border-radius: 999px; padding: 4px 10px; background: #dff3e6; color: #16623a; border: 1px solid #8fcca6; white-space: nowrap; }
+.rd-ubic-guadalhorce { background: #fff1c9; color: #7a5200; border-color: #e0c46a; }
+.rd-ubic-antequera { background: #efe6fb; color: #4b2a8f; border-color: #bfa6e6; }
+.rd-ubic-malaga { background: #e3f0ff; color: #14507f; border-color: #9cc4e8; }
+.rd-ubic-card { position: absolute; left: 10px; bottom: 10px; z-index: 4; box-shadow: 0 2px 6px rgba(0,0,0,.25); }
+html.rd-asesor .rd-card-media { position: relative; }
+#rd-ubic-ficha { margin: 6px 0 2px; }
+.rd-ubic-sel { font: inherit; font-size: 14px; padding: 5px 8px; border-radius: 8px; border: 1px solid #c9c4ba; background: #fff; }

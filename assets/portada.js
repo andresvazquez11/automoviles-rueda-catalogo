@@ -13,8 +13,19 @@
       return '<span class="rd-ab-chip ' + e.nivel + '">' + ic + ' ' + esc(e.nombre) + ' · ' + esc(e.texto) + (e.nivel === 'aviso' ? ' — toca sacarlo' : e.nivel === 'falta' ? ' — falta cargarlo' : '') + '</span>'; }).join('') + '</div>'; };
   var insignia = function (est) { var n = est.filter(function (e) { return e.nivel !== 'ok'; }).length; return n ? '⚠️ ' + n + ' carga(s) pendiente(s)' : '✅ cargas al día'; };
   function cuerpoResumen() { return resumenHTML ? '<button type="button" class="rd-ab-x" id="rd-ab-cerrar">✕ Cerrar</button>' + resumenHTML : ''; }
+  // Tarjeta «📍 Vélez-Málaga» (o la ubicación que sea) en cada coche, según lo que el asesor tenga marcado
+  function ubicCards(d) {
+    if (!d || !window.RDUBIC) return;
+    tarjetas().forEach(function (t) {
+      var m = t.el.querySelector('.rd-card-media'); if (!m) return;
+      var x = m.querySelector('.rd-ubic-card'); if (x) x.remove();
+      var rec = A.buscar(d, { url: t.href, n: t.n, km: t.km, precio: t.precio }), u = rec && rec.bastidor ? RDUBIC.get(rec.bastidor) : '';
+      if (u) m.insertAdjacentHTML('beforeend', '<span class="rd-ubic rd-ubic-card rd-ubic-' + u + '">📍 ' + RDUBIC.etiqueta(u) + '</span>');
+    });
+  }
   async function pintar() {
     var d = await A.obtener();
+    if (d && window.RDUBIC) RDUBIC.cargar().then(function () { ubicCards(d); });
     var estado = d ? 'Datos de ' + esc(d.fuente) + ' del ' + d.generado.split('-').reverse().join('/') + ' · ' + d.stock.length + ' coches' : 'Sin datos de stock: carga el Excel o desbloquea los publicados';
     var ab = abierto();
     barra.innerHTML = '<div class="rd-ab-cab" id="rd-ab-cab"><b>🧰 Herramientas del asesor</b><span class="rd-ab-insignia" id="rd-ab-insignia">' + esc(badge) + '</span>' + (d && d.alertas_n ? '<a class="rd-ab-alerta" href="/stock/" target="_blank" rel="noopener" onclick="event.stopPropagation()">🚨 ' + d.alertas_n + ' alerta(s) de publicación ↗</a>' : '') + '<span class="rd-ab-flecha" id="rd-ab-flecha">' + (ab ? '▾' : '▸') + '</span></div>' +

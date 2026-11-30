@@ -8,12 +8,26 @@
   var mediana = function (a) { a = a.slice().sort(function (x, y) { return x - y; }); var m = a.length >> 1; return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2; };
   // MARGEN NETO: el del Excel (venta − compra − gastos, con IVA) → sin IVA (21/121 del margen; en REBU un margen negativo no lleva IVA) → menos la transferencia (110 €) = margen final. % sobre la venta sin IVA.
   var TRANSF = 110;
-  var margenNeto = function (venta, compra, gastos, regimen, bruto) {
+  // extra (opcional, cuando hay desglose de costes): {reacond, transf} reales; el reacondicionamiento y la transferencia se restan del margen SIN IVA.
+  var margenNeto = function (venta, compra, gastos, regimen, bruto, extra) {
     if (bruto == null) { if (venta == null || compra == null) return null; bruto = venta - compra - (gastos || 0); }
-    var rebu = /rebu/i.test(regimen || ''), iva = (rebu && bruto < 0) ? 0 : bruto * 21 / 121, neto = bruto - iva, fin = neto - TRANSF;
+    var rebu = /rebu/i.test(regimen || ''), iva = (rebu && bruto < 0) ? 0 : bruto * 21 / 121, neto = bruto - iva;
+    var reac = (extra && extra.reacond) || 0, tr = extra && extra.transf != null ? extra.transf : TRANSF, fin = neto - reac - tr;
     var vn = venta ? (rebu ? venta - iva : venta / 1.21) : null;
-    return { bruto: bruto, iva: iva, neto: neto, transf: TRANSF, final: fin, pct: vn ? fin / vn * 100 : null, ventaNeta: vn };
+    return { bruto: bruto, iva: iva, neto: neto, reacond: reac, transf: tr, final: fin, pct: vn ? fin / vn * 100 : null, ventaNeta: vn };
   };
+  // Desglose de costes (coche / reacondicionamiento / transferencia) por bastidor: viene del bloque publicado (importar_costes.py). Se aplica también a los Excel cargados a mano.
+  function aplicarCostes(d, costes) {
+    if (!d || !costes || !Object.keys(costes).length) return d;
+    var tocar = function (f) {
+      var c = f && costes[f.bastidor]; if (!c || !(f.venta > 1000)) return;
+      var coche = c.coche != null ? c.coche : f.compra, m = margenNeto(f.venta, coche, f.gastos, f.regimen, null, { reacond: c.reacond, transf: c.transf });
+      f.desglose = true; f.coste_coche = c.coche; f.reacond = c.reacond; f.transf_real = c.transf; f.margen = Math.round(f.venta - coche - (f.gastos || 0));
+      f.margen_sin_iva = Math.round(m.neto); f.margen_final = Math.round(m.final); f.margen_pct = m.pct != null ? Math.round(m.pct * 10) / 10 : null;
+    };
+    (d.stock || []).forEach(tocar); Object.keys(d.coches || {}).forEach(function (k) { tocar(d.coches[k]); });
+    return d;
+  }
   var eur = function (n) { return n == null ? '—' : Math.round(n).toLocaleString('es-ES', { useGrouping: true }).replace(/,/g, '.') + ' €'; };
   var num = function (t) { var d = String(t == null ? '' : t).split(',')[0].replace(/[^\d]/g, ''); return d ? parseFloat(d) : 0; };
   var b64 = function (s) { return Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0); }); };
@@ -30,7 +44,7 @@
     cache = (async function () {
       var l = local(), r = null, g = pw; if (!g) { try { g = localStorage.getItem(KEY); } catch (e) {} }
       if (g) { try { r = await descifrar(g); r.fuente = 'publicado (cifrado)'; if (pw) { try { localStorage.setItem(KEY, pw); } catch (e) {} } } catch (e) { if (pw) throw e; try { localStorage.removeItem(KEY); } catch (x) {} } }
-      if (l && (!r || (l.generado || '') >= (r.generado || ''))) { l.fuente = 'cargado en este dispositivo'; return l; }
+      if (l && (!r || (l.generado || '') >= (r.generado || ''))) { l.fuente = 'cargado en este dispositivo'; if (r && r.costes) aplicarCostes(l, r.costes); return l; }
       return r;
     })();
     return cache;
@@ -311,5 +325,76 @@
     if (!s) { var c = st.filter(function (x) { return x.km && km && Math.abs(Number(x.km) - km) <= 1 && x.venta && pr && Math.abs(x.venta - pr) <= 1; }); if (c.length === 1) s = c[0]; }
     return s ? recDe(s) : null;
   }
+  // ---- Ubicación de cada coche (se marca a mano; guardada cifrada en el almacén común). Copia de calculadora-vn-rueda/ubicaciones.js
+window.RDUBIC = (function () {
+    var ALM = 'https://rueda-historial.andrescovidelpi.workers.dev', LS = 'rd_ubic', KEY = 'vn_clave';
+    var LISTA = [['velez', 'Vélez-Málaga'], ['antequera', 'Antequera'], ['malaga', 'Málaga (exposición)'], ['guadalhorce', 'Guadalhorce (taller)']];
+    var mapa = {}, pwdMem = '', cargado = false, escuchas = [];
+    var hex = function (buf) { return Array.prototype.map.call(new Uint8Array(buf), function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); };
+    var unb64 = function (s) { return Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0); }); };
+    var b64 = function (u) { var s = ''; u.forEach(function (c) { s += String.fromCharCode(c); }); return btoa(s); };
+    function clave() { var g = ''; try { g = localStorage.getItem(KEY) || ''; } catch (e) {} return g || pwdMem; }
+    async function token(pwd) {
+      var base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pwd), 'PBKDF2', false, ['deriveBits']);
+      return hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: new TextEncoder().encode('rueda-acceso'), iterations: 100000, hash: 'SHA-256' }, base, 256));
+    }
+    async function cifrar(obj, pwd) {
+      var salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)), n = 600000;
+      var base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pwd), 'PBKDF2', false, ['deriveKey']);
+      var key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: salt, iterations: n, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt']);
+      var ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, new TextEncoder().encode(JSON.stringify(obj))));
+      return { s: b64(salt), i: b64(iv), c: b64(ct), n: n };
+    }
+    async function descifrar(D, pwd) {
+      var base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pwd), 'PBKDF2', false, ['deriveKey']);
+      var key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: unb64(D.s), iterations: D.n, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+      return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(D.i) }, key, unb64(D.c))));
+    }
+    async function api(metodo, ruta, cuerpo, pwd) {
+      var r = await fetch(ALM + ruta, { method: metodo, headers: { 'X-Acceso': await token(pwd), 'Content-Type': 'application/json' }, body: cuerpo ? JSON.stringify(cuerpo) : undefined });
+      if (r.status === 401) throw new Error('El almacén no acepta la contraseña de este dispositivo.');
+      if (!r.ok) throw new Error('Almacén: error ' + r.status);
+      return r.json();
+    }
+    function fusion(a, b) {   // por coche gana el cambio más reciente
+      var o = {}; [a, b].forEach(function (m) { Object.keys(m || {}).forEach(function (k) { if (!o[k] || String(m[k].t) > String(o[k].t)) o[k] = m[k]; }); }); return o;
+    }
+    function guardarLocal() { try { localStorage.setItem(LS, JSON.stringify(mapa)); } catch (e) {} }
+    function leerLocal() { try { return JSON.parse(localStorage.getItem(LS) || '{}') || {}; } catch (e) { return {}; } }
+    async function remoto(pwd) {
+      var lotes = await api('GET', '/lotes/otros', null, pwd), l = lotes.filter(function (x) { return x.id === 'ubicaciones'; })[0];
+      if (!l) return {};
+      var d = await descifrar(l.d, pwd); return d && d.mapa ? d.mapa : {};
+    }
+    function avisar() { escuchas.forEach(function (f) { try { f(); } catch (e) {} }); }
+    async function cargar() {
+      mapa = leerLocal();
+      var pwd = clave();
+      if (pwd) { try { mapa = fusion(mapa, await remoto(pwd)); guardarLocal(); } catch (e) { /* sin red o sin acceso: se usa lo guardado en este navegador */ } }
+      cargado = true; avisar(); return mapa;
+    }
+    function etiqueta(u) { var x = LISTA.filter(function (l) { return l[0] === u; })[0]; return x ? x[1] : ''; }
+    function get(b) { return (mapa[b] && mapa[b].u) || ''; }
+    async function poner(b, u) {
+      if (!b) return;
+      mapa[b] = { u: u || '', t: new Date().toISOString() }; guardarLocal(); avisar();
+      var pwd = clave(); if (!pwd) { try { pwd = window.prompt('Contraseña de la zona privada (para guardar la ubicación en el almacén común)') || ''; } catch (e) {} pwdMem = pwd; }
+      if (!pwd) throw new Error('Guardado solo en este navegador (falta la contraseña).');
+      var r = await remoto(pwd).catch(function () { return {}; });
+      mapa = fusion(mapa, r); guardarLocal();
+      await api('PUT', '/lote/otros/ubicaciones', await cifrar({ tipo: 'ubicaciones', mapa: mapa, actualizado: new Date().toISOString() }, pwd), pwd);
+    }
+    function chip(b) { var u = get(b); return u ? '<span class="rd-ubic rd-ubic-' + u + '">📍 ' + etiqueta(u) + '</span>' : ''; }
+    function select(b, extra) {
+      var u = get(b);
+      return '<select class="rd-ubic-sel" data-b="' + String(b).replace(/"/g, '') + '"' + (extra || '') + '><option value="">— sin asignar —</option>' + LISTA.map(function (l) { return '<option value="' + l[0] + '"' + (u === l[0] ? ' selected' : '') + '>' + l[1] + '</option>'; }).join('') + '</select>';
+    }
+    function csv(filas) {   // filas: [{bastidor, matricula, coche, estado}]
+      var q = function (t) { return '"' + String(t == null ? '' : t).replace(/"/g, '""') + '"'; };
+      return '﻿bastidor;matricula;coche;estado;ubicacion;cambiada\n' + filas.map(function (f) { var m = mapa[f.bastidor] || {}; return [f.bastidor, f.matricula, f.coche, f.estado, etiqueta(m.u || ''), m.t ? m.t.slice(0, 10) : ''].map(q).join(';'); }).join('\n');
+    }
+    return { LISTA: LISTA, cargar: cargar, get: get, poner: poner, chip: chip, select: select, etiqueta: etiqueta, csv: csv, alCambiar: function (f) { escuchas.push(f); }, mapa: function () { return mapa; }, cargado: function () { return cargado; } };
+  })();
+  
   window.RD_ASESOR = { cargarTodo: cargarTodo, estadoActual: estadoActual, importarVentas: importarVentas, ventasAlmacen: ventasAlmacen, obtener: obtener, importar: importar, local: local, borrarLocal: borrarLocal, familia: familia, buscar: buscar, eur: eur, num: num, subirCampanas: subirCampanas, estadoCampanas: estadoCampanas, margenNeto: margenNeto, TRANSF: TRANSF };
 })();
