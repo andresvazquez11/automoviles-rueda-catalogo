@@ -1578,3 +1578,6 @@ html.rd-asesor .rd-gest-banner.ambar:not([hidden]) { border-color: #b26a00; back
 html.rd-asesor .rd-card-media { position: relative; }
 #rd-ubic-ficha { margin: 6px 0 2px; }
 .rd-ubic-sel { font: inherit; font-size: 14px; padding: 5px 8px; border-radius: 8px; border: 1px solid #c9c4ba; background: #fff; }
+
+/* La ubicación del coche es solo del asesor: un cliente nunca la ve (aunque se haya pintado antes de salir del modo asesor) */
+html:not(.rd-asesor) .rd-ubic, html:not(.rd-asesor) #rd-ubic-ficha, html:not(.rd-asesor) .rd-ubic-sel { display: none !important; }
