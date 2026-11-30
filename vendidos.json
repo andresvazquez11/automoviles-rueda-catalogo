@@ -919,6 +919,16 @@
   "precio": "22.900",
   "version": "1.5 eTSI S&S Style Special Edition DSG 110 kW (150 CV)"
  },
+ "seat-leon-215450640": {
+  "baja": "2026-11-30",
+  "cambio": "Manual",
+  "combustible": "Gasolina",
+  "fecha": "07/2025",
+  "km": "22.165",
+  "modelo": "SEAT León",
+  "precio": "19.900",
+  "version": "1.5 TSI S&S Style XS 85 kW (116 CV)"
+ },
  "seat-leon-mf209227940": {
   "baja": "2026-10-30",
   "cambio": "Automatico",
