@@ -299,9 +299,17 @@
     return { informe: informe, estado: estadoCargas(reg), datosStock: datosStock };
   }
   function borrarLocal() { try { localStorage.removeItem(LS); } catch (e) {} cache = null; }
+  // Ficha de gestión de un coche. 1.º lo emparejado al cargar el Excel; si el coche se publicó DESPUÉS de esa carga (la web se actualiza sola),
+  // se busca en todo el stock: por Id Anuncio y, si no coincide (p. ej. anuncios «mf…»), por km + precio, igual que hace la carga.
+  function recDe(f) { return { origen: f.origen, estado: f.estado, compra: f.compra, gastos: f.gastos, venta: f.venta, margen: f.margen, margen_sin_iva: f.margen_sin_iva, margen_final: f.margen_final, margen_pct: f.margen_pct, regimen: f.regimen, dias: f.dias, matricula: f.matricula, bastidor: f.bastidor, tmaimg: f.tmaimg, f_matric: f.f_matric, x: f.x }; }
   function buscar(data, cochePag) {
     var id = (String(cochePag.url || '').match(/(\d{6,})\/?$/) || [])[1];
-    return (id && data.coches['a' + id]) || data.coches['n' + cochePag.n] || null;
+    var r = (id && data.coches['a' + id]) || data.coches['n' + cochePag.n] || null;
+    if (r) return r;
+    var st = data.stock || [], km = num(cochePag.km), pr = num(cochePag.precio);
+    var s = (id && st.filter(function (x) { return String(x.id_anuncio) === id; })[0]) || null;
+    if (!s) { var c = st.filter(function (x) { return x.km && km && Math.abs(Number(x.km) - km) <= 1 && x.venta && pr && Math.abs(x.venta - pr) <= 1; }); if (c.length === 1) s = c[0]; }
+    return s ? recDe(s) : null;
   }
   window.RD_ASESOR = { cargarTodo: cargarTodo, estadoActual: estadoActual, importarVentas: importarVentas, ventasAlmacen: ventasAlmacen, obtener: obtener, importar: importar, local: local, borrarLocal: borrarLocal, familia: familia, buscar: buscar, eur: eur, num: num, subirCampanas: subirCampanas, estadoCampanas: estadoCampanas, margenNeto: margenNeto, TRANSF: TRANSF };
 })();
