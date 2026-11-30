@@ -131,6 +131,33 @@
     if (!r.ok) throw new Error('Almacén: error ' + r.status);
     return r.json();
   }
+  // ---- PDF de campañas (VWFS, SEAT, CUPRA, bonificaciones…): se guardan CIFRADOS y troceados en el almacén común; Claude los descarga en el Mac (importar_campanas.py), los lee y marca «leído».
+  var CHUNK = 1500000;
+  var b64u8 = function (u) { var s = ''; for (var i = 0; i < u.length; i += 30000) s += String.fromCharCode.apply(null, u.subarray(i, i + 30000)); return btoa(s); };
+  async function subirCampanas(files) {
+    var pwd = clavePriv(); if (!pwd) throw new Error('Falta la contraseña de este dispositivo: entra en /nuevos/ y márcala como «Recordar».');
+    var out = [];
+    for (var i = 0; i < files.length; i++) {
+      var f = files[i], nombre = f.name;
+      if (!/\.pdf$/i.test(nombre)) { out.push({ nombre: nombre, ok: false, texto: 'No es un PDF.' }); continue; }
+      var u = new Uint8Array(await f.arrayBuffer());
+      if (String.fromCharCode(u[0], u[1], u[2], u[3]) !== '%PDF') { out.push({ nombre: nombre, ok: false, texto: 'El archivo no parece un PDF válido.' }); continue; }
+      var h = hex(await crypto.subtle.digest('SHA-256', u)).slice(0, 16), n = Math.ceil(u.length / CHUNK);
+      for (var k = 0; k < n; k++) await almacen('PUT', '/lote/campanas/' + h + '-' + (k + 1) + 'of' + n, await cifrarObj({ tipo: 'pdf', hash: h, parte: k + 1, de: n, b64: b64u8(u.subarray(k * CHUNK, (k + 1) * CHUNK)) }, pwd), pwd);
+      var hoy = new Date().toISOString();
+      await almacen('PUT', '/lote/campanas-meta/' + h, await cifrarObj({ tipo: 'pdf', nombre: nombre, hash: h, tam: u.length, partes: n, subido: hoy }, pwd), pwd);
+      out.push({ nombre: nombre, ok: true, texto: (u.length / 1048576).toFixed(1).replace('.', ',') + ' MB · guardado cifrado en ' + n + ' parte(s)' });
+    }
+    return out;
+  }
+  async function estadoCampanas() {   // lista de PDF subidos y cuáles están ya leídos por Claude
+    var pwd = clavePriv(); if (!pwd) return null;
+    var lotes = await almacen('GET', '/lotes/campanas-meta', null, pwd), pdfs = [], est = { leidos: [], fecha: null, nota: '' };
+    for (var i = 0; i < lotes.length; i++) { var d = await descifrarObj(lotes[i].d, pwd); if (d.tipo === 'pdf') pdfs.push(d); else if (d.tipo === 'estado') est = d; }
+    pdfs.sort(function (a, b) { return String(b.subido).localeCompare(String(a.subido)); });
+    pdfs.forEach(function (x) { x.leido = est.leidos.indexOf(x.hash) >= 0; });
+    return { pdfs: pdfs, pendientes: pdfs.filter(function (x) { return !x.leido; }), fechaLectura: est.fecha, nota: est.nota || '' };
+  }
   async function ventasAlmacen() {   // todas las filas de todos los lotes, sin duplicados
     var pwd = clavePriv(); if (!pwd) return [];
     var lotes = await almacen('GET', '/lotes/ventas', null, pwd), vistas = {}, out = [];
@@ -276,5 +303,5 @@
     var id = (String(cochePag.url || '').match(/(\d{6,})\/?$/) || [])[1];
     return (id && data.coches['a' + id]) || data.coches['n' + cochePag.n] || null;
   }
-  window.RD_ASESOR = { cargarTodo: cargarTodo, estadoActual: estadoActual, importarVentas: importarVentas, ventasAlmacen: ventasAlmacen, obtener: obtener, importar: importar, local: local, borrarLocal: borrarLocal, familia: familia, buscar: buscar, eur: eur, num: num, margenNeto: margenNeto, TRANSF: TRANSF };
+  window.RD_ASESOR = { cargarTodo: cargarTodo, estadoActual: estadoActual, importarVentas: importarVentas, ventasAlmacen: ventasAlmacen, obtener: obtener, importar: importar, local: local, borrarLocal: borrarLocal, familia: familia, buscar: buscar, eur: eur, num: num, subirCampanas: subirCampanas, estadoCampanas: estadoCampanas, margenNeto: margenNeto, TRANSF: TRANSF };
 })();

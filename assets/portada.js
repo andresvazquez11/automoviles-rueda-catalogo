@@ -20,13 +20,33 @@
     barra.innerHTML = '<div class="rd-ab-cab" id="rd-ab-cab"><b>🧰 Herramientas del asesor</b><span class="rd-ab-insignia" id="rd-ab-insignia">' + esc(badge) + '</span>' + (d && d.alertas_n ? '<a class="rd-ab-alerta" href="/stock/" target="_blank" rel="noopener" onclick="event.stopPropagation()">🚨 ' + d.alertas_n + ' alerta(s) de publicación ↗</a>' : '') + '<span class="rd-ab-flecha" id="rd-ab-flecha">' + (ab ? '▾' : '▸') + '</span></div>' +
       '<div class="rd-ab-cuerpo" id="rd-ab-cuerpo"' + (ab ? '' : ' hidden') + '>' + '<a href="/nuevos/" target="_blank" rel="noopener">Vehículos nuevos ↗</a><a href="/stock/" target="_blank" rel="noopener">Stock completo ↗</a><a href="/comparativa/" target="_blank" rel="noopener">Comparativa ocasión/nuevo ↗</a><a href="/historial/" target="_blank" rel="noopener">Historial ↗</a>' +
       '<button type="button" id="rd-ab-excel">📥 Cargar Excel (stock, entregas y cartera)</button><input type="file" id="rd-ab-file" accept=".xlsx" multiple hidden>' +
+      '<button type="button" id="rd-ab-pdfbtn">📄 Cargar PDF de campañas</button><input type="file" id="rd-ab-pdf" accept=".pdf,application/pdf" multiple hidden>' +
       (d ? '' : '<button type="button" id="rd-ab-unlock">🔓 Desbloquear publicados</button>') + (A.local() ? '<button type="button" id="rd-ab-borrar">Borrar datos de este dispositivo</button>' : '') +
-      '<span class="rd-ab-estado" id="rd-ab-estado">' + estado + '</span><div class="rd-ab-resumen" id="rd-ab-resumen">' + cuerpoResumen() + '</div></div>';
+      '<span class="rd-ab-estado" id="rd-ab-estado">' + estado + '</span><div class="rd-ab-estado" id="rd-ab-pdfest">📄 Campañas (PDF): comprobando…</div><div class="rd-ab-resumen" id="rd-ab-resumen">' + cuerpoResumen() + '</div></div>';
     var inp = document.getElementById('rd-ab-file'), st = document.getElementById('rd-ab-estado'), res = document.getElementById('rd-ab-resumen');
     document.getElementById('rd-ab-cab').onclick = function () { var c = document.getElementById('rd-ab-cuerpo'), ab2 = c.hidden; c.hidden = !ab2; forzarAbierto = false;
       document.getElementById('rd-ab-flecha').textContent = ab2 ? '▾' : '▸'; try { localStorage.setItem(LSA, ab2 ? '1' : '0'); } catch (e) {} };
     document.getElementById('rd-ab-excel').onclick = function () { inp.click(); };
     var cer = document.getElementById('rd-ab-cerrar'); if (cer) cer.onclick = function () { resumenHTML = ''; res.innerHTML = ''; clearTimeout(resumenTimer); };
+    var pdfEst = document.getElementById('rd-ab-pdfest'), pdfInp = document.getElementById('rd-ab-pdf');
+    var pintaPdf = function () { A.estadoCampanas().then(function (c) {
+      if (!c) { pdfEst.textContent = '📄 Campañas (PDF): entra en /nuevos/ y marca «Recordar» para poder subirlas.'; return; }
+      var f = function (x) { return String(x || '').slice(0, 10).split('-').reverse().join('/'); };
+      pdfEst.innerHTML = !c.pdfs.length ? '📄 Campañas (PDF): todavía no se ha subido ninguno.' : c.pendientes.length ?
+        '⏳ <b>Campañas (PDF): ' + c.pendientes.length + ' pendiente(s) de leer</b> (avisa a Claude en el chat): ' + c.pendientes.map(function (x) { return esc(x.nombre) + ' (subido ' + f(x.subido) + ')'; }).join(' · ') :
+        '✅ <b>Campañas (PDF): ' + c.pdfs.length + ' subido(s), todos leídos y actualizados</b> (' + f(c.fechaLectura) + ')' + (c.nota ? ' · ' + esc(c.nota) : '');
+    }).catch(function (e) { pdfEst.textContent = '📄 Campañas (PDF): ' + e.message; }); };
+    pintaPdf();
+    document.getElementById('rd-ab-pdfbtn').onclick = function () { pdfInp.click(); };
+    pdfInp.onchange = async function () {
+      if (!pdfInp.files.length) return; pdfEst.textContent = '📄 Cifrando y subiendo los PDF…'; forzarAbierto = true;
+      try {
+        var r = await A.subirCampanas(Array.prototype.slice.call(pdfInp.files)), ok = r.filter(function (i) { return i.ok; }).length;
+        resumenHTML = '<div class="rd-ab-ok ' + (ok < r.length ? 'mal' : '') + '"><b>' + (ok === r.length ? '✓ Subidos ' + ok + ' PDF de campañas' : '⚠ Subidos ' + ok + ' de ' + r.length) + '</b> · avisa a Claude en el chat para que los lea</div><ul>' +
+          r.map(function (i) { return '<li>' + (i.ok ? '✅' : '❌') + ' «' + esc(i.nombre) + '» · ' + esc(i.texto) + '</li>'; }).join('') + '</ul>';
+        await pintar();
+      } catch (e) { resumenHTML = '<div class="rd-ab-ok mal"><b>⚠ ' + esc(e.message) + '</b></div>'; await pintar(); }
+    };
     var ins = document.getElementById('rd-ab-insignia');
     A.estadoActual().then(function (e) { if (!e) return; badge = insignia(e); ins.textContent = badge;
       if (!resumenHTML) res.innerHTML = '<b>Estado de las cargas</b>' + tabla(e); }).catch(function () {});
