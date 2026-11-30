@@ -1446,9 +1446,15 @@ function cargarFicha(c) {
   document.getElementById('m-precio').textContent = c.precio + ' €';
   document.getElementById('m-precio-sticky').textContent = c.precio + ' €';
   // Precio financiando (variante B): solo si hay descuento por financiar; si no, queda un único precio (el de contado)
-  (function () {
+  // El «precio financiando» es SOLO de VWFS (su bonificación): con BBVA o CaixaBank no hay descuento por financiar, así que la cabecera vuelve al precio normal.
+  window.rdPintarPF = function (fin) {
     const pf = c.pf, el = document.getElementById('m-pf'), pr = document.getElementById('m-precio'), stk = document.getElementById('m-precio-sticky');
-    if (!el || !pf || c.estado === 'No disponible') { if (el) el.hidden = true; return; }
+    const banco = fin === 'BBVA' || fin === 'CAIXA';
+    if (!el || !pf || c.estado === 'No disponible' || banco) {
+      if (el) el.hidden = true;
+      if (banco && pr && stk) { pr.textContent = c.precio + ' €'; pr.parentNode.classList.remove('con-pf'); stk.textContent = c.precio + ' €'; }
+      return;
+    }
     const ent = pf.origen === 'oficial' && pf.cuota
       ? tr('Ejemplo: cuota de ', 'Example: ', 'Beispiel: Rate ') + String(pf.cuota).replace('.', ',') + ' € ' + tr('al mes durante ', 'per month for ', 'pro Monat über ') + pf.meses + tr(' meses · TIN ', ' months · TIN ', ' Monate · TIN ') + String(pf.tin).replace('.', ',') + ' % · TAE ' + String(pf.tae).replace('.', ',') + ' %'
       : tr('Financiación ', 'Financing ', 'Finanzierung ') + (pf.producto || '') + ' ' + (pf.plazos || '') + ' · TIN ' + String(pf.tin).replace('.', ',') + ' % · ' + tr('comisión de apertura 2,99 %', 'opening fee 2.99 %', 'Bearbeitungsgebühr 2,99 %') + '<br>' + tr('Cuota y TAE: en la simulación de más abajo', 'Payment and APR: see the simulation below', 'Rate und effektiver Jahreszins: siehe Simulation unten');
@@ -1461,7 +1467,8 @@ function cargarFicha(c) {
     pr.innerHTML = '<span class="rd-cont-lbl">' + tr('Precio al contado', 'Cash price', 'Barpreis') + '</span> ' + c.precio + ' €';
     pr.parentNode.classList.add('con-pf');
     stk.innerHTML = '<small>' + tr('Financiando', 'Financed', 'Finanziert') + '</small> ' + cv2Miles(pf.pf) + ' €';
-  })();
+  };
+  window.rdPintarPF('VWFS');
   const pill = document.getElementById('m-estado-pill');
   const reservado = esReservado(c.estado);
   pill.textContent = reservado ? tr('🟠 Reservado', '🟠 Reserved', '🟠 Reserviert') : tr('✅ Disponible', '✅ Available', '✅ Verfügbar');
@@ -1766,6 +1773,7 @@ function setFinanciera(f, btn) {
   if (caixaPanel) caixaPanel.style.display = f === 'CAIXA' ? '' : 'none';
   if (f === 'BBVA') bbvaRender();
   if (f === 'CAIXA') caixaRender();
+  if (window.rdPintarPF) window.rdPintarPF(f);   // la cabecera solo enseña «precio financiando» con VWFS
 }
 
 

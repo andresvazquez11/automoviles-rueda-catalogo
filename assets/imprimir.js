@@ -348,6 +348,7 @@
     const tin = parseFloat(t.tin.replace(',', '.'));
     const legal = (document.getElementById('bbva-legal') || {}).textContent || '';
     return {
+      esBanco: true,
       entidad: L('BBVA · Préstamo Vehículo'),
       detalle: t.vo ? L('Tarifa vehículo usado (más de 72 meses)') : L('Tarifa nuevo / seminuevo'),
       cuota, cuotaLbl: L('Cuota mensual'), cuotaSub: meses + ' ' + L('cuotas'),
@@ -375,6 +376,7 @@
     const tin = parseFloat(CAIXA_TIN.replace(',', '.'));
     const legal = (document.getElementById('caixa-legal') || {}).textContent || '';
     return {
+      esBanco: true,
       entidad: L('CaixaBank · Préstamo Vehículo'),
       detalle: L('Tarifa nuevo y ocasión · con Pack Vida'),
       cuota, cuotaLbl: L('Cuota mensual'), cuotaSub: meses + ' ' + L('cuotas'),
@@ -463,9 +465,9 @@
     <div>
       <div class="rdp-modelo rdp-osw">${esc(c.modelo)}</div>
       <div class="rdp-version">${esc(tri(c.version, c.version_en, c.version_de))}</div>
-      ${pfFila(c)}
-      <div class="rdp-precio-row${c.pf ? ' rdp-cont-row' : ''}">
-        <span class="rdp-precio-lbl">${esc(L('Precio al contado'))}</span>
+      ${fin.esBanco ? '' : pfFila(c)}
+      <div class="rdp-precio-row${c.pf && !fin.esBanco ? ' rdp-cont-row' : ''}">
+        <span class="rdp-precio-lbl">${esc(L(c.pf && !fin.esBanco ? 'Precio al contado' : 'Precio'))}</span>
         <span class="rdp-precio rdp-osw">${eur(CV2.precio || 0)}</span>
       </div>
       <div class="rdp-specs">
