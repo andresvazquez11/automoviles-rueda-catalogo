@@ -9,6 +9,10 @@
     var base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pwd), 'PBKDF2', false, ['deriveBits']);
     return hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: new TextEncoder().encode('rueda-acceso'), iterations: 100000, hash: 'SHA-256' }, base, 256));
   }
+  async function guardarClave() {   // el service worker la necesita para pedir el texto de los avisos internos
+    try { var tk = await token(clave()); await new Promise(function (ok, ko) { var q = indexedDB.open('rueda-sw', 1); q.onupgradeneeded = function () { q.result.createObjectStore('k'); };
+      q.onsuccess = function () { var x = q.result.transaction('k', 'readwrite'); x.objectStore('k').put(tk, 'acceso'); x.oncomplete = ok; x.onerror = ko; }; q.onerror = ko; }); } catch (e) {}
+  }
   async function api(metodo, ruta, cuerpo) {
     var r = await fetch(ALM + ruta, { method: metodo, headers: { 'X-Acceso': await token(clave()), 'Content-Type': 'application/json' }, body: cuerpo ? JSON.stringify(cuerpo) : undefined });
     if (r.status === 401) throw new Error('El servicio no acepta la contraseña de este dispositivo. Entra en /nuevos/ y márcala como «Recordar».');
@@ -27,6 +31,7 @@
     if (p !== 'granted') throw new Error('No has permitido los avisos (se pueden permitir en los ajustes del móvil).');
     var reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription();
     if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: u8(PUB) });
+    await guardarClave();
     return api('PUT', '/push/sub', sub.toJSON());
   }
   async function desactivar() { var s = await suscripcion(); if (s) { try { await api('DELETE', '/push/sub', { endpoint: s.endpoint }); } catch (e) {} await s.unsubscribe(); } }
@@ -40,6 +45,7 @@
     if (!clave()) { linea('en esta app falta la contraseña: entra en <a href="/nuevos/" style="color:inherit">/nuevos/</a> y marca «Recordar».'); return; }
     if (Notification.permission === 'denied') { linea('están bloqueados en los ajustes del móvil (Ajustes → Notificaciones).'); return; }
     var sub = await suscripcion();
+    if (sub) guardarClave();
     if (sub && Notification.permission === 'granted') {
       linea('<b>activados</b> en este dispositivo. <button type="button" id="rd-av-probar">Probar aviso</button> <button type="button" id="rd-av-off">Desactivar</button> <span id="rd-av-msg"></span>');
     } else {

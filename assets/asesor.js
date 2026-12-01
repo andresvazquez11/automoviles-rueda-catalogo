@@ -182,7 +182,7 @@
     var pwd = clavePriv(); if (!pwd) throw new Error('Primero entra una vez en /nuevos/ con la contraseña y marca «Recordar en este dispositivo».');
     await cargarXLSX();
     var existentes = {}; (await ventasAlmacen()).forEach(function (f) { existentes[f.clave] = 1; });
-    var res = { nuevas: 0, leidas: 0, archivos: 0, detalle: [] };
+    var res = { nuevas: 0, leidas: 0, archivos: 0, detalle: [], entregadas: [] };
     for (var fi = 0; fi < files.length; fi++) {
       var buf = await files[fi].arrayBuffer();
       var wb = window.XLSX.read(buf, { type: 'array' });
@@ -236,7 +236,7 @@
       if (nuevasFilas.length) {
         var id = hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(nuevasFilas.map(function (f) { return f.clave; }).sort().join(',')))).slice(0, 20);
         await almacen('PUT', '/lote/ventas/' + id, await cifrarObj(nuevasFilas, pwd), pwd);
-        res.nuevas += nuevasFilas.length;
+        res.nuevas += nuevasFilas.length; nuevasFilas.forEach(function (f) { res.entregadas.push([String(f.matricula || f.bastidor).trim().toUpperCase(), nomCorto(f.coche)]); });
       }
     }
     return res;
@@ -246,6 +246,7 @@
   // almacén común, apunta qué se cargó y cuándo (registro) y avisa de lo que falta o se queda sin cargar demasiados días.
   var NOM_T = { stock: 'Stock', entregas: 'Entregas VO', cartera: 'Cartera VO' }, NOM_G = { seat: 'SEAT y resto', cupra: 'CUPRA' }, UMBRAL = { stock: 2, cartera: 2, entregas: 3 };
   var hoyISO = function () { return new Date().toISOString().slice(0, 10); };
+  var nomCorto = function (s) { return String(s || '').trim().split(/\s+/).slice(0, 3).join(' '); };
   async function clasificar(file) {
     var wb = window.XLSX.read(await file.arrayBuffer(), { type: 'array' });
     var rows = window.XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: null });
@@ -255,15 +256,15 @@
       var H = {}; rows[cs].forEach(function (v, j) { if (v) H[v] = j; });
       var filas = [], vistos = {}, cod = '';
       rows.slice(cs + 1).forEach(function (r) { var g = function (k) { return r[H[k]]; }; if (!r[1] || !g('Matrícula') || vistos[g('Bastidor')]) return; vistos[g('Bastidor')] = 1; if (!cod) cod = String(g('Dealer: Código de Seat') || ''); filas.push(filaStockDe(g, H)); });
-      return { file: file, tipo: 'stock', grupo: filas.length ? (/^c/i.test(cod) ? 'cupra' : 'seat') : null, fecha: fecha, filas: filas };
+      return { file: file, tipo: 'stock', grupo: filas.length ? (/^c/i.test(cod) ? 'cupra' : 'seat') : null, fecha: fecha, filas: filas, coches: filas.map(function (f) { return [String(f.matricula || f.bastidor).trim().toUpperCase(), nomCorto(f.denominacion)]; }) };
     }
     var cq = rows.findIndex(function (r) { return r && r.indexOf('Quote Name') >= 0; });
     var esEnt = cq >= 0 ? rows[cq].indexOf('Quote: Fecha de Entrega Contable') >= 0 : /entregas/i.test(tex), esCar = cq >= 0 ? !esEnt : /cartera/i.test(tex);
     if (!esEnt && !esCar) return { file: file, tipo: null };
-    var cod2 = '', n = 0;
-    if (cq >= 0) { var jc = rows[cq].indexOf('Quote: Concesionario SEAT: Código de Seat'), jb = rows[cq].indexOf('Inventory VO: Bastidor'), jm = rows[cq].indexOf('Inventory VO: Matrícula');
-      rows.slice(cq + 1).forEach(function (r) { if (r && ((jb >= 0 && r[jb]) || (jm >= 0 && r[jm]))) { n++; if (!cod2) cod2 = String(r[jc] || ''); } }); }
-    return { file: file, tipo: esEnt ? 'entregas' : 'cartera', grupo: n ? (/^c/i.test(cod2) ? 'cupra' : 'seat') : null, fecha: fecha, filas: n };
+    var cod2 = '', n = 0, lista = [];
+    if (cq >= 0) { var jc = rows[cq].indexOf('Quote: Concesionario SEAT: Código de Seat'), jb = rows[cq].indexOf('Inventory VO: Bastidor'), jm = rows[cq].indexOf('Inventory VO: Matrícula'), jd = rows[cq].indexOf('Inventory VO: Denominación Comercial');
+      rows.slice(cq + 1).forEach(function (r) { if (r && ((jb >= 0 && r[jb]) || (jm >= 0 && r[jm]))) { n++; if (!cod2) cod2 = String(r[jc] || ''); lista.push([String((jm >= 0 && r[jm]) || r[jb]).trim().toUpperCase(), nomCorto(jd >= 0 ? r[jd] : '')]); } }); }
+    return { file: file, tipo: esEnt ? 'entregas' : 'cartera', grupo: n ? (/^c/i.test(cod2) ? 'cupra' : 'seat') : null, fecha: fecha, filas: n, coches: lista };
   }
   async function registroLeer(pwd) {
     var l = await almacen('GET', '/lotes/otros', null, pwd), out = {};
@@ -280,6 +281,35 @@
     return out;
   }
   async function estadoActual() { var pwd = clavePriv(); if (!pwd) return null; return estadoCargas(await registroLeer(pwd)); }
+  // ---- Avisos al cargar los Excel: qué cambió respecto a la carga anterior (una sola vez: si se vuelve a cargar el mismo Excel no hay diferencias, no se avisa)
+  function diferencias(cls, reg, entregadas) {
+    var out = { stock_entra: [], stock_sale: [], cartera_entra: [], cartera_sale: [], entregas: entregadas || [], sinBase: [] };
+    cls.forEach(function (c) {
+      if ((c.tipo !== 'stock' && c.tipo !== 'cartera') || !c.coches) return;
+      var prev = reg[c.tipo + '|' + c.grupo];
+      if (!prev || !prev.coches) { out.sinBase.push(c.tipo + ' ' + c.grupo); return; }   // primera vez con este sistema: se guarda la foto y no se avisa (evita un aviso gigante)
+      var antes = {}, ahora = {}; prev.coches.forEach(function (x) { antes[x[0]] = x[1]; }); c.coches.forEach(function (x) { ahora[x[0]] = x[1]; });
+      c.coches.forEach(function (x) { if (!(x[0] in antes)) out[c.tipo + '_entra'].push(x); });
+      prev.coches.forEach(function (x) { if (!(x[0] in ahora)) out[c.tipo + '_sale'].push(x); });
+    });
+    return out;
+  }
+  function textoAviso(cb) {
+    var lista = function (a) { var s = a.slice(0, 6).map(function (x) { return x[1] + ' ' + x[0]; }).join(', '); return s + (a.length > 6 ? ' y ' + (a.length - 6) + ' más' : ''); };
+    var l = [];
+    if (cb.stock_entra.length) l.push('📥 Entra en stock (' + cb.stock_entra.length + '): ' + lista(cb.stock_entra));
+    if (cb.cartera_entra.length) l.push('🤝 Pasa a cartera (' + cb.cartera_entra.length + '): ' + lista(cb.cartera_entra));
+    if (cb.entregas.length) l.push('✅ Entregado (' + cb.entregas.length + '): ' + lista(cb.entregas));
+    if (cb.cartera_sale.length) l.push('↩️ Sale de cartera (' + cb.cartera_sale.length + '): ' + lista(cb.cartera_sale));
+    if (cb.stock_sale.length) l.push('📤 Sale del stock (' + cb.stock_sale.length + '): ' + lista(cb.stock_sale));
+    return l.join('\n');
+  }
+  async function avisarCambios(cb, pwd) {
+    var txt = textoAviso(cb);
+    if (!txt) return cb.sinBase.length ? { nombre: 'Avisos', ok: true, texto: 'Primera carga con avisos: guardada la foto de partida (' + cb.sinBase.join(', ') + '); desde la próxima carga avisará de lo que cambie.' } : { nombre: 'Avisos', ok: true, texto: 'Sin cambios respecto a la carga anterior: no se ha enviado ningún aviso.' };
+    try { var r = await almacen('POST', '/push/aviso', { titulo: 'Rueda · carga de Excel', cuerpo: txt }, pwd); return { nombre: 'Avisos', ok: true, texto: 'Aviso enviado a ' + (r.ok || 0) + ' móvil(es):\n' + txt }; }
+    catch (e) { return { nombre: 'Avisos', ok: false, texto: 'No se pudo enviar el aviso (' + e.message + '). Los datos sí se han guardado.' }; }
+  }
   async function cargarTodo(files, tarjetas) {
     var pwd = clavePriv(); if (!pwd) throw new Error('Primero entra una vez en /nuevos/ con la contraseña y marca «Recordar en este dispositivo».');
     await cargarXLSX();
@@ -303,13 +333,17 @@
         informe.push({ nombre: c.file.name, tipo: 'stock', grupo: c.grupo, inferido: c.inferido, ok: true, texto: c.filas.length ? c.filas.length + ' coches en stock' : 'sin coches' }); }
     }
     var det = {};
-    if (ventasF.length) { var r = await importarVentas(ventasF.map(function (c) { return c.file; })); r.detalle.forEach(function (d) { det[d.nombre] = d; }); }
+    var entregadas = [];
+    if (ventasF.length) { var r = await importarVentas(ventasF.map(function (c) { return c.file; })); r.detalle.forEach(function (d) { det[d.nombre] = d; }); entregadas = r.entregadas || []; }
     ventasF.forEach(function (c) { var d = det[c.file.name] || {};
       informe.push({ nombre: c.file.name, tipo: c.tipo, grupo: c.grupo, inferido: c.inferido, ok: true,
         texto: c.tipo === 'cartera' ? (c.filas ? c.filas + ' coche(s) vendido(s) pendiente(s) de entrega' : 'sin coches pendientes de entrega') : (d.nuevas || 0) + ' venta(s) nueva(s)' + (d.leidas - d.nuevas ? ', ' + (d.leidas - d.nuevas) + ' ya estaban' : '') }); });
+    var cambios = diferencias(cls, reg, entregadas);   // ANTES de guardar el registro nuevo: se compara con la carga anterior
     for (var q = 0; q < cls.length; q++) { var z = cls[q]; if (!z.tipo) continue;
       var info = { tipo: z.tipo, grupo: z.grupo, fecha: z.fecha, cargado: new Date().toISOString(), nombre: z.file.name, filas: typeof z.filas === 'number' ? z.filas : z.filas.length };
+      if (z.tipo !== 'entregas' && z.coches) info.coches = z.coches;   // foto de matrículas y modelos para comparar en la próxima carga
       await almacen('PUT', '/lote/otros/reg-' + z.tipo + '-' + z.grupo, await cifrarObj(info, pwd), pwd); reg[z.tipo + '|' + z.grupo] = info; }
+    var aviso = await avisarCambios(cambios, pwd); if (aviso) informe.push(aviso);
     return { informe: informe, estado: estadoCargas(reg), datosStock: datosStock };
   }
   function borrarLocal() { try { localStorage.removeItem(LS); } catch (e) {} cache = null; }
