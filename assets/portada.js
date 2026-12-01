@@ -20,8 +20,64 @@
       var m = t.el.querySelector('.rd-card-media'); if (!m) return;
       var x = m.querySelector('.rd-ubic-card'); if (x) x.remove();
       var rec = A.buscar(d, { url: t.href, n: t.n, km: t.km, precio: t.precio }), u = rec && rec.bastidor ? RDUBIC.get(rec.bastidor) : '';
+      t.el.dataset.ubic = u || 'sin';
       if (u) m.insertAdjacentHTML('beforeend', '<span class="rd-ubic rd-ubic-card rd-ubic-' + u + '">📍 ' + RDUBIC.etiqueta(u) + '</span>');
     });
+    ubicFiltro();
+  }
+  // Filtro por ubicación (solo asesor): desplegable junto a la barra de búsqueda; el filtrado lo hace pasa() de la portada con data-ubic
+  function ubicFiltro() {
+    var cnt = {}, hay = false;
+    tarjetas().forEach(function (t) { var u = t.el.dataset.ubic || 'sin'; cnt[u] = (cnt[u] || 0) + 1; if (u !== 'sin') hay = true; });
+    var sel = document.getElementById('rd-ubic-fil'), wrap = document.querySelector('.rd-search-wrap');
+    if (!wrap || (!hay && !sel)) return;
+    if (!sel) {
+      sel = document.createElement('select'); sel.id = 'rd-ubic-fil'; sel.setAttribute('aria-label', 'Filtrar por ubicación');
+      sel.style.cssText = 'display:block;margin:8px 0 0;padding:10px 12px;border-radius:12px;border:2px solid #e0a800;background:#fff8dc;color:#4a3600;font:600 14px/1.2 inherit;max-width:100%';
+      wrap.insertAdjacentElement('afterend', sel);
+      sel.onchange = function () { window.RD_UBIC_FIL = sel.value; var i = document.getElementById('rd-search'); if (i) i.dispatchEvent(new Event('input', { bubbles: true })); };
+    }
+    var cur = window.RD_UBIC_FIL || '';
+    sel.innerHTML = '<option value="">📍 Ubicación: todas (' + tarjetas().length + ')</option>' +
+      window.RDUBIC.LISTA.map(function (x) { return '<option value="' + x[0] + '">' + esc(x[1]) + ' (' + (cnt[x[0]] || 0) + ')</option>'; }).join('') +
+      '<option value="sin">Sin ubicación marcada (' + (cnt.sin || 0) + ')</option>';
+    sel.value = cur;
+  }
+  // 🔔 Campanita: últimos avisos (los 6 más recientes) con marca de leído / no leído (se guarda en este dispositivo)
+  var LSN = 'rd_noti_leidas', notis = [];
+  var leidas = function () { try { return JSON.parse(localStorage.getItem(LSN) || '[]') || []; } catch (e) { return []; } };
+  var guardaLeidas = function (a) { try { localStorage.setItem(LSN, JSON.stringify(a.slice(-60))); } catch (e) {} };
+  var hora = function (t) { var d = new Date(t); if (isNaN(d)) return ''; var h = d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }), hoy = new Date();
+    return d.toDateString() === hoy.toDateString() ? 'hoy ' + h : (hoy - d < 864e5 * 1.5 && d.getDate() === new Date(hoy - 864e5).getDate()) ? 'ayer ' + h : d.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit' }) + ' ' + h; };
+  function pintaCampanita() {
+    var pan = document.getElementById('rd-ab-notis'), num = document.getElementById('rd-ab-bellnum'); if (!pan) return;
+    var L = leidas(), nl = notis.filter(function (n) { return L.indexOf(n.t) < 0; }).length;
+    if (num) { num.hidden = !nl; num.textContent = nl > 9 ? '9+' : nl; }
+    pan.innerHTML = '<div class="rd-nt-cab"><b>🔔 Últimos avisos</b>' + (nl ? '<button type="button" id="rd-nt-todas">Marcar todo como leído</button>' : '') + '<button type="button" id="rd-nt-x">✕</button></div>' +
+      (notis.length ? notis.map(function (n, i) { var nuevo = L.indexOf(n.t) < 0, evs = n.eventos && n.eventos.length ? n.eventos : null;
+        return '<div class="rd-nt' + (nuevo ? ' nuevo' : '') + '" data-i="' + i + '"><div class="rd-nt-t">' + (nuevo ? '<i class="rd-nt-punto"></i>' : '') + '<b>' + esc(n.titulo) + '</b><span>' + esc(hora(n.t)) + '</span></div>' +
+          (evs ? evs.map(function (e) { return e.u ? '<a class="rd-nt-l" href="' + esc(e.u) + '" data-i="' + i + '">' + esc(e.t) + '</a>' : '<div class="rd-nt-l">' + esc(e.t) + '</div>'; }).join('') :
+            '<div class="rd-nt-c">' + esc(n.cuerpo).replace(/\n/g, '<br>') + '</div>') + '</div>'; }).join('') : '<div class="rd-nt-c">Todavía no hay avisos.</div>');
+    pan.onclick = function (ev) {
+      var t = ev.target; if (t.id === 'rd-nt-x') { pan.hidden = true; return; }
+      if (t.id === 'rd-nt-todas') { guardaLeidas(notis.map(function (n) { return n.t; }).concat(leidas())); pintaCampanita(); return; }
+      var c = t.closest && t.closest('.rd-nt'); if (c) { var n = notis[+c.dataset.i]; if (n && leidas().indexOf(n.t) < 0) { guardaLeidas(leidas().concat([n.t])); if (!(t.closest('a'))) pintaCampanita(); } }
+    };
+  }
+  async function campanita() {
+    var b = document.getElementById('rd-ab-bell'), pan = document.getElementById('rd-ab-notis'), AV = window.RD_AVISOS; if (!b || !pan || !AV || !AV.historial) return;
+    b.onclick = function () { pan.hidden = !pan.hidden; if (!pan.hidden) cargaNotis(); };
+    var cargaNotis = async function () { try { notis = (await AV.historial()).slice(0, 6); } catch (e) { notis = []; } pintaCampanita(); };
+    await cargaNotis();
+    if (/[?&]avisos=1/.test(location.search)) { pan.hidden = false; try { barra.scrollIntoView(); } catch (e) {} }
+  }
+  // Enlaces de los avisos: ?coche=<id> abre la ficha de ese coche; ?q=<matrícula> la busca en la portada
+  function enlacesAviso() {
+    var m = location.search.match(/[?&]coche=([\w-]+)/);
+    if (m) { var c = tarjetas().filter(function (t) { return t.href.indexOf(m[1] + '.html') >= 0 || t.id === m[1]; })[0]; if (c) { location.replace(c.href); return true; } }
+    var q = location.search.match(/[?&]q=([^&]+)/);
+    if (q) { var i = document.getElementById('rd-search'); if (i) { i.value = decodeURIComponent(q[1]); i.dispatchEvent(new Event('input', { bubbles: true })); } }
+    return false;
   }
   // Búsqueda por matrícula (solo asesor): la matrícula no está en la web pública; se añade al texto de búsqueda de cada tarjeta en este dispositivo
   function matrCards(d) {
@@ -37,15 +93,17 @@
       inp.placeholder = 'Buscar modelo o matrícula...'; inp.dataset.esPlaceholder = inp.placeholder;
       if (inp.value) inp.dispatchEvent(new Event('input', { bubbles: true }));
     }
+    if (!enlacesHechos) { enlacesHechos = true; enlacesAviso(); }
   }
+  var enlacesHechos = false;
   async function pintar() {
     var d = await A.obtener();
     matrCards(d);
     if (d && window.RDUBIC) RDUBIC.cargar().then(function () { ubicCards(d); });
     var estado = d ? 'Datos de ' + esc(d.fuente) + ' del ' + d.generado.split('-').reverse().join('/') + ' · ' + d.stock.length + ' coches' : 'Sin datos de stock: carga el Excel o desbloquea los publicados';
     var ab = abierto();
-    barra.innerHTML = '<div class="rd-ab-cab" id="rd-ab-cab"><b>🧰 Herramientas del asesor</b><span class="rd-ab-insignia" id="rd-ab-insignia">' + esc(badge) + '</span>' + (d && d.alertas_n ? '<a class="rd-ab-alerta" href="/stock/" target="_blank" rel="noopener" onclick="event.stopPropagation()">🚨 ' + d.alertas_n + ' alerta(s) de publicación ↗</a>' : '') + '<span class="rd-ab-flecha" id="rd-ab-flecha">' + (ab ? '▾' : '▸') + '</span></div>' +
-      '<div class="rd-ab-cuerpo" id="rd-ab-cuerpo"' + (ab ? '' : ' hidden') + '>' + '<a href="/nuevos/" target="_blank" rel="noopener">Vehículos nuevos ↗</a><a href="/stock/" target="_blank" rel="noopener">Stock completo ↗</a><a href="/comparativa/" target="_blank" rel="noopener">Comparativa ocasión/nuevo ↗</a><a href="/historial/" target="_blank" rel="noopener">Seguimiento ↗</a><a href="/estadisticas/" target="_blank" rel="noopener">📊 Estadísticas ↗</a>' +
+    barra.innerHTML = '<div class="rd-ab-cab" id="rd-ab-cab"><b>🧰 Herramientas del asesor</b><span class="rd-ab-insignia" id="rd-ab-insignia">' + esc(badge) + '</span>' + (d && d.alertas_n ? '<a class="rd-ab-alerta" href="/stock/" target="_blank" rel="noopener" onclick="event.stopPropagation()">🚨 ' + d.alertas_n + ' alerta(s) de publicación ↗</a>' : '') + '<button type="button" class="rd-ab-bell" id="rd-ab-bell" aria-label="Avisos" onclick="event.stopPropagation()">🔔<span class="rd-ab-bellnum" id="rd-ab-bellnum" hidden></span></button><span class="rd-ab-flecha" id="rd-ab-flecha">' + (ab ? '▾' : '▸') + '</span></div>' +
+      '<div class="rd-ab-notis" id="rd-ab-notis" hidden></div><div class="rd-ab-cuerpo" id="rd-ab-cuerpo"' + (ab ? '' : ' hidden') + '>' + '<a href="/nuevos/" target="_blank" rel="noopener">Vehículos nuevos ↗</a><a href="/stock/" target="_blank" rel="noopener">Stock completo ↗</a><a href="/comparativa/" target="_blank" rel="noopener">Comparativa ocasión/nuevo ↗</a><a href="/historial/" target="_blank" rel="noopener">Seguimiento ↗</a><a href="/estadisticas/" target="_blank" rel="noopener">📊 Estadísticas ↗</a>' +
       '<button type="button" id="rd-ab-excel">📥 Cargar Excel (stock, entregas y cartera)</button><input type="file" id="rd-ab-file" accept=".xlsx" multiple hidden>' +
       '<button type="button" id="rd-ab-pdfbtn">📄 Cargar PDF de campañas</button><input type="file" id="rd-ab-pdf" accept=".pdf,application/pdf" multiple hidden>' +
       (d ? '' : '<button type="button" id="rd-ab-unlock">🔓 Desbloquear publicados</button>') + (A.local() ? '<button type="button" id="rd-ab-borrar">Borrar datos de este dispositivo</button>' : '') +
@@ -53,6 +111,7 @@
     var inp = document.getElementById('rd-ab-file'), st = document.getElementById('rd-ab-estado'), res = document.getElementById('rd-ab-resumen');
     document.getElementById('rd-ab-cab').onclick = function () { var c = document.getElementById('rd-ab-cuerpo'), ab2 = c.hidden; c.hidden = !ab2; forzarAbierto = false;
       document.getElementById('rd-ab-flecha').textContent = ab2 ? '▾' : '▸'; try { localStorage.setItem(LSA, ab2 ? '1' : '0'); } catch (e) {} };
+    campanita();
     document.getElementById('rd-ab-excel').onclick = function () { inp.click(); };
     var cer = document.getElementById('rd-ab-cerrar'); if (cer) cer.onclick = function () { resumenHTML = ''; res.innerHTML = ''; clearTimeout(resumenTimer); };
     var pdfEst = document.getElementById('rd-ab-pdfest'), pdfInp = document.getElementById('rd-ab-pdf');

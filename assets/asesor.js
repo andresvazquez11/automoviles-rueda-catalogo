@@ -316,7 +316,8 @@
   async function avisarCambios(cb, pwd) {
     var txt = textoAviso(cb);
     if (!txt) return cb.sinBase.length ? { nombre: 'Avisos', ok: true, texto: 'Primera carga con avisos: guardada la foto de partida (' + cb.sinBase.join(', ') + '); desde la próxima carga avisará de lo que cambie.' } : { nombre: 'Avisos', ok: true, texto: 'Sin cambios respecto a la carga anterior: no se ha enviado ningún aviso.' };
-    try { var r = await almacen('POST', '/push/aviso', { titulo: 'Rueda · carga de Excel', cuerpo: txt }, pwd); return { nombre: 'Avisos', ok: true, texto: 'Aviso enviado a ' + (r.ok || 0) + ' móvil(es):\n' + txt }; }
+    try { var ev = []; [['stock_entra', '📥 Entra en stock'], ['reservado_entra', '🟣 Reservado'], ['reservado_libre', '🟢 Vuelve a estar libre'], ['cartera_entra', '🤝 Pasa a cartera'], ['entregas', '✅ Entregado'], ['cartera_sale', '↩️ Sale de cartera'], ['stock_sale', '📤 Sale del stock']].forEach(function (p) { (cb[p[0]] || []).forEach(function (x) { ev.push({ t: p[1] + ': ' + x[1] + ' ' + x[0], q: x[0] }); }); });
+      var r = await almacen('POST', '/push/aviso', { titulo: 'Rueda · carga de Excel', cuerpo: txt, eventos: ev.slice(0, 12) }, pwd); return { nombre: 'Avisos', ok: true, texto: 'Aviso enviado a ' + (r.ok || 0) + ' móvil(es):\n' + txt }; }
     catch (e) { return { nombre: 'Avisos', ok: false, texto: 'No se pudo enviar el aviso (' + e.message + '). Los datos sí se han guardado.' }; }
   }
   async function cargarTodo(files, tarjetas) {

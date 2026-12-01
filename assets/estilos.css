@@ -1581,3 +1581,20 @@ html.rd-asesor .rd-card-media { position: relative; }
 
 /* La ubicación del coche es solo del asesor: un cliente nunca la ve (aunque se haya pintado antes de salir del modo asesor) */
 html:not(.rd-asesor) .rd-ubic, html:not(.rd-asesor) #rd-ubic-ficha, html:not(.rd-asesor) .rd-ubic-sel { display: none !important; }
+
+/* Campanita de avisos del modo asesor */
+.rd-ab-bell { position: relative; background: none; border: 0; font-size: 22px; line-height: 1; cursor: pointer; padding: 4px 6px; margin-left: auto; }
+.rd-ab-bell + .rd-ab-flecha { margin-left: 4px; }
+.rd-ab-bellnum { position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; border-radius: 9px; background: #c8232b; color: #fff; font: 700 11px/18px sans-serif; text-align: center; padding: 0 4px; }
+.rd-ab-notis { flex-basis: 100%; width: 100%; margin-top: 8px; background: #fff; color: #1a1a1a; border: 1px solid #d7d7d7; border-radius: 12px; overflow: hidden; }
+.rd-nt-cab { display: flex; gap: 8px; align-items: center; padding: 10px 12px; background: #f3f3f3; }
+.rd-nt-cab button { border: 0; background: none; color: #1d5f8a; font-weight: 600; cursor: pointer; font-size: 13px; }
+.rd-nt-cab button:last-child { margin-left: auto; color: #666; }
+.rd-nt-cab b { margin-right: auto; }
+.rd-nt { padding: 10px 12px; border-top: 1px solid #eee; font-size: 14px; }
+.rd-nt.nuevo { background: #fff8dc; }
+.rd-nt-t { display: flex; gap: 8px; align-items: center; } .rd-nt-t span { margin-left: auto; font-size: 12px; color: #777; }
+.rd-nt-punto { width: 9px; height: 9px; border-radius: 50%; background: #c8232b; display: inline-block; flex: none; }
+.rd-nt-l, .rd-nt-c { display: block; margin-top: 4px; color: #1a1a1a; text-decoration: none; }
+a.rd-nt-l { color: #1d5f8a; text-decoration: underline; }
+@media (prefers-color-scheme: dark) { .rd-ab-notis { background: #1f1f1f; color: #eee; border-color: #444; } .rd-nt-cab { background: #2a2a2a; } .rd-nt { border-color: #333; } .rd-nt.nuevo { background: #3a3000; } .rd-nt-l, .rd-nt-c { color: #eee; } a.rd-nt-l { color: #8fc7ff; } }

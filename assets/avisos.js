@@ -36,6 +36,7 @@
   }
   async function desactivar() { var s = await suscripcion(); if (s) { try { await api('DELETE', '/push/sub', { endpoint: s.endpoint }); } catch (e) {} await s.unsubscribe(); } }
   async function probar() { return api('POST', '/push/prueba'); }
+  async function historial() { return api('GET', '/push/log'); }   // últimos avisos (campanita del modo asesor)
   // Pinta el estado y los botones dentro de «el»
   async function pintar(el) {
     if (!el) return;
@@ -57,5 +58,5 @@
     if (off) off.onclick = async function () { await desactivar(); pintar(el); };
     if (pr) pr.onclick = async function () { try { var r = await probar(); msg(r.ok > 0 ? '✓ Aviso enviado: te llegará en unos segundos.' : 'No hay ningún móvil suscrito.', r.ok > 0); } catch (e) { msg(e.message, false); } };
   }
-  window.RD_AVISOS = { pintar: pintar, soporte: soporte, activar: activar, desactivar: desactivar, probar: probar };
+  window.RD_AVISOS = { pintar: pintar, soporte: soporte, activar: activar, desactivar: desactivar, probar: probar, historial: historial };
 })();

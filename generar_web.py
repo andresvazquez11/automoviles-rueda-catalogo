@@ -2985,6 +2985,7 @@ document.addEventListener('click', e => {{
           : filtro === 'fav' ? !favs.has(c.dataset.id) : c.dataset.estado !== filtro) return false;
     }}
     if (busqueda && !norm(c.dataset.buscar).includes(norm(busqueda))) return false;
+    if (window.RD_UBIC_FIL && c.dataset.ubic !== window.RD_UBIC_FIL) return false;   // solo asesor (portada.js)
     if (F.marca && c.dataset.marca !== F.marca) return false;
     if (F.precio && +c.dataset.precio > F.precio) return false;
     if (F.km && +c.dataset.km > F.km) return false;
