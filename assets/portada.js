@@ -13,21 +13,33 @@
       return '<span class="rd-ab-chip ' + e.nivel + '">' + ic + ' ' + esc(e.nombre) + ' · ' + esc(e.texto) + (e.nivel === 'aviso' ? ' — toca sacarlo' : e.nivel === 'falta' ? ' — falta cargarlo' : '') + '</span>'; }).join('') + '</div>'; };
   var insignia = function (est) { var n = est.filter(function (e) { return e.nivel !== 'ok'; }).length; return n ? '⚠️ ' + n + ' carga(s) pendiente(s)' : '✅ cargas al día'; };
   function cuerpoResumen() { return resumenHTML ? '<button type="button" class="rd-ab-x" id="rd-ab-cerrar">✕ Cerrar</button>' + resumenHTML : ''; }
+  // Ficha de stock de una tarjeta. Primero por Id Anuncio exacto (lo más fiable); si no, lo que ya sabe asesor.js (comprobando que el km cuadre: el nº de tarjeta
+  // cambia cuando se publica o se retira un coche y podía apuntar a otro); y por último km + precio.
+  function recDe(d, t) {
+    var st = d.stock || [], ok = function (s) { return s && (!t.km || !s.km || Math.abs(Number(s.km) - t.km) <= 1); };
+    var s = t.id && st.filter(function (x) { return String(x.id_anuncio) === t.id; })[0];
+    if (ok(s)) return s;
+    var r = A.buscar(d, { url: t.href, n: t.n, km: t.km, precio: t.precio });
+    if (r) { var s2 = st.filter(function (x) { return x.bastidor && x.bastidor === r.bastidor; })[0]; if (!s2 || ok(s2)) return r; }
+    var c = st.filter(function (x) { return x.km && t.km && Math.abs(Number(x.km) - t.km) <= 1 && x.venta && t.precio && Math.abs(x.venta - t.precio) <= 1; });
+    return c.length === 1 ? c[0] : null;
+  }
   // Tarjeta «📍 Vélez-Málaga» (o la ubicación que sea) en cada coche, según lo que el asesor tenga marcado
   function ubicCards(d) {
     if (!d || !window.RDUBIC) return;
     tarjetas().forEach(function (t) {
       var m = t.el.querySelector('.rd-card-media'); if (!m) return;
       var x = m.querySelector('.rd-ubic-card'); if (x) x.remove();
-      var rec = A.buscar(d, { url: t.href, n: t.n, km: t.km, precio: t.precio }), u = rec && rec.bastidor ? RDUBIC.get(rec.bastidor) : '';
+      var rec = recDe(d, t), u = rec && rec.bastidor ? RDUBIC.get(rec.bastidor) : '';
       t.el.dataset.ubic = u || 'sin';
       if (u) m.insertAdjacentHTML('beforeend', '<span class="rd-ubic rd-ubic-card rd-ubic-' + u + '">📍 ' + RDUBIC.etiqueta(u) + '</span>');
     });
-    ubicFiltro();
+    ubicFiltro(d);
   }
   // Filtro por ubicación (solo asesor): desplegable junto a la barra de búsqueda; el filtrado lo hace pasa() de la portada con data-ubic
-  function ubicFiltro() {
-    var cnt = {}, hay = false;
+  function ubicFiltro(d) {
+    var cnt = {}, tot = {}, hay = false;
+    ((d && d.stock) || []).forEach(function (s) { var u = s.bastidor ? window.RDUBIC.get(s.bastidor) : ''; if (u) tot[u] = (tot[u] || 0) + 1; });
     tarjetas().forEach(function (t) { var u = t.el.dataset.ubic || 'sin'; cnt[u] = (cnt[u] || 0) + 1; if (u !== 'sin') hay = true; });
     var sel = document.getElementById('rd-ubic-fil'), wrap = document.querySelector('.rd-search-wrap');
     if (!wrap || (!hay && !sel)) return;
@@ -39,7 +51,7 @@
     }
     var cur = window.RD_UBIC_FIL || '';
     sel.innerHTML = '<option value="">📍 Ubicación: todas (' + tarjetas().length + ')</option>' +
-      window.RDUBIC.LISTA.map(function (x) { return '<option value="' + x[0] + '">' + esc(x[1]) + ' (' + (cnt[x[0]] || 0) + ')</option>'; }).join('') +
+      window.RDUBIC.LISTA.map(function (x) { return '<option value="' + x[0] + '">' + esc(x[1]) + ' (' + (cnt[x[0]] || 0) + ((tot[x[0]] || 0) > (cnt[x[0]] || 0) ? ' en la web · ' + tot[x[0]] + ' en stock' : '') + ')</option>'; }).join('') +
       '<option value="sin">Sin ubicación marcada (' + (cnt.sin || 0) + ')</option>';
     sel.value = cur;
   }
@@ -49,6 +61,18 @@
   var guardaLeidas = function (a) { try { localStorage.setItem(LSN, JSON.stringify(a.slice(-60))); } catch (e) {} };
   var hora = function (t) { var d = new Date(t); if (isNaN(d)) return ''; var h = d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }), hoy = new Date();
     return d.toDateString() === hoy.toDateString() ? 'hoy ' + h : (hoy - d < 864e5 * 1.5 && d.getDate() === new Date(hoy - 864e5).getDate()) ? 'ayer ' + h : d.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit' }) + ' ' + h; };
+  // Avisos sin enlace guardado (los antiguos): se deduce el coche del texto. Matrícula → se busca; nombre → ficha si solo hay un coche así, o búsqueda
+  function abrirLinea(txt) {
+    var nz = function (x) { return String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim(); };
+    var buscar = function (q) { var i = document.getElementById('rd-search'); if (i) { i.value = q; i.dispatchEvent(new Event('input', { bubbles: true })); try { i.scrollIntoView({ block: 'center' }); } catch (e) {} } };
+    if (/^\s*…/.test(txt)) return;
+    var m = String(txt).match(/\b\d{4}\s?[A-Z]{3}\b/g);
+    if (m) { buscar(m[0].replace(/\s/g, '')); return; }
+    var nombre = nz(String(txt).replace(/^[^:]*:\s*/, '').split(/\s·\s|\s→\s/)[0]).replace(/\([^)]*\)/g, '').trim();
+    if (!nombre) return;
+    var hit = tarjetas().filter(function (t) { return nz(t.el.dataset.buscar0 != null ? t.el.dataset.buscar0 : t.el.dataset.buscar).indexOf(nombre) >= 0; });
+    if (hit.length === 1) location.href = hit[0].href; else buscar(nombre);
+  }
   function pintaCampanita() {
     var pan = document.getElementById('rd-ab-notis'), num = document.getElementById('rd-ab-bellnum'); if (!pan) return;
     var L = leidas(), nl = notis.filter(function (n) { return L.indexOf(n.t) < 0; }).length;
@@ -56,11 +80,11 @@
     pan.innerHTML = '<div class="rd-nt-cab"><b>🔔 Últimos avisos</b>' + (nl ? '<button type="button" id="rd-nt-todas">Marcar todo como leído</button>' : '') + '<button type="button" id="rd-nt-x">✕</button></div>' +
       (notis.length ? notis.map(function (n, i) { var nuevo = L.indexOf(n.t) < 0, evs = n.eventos && n.eventos.length ? n.eventos : null;
         return '<div class="rd-nt' + (nuevo ? ' nuevo' : '') + '" data-i="' + i + '"><div class="rd-nt-t">' + (nuevo ? '<i class="rd-nt-punto"></i>' : '') + '<b>' + esc(n.titulo) + '</b><span>' + esc(hora(n.t)) + '</span></div>' +
-          (evs ? evs.map(function (e) { return e.u ? '<a class="rd-nt-l" href="' + esc(e.u) + '" data-i="' + i + '">' + esc(e.t) + '</a>' : '<div class="rd-nt-l">' + esc(e.t) + '</div>'; }).join('') :
-            '<div class="rd-nt-c">' + esc(n.cuerpo).replace(/\n/g, '<br>') + '</div>') + '</div>'; }).join('') : '<div class="rd-nt-c">Todavía no hay avisos.</div>');
+          (evs || String(n.cuerpo || '').split('\n').filter(Boolean).map(function (t) { return { t: t, u: '' }; })).map(function (e) { return '<a class="rd-nt-l" href="' + esc(e.u || '#') + '" data-i="' + i + '"' + (e.u ? '' : ' data-txt="' + esc(e.t) + '"') + '>' + esc(e.t) + '</a>'; }).join('') + '</div>'; }).join('') : '<div class="rd-nt-c">Todavía no hay avisos.</div>');
     pan.onclick = function (ev) {
       var t = ev.target; if (t.id === 'rd-nt-x') { pan.hidden = true; return; }
       if (t.id === 'rd-nt-todas') { guardaLeidas(notis.map(function (n) { return n.t; }).concat(leidas())); pintaCampanita(); return; }
+      var lk = t.closest && t.closest('a[data-txt]'); if (lk) { ev.preventDefault(); abrirLinea(lk.dataset.txt); }
       var c = t.closest && t.closest('.rd-nt'); if (c) { var n = notis[+c.dataset.i]; if (n && leidas().indexOf(n.t) < 0) { guardaLeidas(leidas().concat([n.t])); if (!(t.closest('a'))) pintaCampanita(); } }
     };
   }
@@ -84,7 +108,7 @@
     if (!d) return;
     var n = 0;
     tarjetas().forEach(function (t) {
-      var rec = A.buscar(d, { url: t.href, n: t.n, km: t.km, precio: t.precio }), m = rec && rec.matricula ? String(rec.matricula).replace(/\s+/g, '').toLowerCase() : '';
+      var rec = recDe(d, t), m = rec && rec.matricula ? String(rec.matricula).replace(/\s+/g, '').toLowerCase() : '';
       if (t.el.dataset.buscar0 == null) t.el.dataset.buscar0 = t.el.dataset.buscar || '';
       t.el.dataset.buscar = t.el.dataset.buscar0 + (m ? ' ' + m : ''); if (m) n++;
     });
