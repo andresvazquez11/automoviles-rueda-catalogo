@@ -839,6 +839,7 @@ ASSET_PORTADA = asset("portada.js")
 ASSET_AVISOS = asset("avisos.js")
 ASSET_IMPRIMIR    = asset("imprimir.js")
 ASSET_FOLLETO     = asset("folleto.js")   # folleto A4 de todos los coches (solo asesor, portada)
+ASSET_LEADS       = asset("leads.js")   # leads del asesor (guardados cifrados)
 ASSET_ENVIAR      = asset("enviar.js")   # enviar al cliente por WhatsApp (solo asesores) + vista del enlace
 ASSET_REBAJAS     = asset("rebajas.js")
 ASSET_COMPARADOR  = asset("comparador.js")
@@ -2311,6 +2312,7 @@ const COCHE = {coche_json};
 cargarFicha(COCHE);
 window.rdAlCambiarIdioma = function() {{ cargarFicha(COCHE); }};
 </script>
+<script src="{ASSET_LEADS}"></script>
 <script src="{ASSET_ENVIAR}"></script>
 <script src="{ASSET_NUEVO_CMP}"></script>
 <script src="{ASSET_ASESOR}"></script>
@@ -3318,6 +3320,7 @@ document.querySelectorAll('.rd-card-media').forEach(window.rdActivarHoverFotos);
 <script src="{ASSET_ASESOR}"></script>
 <script src="{ASSET_AVISOS}"></script>
 <script src="{ASSET_PORTADA}"></script>
+<script src="{ASSET_LEADS}"></script>
 <script src="{ASSET_ENVIAR}"></script>
 {footer_whatsapp_html(perfil, accesos_ocultos=(perfil["id"] == "andres"))}
 {goatcounter_script_html()}

@@ -33,7 +33,7 @@
       '<button type="button" id="rd-ab-excel">📥 Cargar Excel (stock, entregas y cartera)</button><input type="file" id="rd-ab-file" accept=".xlsx" multiple hidden>' +
       '<button type="button" id="rd-ab-pdfbtn">📄 Cargar PDF de campañas</button><input type="file" id="rd-ab-pdf" accept=".pdf,application/pdf" multiple hidden>' +
       (d ? '' : '<button type="button" id="rd-ab-unlock">🔓 Desbloquear publicados</button>') + (A.local() ? '<button type="button" id="rd-ab-borrar">Borrar datos de este dispositivo</button>' : '') +
-      '<span class="rd-ab-estado" id="rd-ab-estado">' + estado + '</span><div class="rd-ab-estado" id="rd-ab-pdfest">📄 Campañas (PDF): comprobando…</div><div class="rd-ab-estado"><a href="/clientes/" style="display:inline-block;background:#14110f;color:#fff;text-decoration:none;font-weight:600;padding:7px 14px;border-radius:999px">👥 Mis clientes</a> <span style="opacity:.8">seguimiento, teléfonos y WhatsApp de tus ventas</span></div><div class="rd-ab-estado" id="rd-ab-avisos"></div><div class="rd-ab-resumen" id="rd-ab-resumen">' + cuerpoResumen() + '</div></div>';
+      '<span class="rd-ab-estado" id="rd-ab-estado">' + estado + '</span><div class="rd-ab-estado" id="rd-ab-pdfest">📄 Campañas (PDF): comprobando…</div><div class="rd-ab-estado"><button type="button" id="rd-ab-lead" style="display:inline-block;background:#14110f;color:#fff;text-decoration:none;font-weight:600;padding:7px 14px;border-radius:999px;border:0;font:inherit;font-weight:600;cursor:pointer">➕ Nuevo lead</button> <a href="/clientes/#leads" style="display:inline-block;background:#14110f;color:#fff;text-decoration:none;font-weight:600;padding:7px 14px;border-radius:999px;border:0;font:inherit;font-weight:600;cursor:pointer">📋 Mis leads</a> <a href="/clientes/" style="display:inline-block;background:#14110f;color:#fff;text-decoration:none;font-weight:600;padding:7px 14px;border-radius:999px;border:0;font:inherit;font-weight:600;cursor:pointer">👥 Mis clientes</a> <span style="opacity:.8">leads, ventas, teléfonos y WhatsApp</span></div><div class="rd-ab-estado" id="rd-ab-avisos"></div><div class="rd-ab-resumen" id="rd-ab-resumen">' + cuerpoResumen() + '</div></div>';
     var inp = document.getElementById('rd-ab-file'), st = document.getElementById('rd-ab-estado'), res = document.getElementById('rd-ab-resumen');
     document.getElementById('rd-ab-cab').onclick = function () { var c = document.getElementById('rd-ab-cuerpo'), ab2 = c.hidden; c.hidden = !ab2; forzarAbierto = false;
       document.getElementById('rd-ab-flecha').textContent = ab2 ? '▾' : '▸'; try { localStorage.setItem(LSA, ab2 ? '1' : '0'); } catch (e) {} };
@@ -49,6 +49,7 @@
     }).catch(function (e) { pdfEst.textContent = '📄 Campañas (PDF): ' + e.message; }); };
     pintaPdf();
     if (window.RD_AVISOS) RD_AVISOS.pintar(document.getElementById('rd-ab-avisos'));
+    var bl = document.getElementById('rd-ab-lead'); if (bl) bl.onclick = function () { if (window.RD_LEADS) RD_LEADS.abrirNuevo(); };
     document.getElementById('rd-ab-pdfbtn').onclick = function () { pdfInp.click(); };
     pdfInp.onchange = async function () {
       if (!pdfInp.files.length) return; pdfEst.textContent = '📄 Cifrando y subiendo los PDF…'; forzarAbierto = true;

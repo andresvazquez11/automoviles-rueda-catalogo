@@ -391,9 +391,15 @@
   <div class="rde-fila">
     <div><span class="rde-lbl">Teléfono del cliente</span>
       <input class="rde-input" id="rde-tel" type="tel" inputmode="tel" autocomplete="off" placeholder="612 345 678"></div>
-    <div><span class="rde-lbl">Nombre (opcional)</span>
+    <div><span class="rde-lbl">Nombre y apellidos (opcional)</span>
       <input class="rde-input" id="rde-nom" type="text" autocomplete="off" placeholder="Juan"></div>
   </div>
+  <div class="rde-fila">
+    <div><span class="rde-lbl">Correo (opcional)</span>
+      <input class="rde-input" id="rde-mail" type="email" inputmode="email" autocomplete="off" placeholder="cliente@correo.com"></div>
+  </div>
+  <span class="rde-lbl">Observaciones (qué busca, coche de interés…)</span>
+  <textarea class="rde-input" id="rde-obs" rows="2" style="resize:vertical" placeholder="Busca un Ateca diésel, hasta 20.000 €"></textarea>
   <div class="rde-err" id="rde-err"></div>
 
   <button type="button" class="rde-acc verde" id="rde-wa">${ICONO_WA} Abrir su chat con el enlace</button>
@@ -403,6 +409,9 @@
   <div class="rde-nota" id="rde-pdf-nota">${esOrdenador()
     ? 'Se descarga el PDF y se abre WhatsApp Web en el chat del cliente: arrastra el PDF al chat (o pulsa el clip 📎 → Documento).'
     : 'Se abre "Compartir": elige WhatsApp y el cliente.'}</div>
+
+  <button type="button" class="rde-acc" id="rde-lead" style="background:#fff;color:#14110f;border:2px solid #14110f">💾 Guardar solo como lead (sin enviar nada)</button>
+  <div class="rde-nota">Queda guardado con nombre, teléfono, correo y observaciones para hacerle seguimiento (se ve y se exporta en «Mis clientes → Leads»).</div>
 
   ${hist.length ? `<div class="rde-hist"><span class="rde-lbl" style="margin-top:0">Últimos envíos desde este dispositivo</span>
     ${hist.map(h => `<a href="${esOrdenador() ? 'https://web.whatsapp.com/send?phone=' + esc(h.tel) : 'https://wa.me/' + esc(h.tel)}" target="${esOrdenador() ? 'rd-whatsapp' : '_blank'}" rel="noopener">
@@ -429,12 +438,19 @@
       }
       return tel;
     };
-    const apuntar = tel => {
-      if (!tel) return;
-      guardarEnvio({ tel, nombre: $('#rde-nom').value.trim(), coche: c.modelo || '', tipo,
-        fecha: new Date().toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit' }) });
+    // Registra a la persona como lead (si hay algún dato) con el historial de lo que se le envía
+    const comoLead = (acc, tel) => {
+      if (!window.RD_LEADS) return null;
+      const n = $('#rde-nom').value.trim(), e = $('#rde-mail').value.trim(), o = $('#rde-obs').value.trim();
+      if (!n && !tel && !e && !o) return null;
+      return window.RD_LEADS.guardarLead({ n, t: tel || '', e, o, coche: c.modelo || '', url: location.origin + location.pathname, tipo, acc });
     };
-    const textoMensaje = () => mensaje(tipo, f, $('#rde-nom').value.trim(), enlace(tipo, f));
+    const apuntar = tel => {
+      if (tel) guardarEnvio({ tel, nombre: $('#rde-nom').value.trim(), coche: c.modelo || '', tipo,
+        fecha: new Date().toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit' }) });
+      comoLead('enviada', tel);
+    };
+    const textoMensaje = () => mensaje(tipo, f, $('#rde-nom').value.trim().split(/\s+/)[0], enlace(tipo, f));
 
     // Opción 1: chat del cliente con mensaje + enlace
     $('#rde-wa').addEventListener('click', () => {
@@ -443,6 +459,18 @@
       if (!tel) return;
       apuntar(tel);
       abrirChat(tel, textoMensaje());
+      cerrar();
+    });
+
+    // Guardar solo como lead: sin enviar nada
+    $('#rde-lead').addEventListener('click', () => {
+      const tel = leerTel(false);
+      if (tel === null) return;
+      const e = $('#rde-mail').value.trim();
+      if (e && !(window.RD_LEADS && window.RD_LEADS.okMail(e))) { $('#rde-err').textContent = 'Revisa el correo.'; return; }
+      if (!$('#rde-nom').value.trim() && !tel && !e && !$('#rde-obs').value.trim()) { $('#rde-err').textContent = 'Escribe al menos un dato (nombre, teléfono, correo u observaciones).'; return; }
+      comoLead('guardado', tel);
+      aviso('✔ Lead guardado');
       cerrar();
     });
 

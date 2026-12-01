@@ -2002,8 +2002,9 @@ document.querySelectorAll('.rd-card-media').forEach(window.rdActivarHoverFotos);
 <script src="/assets/folleto.js?v=4ed9700a"></script>
 <script src="/assets/asesor.js?v=e6887f66"></script>
 <script src="/assets/avisos.js?v=b8f08226"></script>
-<script src="/assets/portada.js?v=56464347"></script>
-<script src="/assets/enviar.js?v=2b23b42c"></script>
+<script src="/assets/portada.js?v=c5f2c7b9"></script>
+<script src="/assets/leads.js?v=c143c066"></script>
+<script src="/assets/enviar.js?v=e733c676"></script>
 
 <footer class="rd-footer">
   <p>
@@ -2014,7 +2015,7 @@ document.querySelectorAll('.rd-card-media').forEach(window.rdActivarHoverFotos);
   <p class="rd-footer-dwa">
     <a href="https://www.dasweltauto.es/esp/concesionario-seat-automoviles-rueda" target="_blank" rel="noopener"><span class="rd-i18n" data-es="Ver todos los coches en Das WeltAuto ↗" data-en="See all cars on Das WeltAuto ↗" data-de="Alle Fahrzeuge bei Das WeltAuto ansehen ↗">Ver todos los coches en Das WeltAuto ↗</span></a>
   </p>
-  <p class="rd-footer-updated">🔄 <span class="rd-i18n" data-es="Última actualización: 01/12/2026 — 12:53 h" data-en="Last updated: 01/12/2026 — 12:53" data-de="Letzte Aktualisierung: 01/12/2026 — 12:53 Uhr">Última actualización: 01/12/2026 — 12:53 h</span></p>
+  <p class="rd-footer-updated">🔄 <span class="rd-i18n" data-es="Última actualización: 01/12/2026 — 13:10 h" data-en="Last updated: 01/12/2026 — 13:10" data-de="Letzte Aktualisierung: 01/12/2026 — 13:10 Uhr">Última actualización: 01/12/2026 — 13:10 h</span></p>
 </footer>
 
 <div class="rd-wa-popup" id="rd-wa-popup">
@@ -2091,7 +2092,7 @@ document.querySelectorAll('.rd-card-media').forEach(window.rdActivarHoverFotos);
 <script>
 // Si este ordenador tiene una portada vieja, se recarga sola (una vez por versión).
 (function () {
-  var BUILD = "20261201125255";
+  var BUILD = "20261201130936";
   function comprobar() {
     fetch('/version.json?t=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
