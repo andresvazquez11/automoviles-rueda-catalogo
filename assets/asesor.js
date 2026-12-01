@@ -178,6 +178,24 @@
     for (var i = 0; i < lotes.length; i++) { var filas = await descifrarObj(lotes[i].d, pwd); filas.forEach(function (f) { if (!vistas[f.clave]) { vistas[f.clave] = 1; out.push(f); } }); }
     return out;
   }
+  // ¿Quién pasó el coche a cartera o lo entregó? Sale del Excel de cartera (última foto de cada grupo) y de las entregas guardadas en el almacén
+  var quienCache = null;
+  async function quienDe(bastidor, matricula) {
+    if (!quienCache) quienCache = (async function () {
+      var pwd = clavePriv(), mapa = {}; if (!pwd) return mapa;
+      var norm = function (z) { return String(z || '').replace(/\s+/g, '').toUpperCase(); };
+      var poner = function (f, est, fecha) { [f.bastidor, f.matricula].forEach(function (z) { z = norm(z); if (z && (!mapa[z] || (est === 'cartera' && mapa[z].estado !== 'cartera'))) mapa[z] = { estado: est, vendedor: f.vendedor || '', fecha: fecha || '', cliente: f.cliente || '' }; }); };
+      try { (await ventasAlmacen()).forEach(function (f) { poner(f, 'entregado', f.fecha); }); } catch (e) {}
+      try {
+        var lotes = await almacen('GET', '/lotes/cartera', null, pwd), best = {};
+        for (var i = 0; i < lotes.length; i++) { var o = await descifrarObj(lotes[i].d, pwd); (o.filas || []).forEach(function (f) { var g = f.marca === 'CUPRA' ? 'cupra' : 'seat', b = best[g]; if (!b || String(o.fecha) > String(b.fecha)) best[g] = { fecha: o.fecha, filas: [] }; if (String(o.fecha) === String(best[g].fecha)) best[g].filas.push(f); }); }
+        Object.keys(best).forEach(function (g) { best[g].filas.forEach(function (f) { var antes = mapa[norm(f.bastidor)] || mapa[norm(f.matricula)]; if (!antes || antes.estado !== 'entregado') poner(f, 'cartera', best[g].fecha); }); });
+      } catch (e) {}
+      return mapa;
+    })();
+    var m = await quienCache, norm2 = function (z) { return String(z || '').replace(/\s+/g, '').toUpperCase(); };
+    return m[norm2(bastidor)] || m[norm2(matricula)] || null;
+  }
   async function importarVentas(files) {
     var pwd = clavePriv(); if (!pwd) throw new Error('Primero entra una vez en /nuevos/ con la contraseña y marca «Recordar en este dispositivo».');
     await cargarXLSX();
@@ -236,7 +254,7 @@
       if (nuevasFilas.length) {
         var id = hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(nuevasFilas.map(function (f) { return f.clave; }).sort().join(',')))).slice(0, 20);
         await almacen('PUT', '/lote/ventas/' + id, await cifrarObj(nuevasFilas, pwd), pwd);
-        res.nuevas += nuevasFilas.length; nuevasFilas.forEach(function (f) { res.entregadas.push([String(f.matricula || f.bastidor).trim().toUpperCase(), nomCorto(f.coche)]); });
+        res.nuevas += nuevasFilas.length; nuevasFilas.forEach(function (f) { res.entregadas.push([String(f.matricula || f.bastidor).trim().toUpperCase(), nomCorto(f.coche), String(f.vendedor || '').trim()]); });
       }
     }
     return res;
@@ -262,8 +280,8 @@
     var esEnt = cq >= 0 ? rows[cq].indexOf('Quote: Fecha de Entrega Contable') >= 0 : /entregas/i.test(tex), esCar = cq >= 0 ? !esEnt : /cartera/i.test(tex);
     if (!esEnt && !esCar) return { file: file, tipo: null };
     var cod2 = '', n = 0, lista = [];
-    if (cq >= 0) { var jc = rows[cq].indexOf('Quote: Concesionario SEAT: Código de Seat'), jb = rows[cq].indexOf('Inventory VO: Bastidor'), jm = rows[cq].indexOf('Inventory VO: Matrícula'), jd = rows[cq].indexOf('Inventory VO: Denominación Comercial');
-      rows.slice(cq + 1).forEach(function (r) { if (r && ((jb >= 0 && r[jb]) || (jm >= 0 && r[jm]))) { n++; if (!cod2) cod2 = String(r[jc] || ''); lista.push([String((jm >= 0 && r[jm]) || r[jb]).trim().toUpperCase(), nomCorto(jd >= 0 ? r[jd] : '')]); } }); }
+    if (cq >= 0) { var jc = rows[cq].indexOf('Quote: Concesionario SEAT: Código de Seat'), jb = rows[cq].indexOf('Inventory VO: Bastidor'), jm = rows[cq].indexOf('Inventory VO: Matrícula'), jd = rows[cq].indexOf('Inventory VO: Denominación Comercial'), jv = rows[cq].indexOf('Creado por: Nombre completo');
+      rows.slice(cq + 1).forEach(function (r) { if (r && ((jb >= 0 && r[jb]) || (jm >= 0 && r[jm]))) { n++; if (!cod2) cod2 = String(r[jc] || ''); lista.push([String((jm >= 0 && r[jm]) || r[jb]).trim().toUpperCase(), nomCorto(jd >= 0 ? r[jd] : ''), jv >= 0 ? String(r[jv] || '').trim() : '']); } }); }
     return { file: file, tipo: esEnt ? 'entregas' : 'cartera', grupo: n ? (/^c/i.test(cod2) ? 'cupra' : 'seat') : null, fecha: fecha, filas: n, coches: lista };
   }
   async function registroLeer(pwd) {
@@ -302,21 +320,21 @@
     return out;
   }
   function textoAviso(cb) {
-    var lista = function (a) { var s = a.slice(0, 6).map(function (x) { return x[1] + ' ' + x[0]; }).join(', '); return s + (a.length > 6 ? ' y ' + (a.length - 6) + ' más' : ''); };
+    var lista = function (a, conV) { var s = a.slice(0, 6).map(function (x) { return x[1] + ' ' + x[0] + (conV && x[2] ? ' (' + x[2] + ')' : ''); }).join(', '); return s + (a.length > 6 ? ' y ' + (a.length - 6) + ' más' : ''); };
     var l = [];
     if (cb.stock_entra.length) l.push('📥 Entra en stock (' + cb.stock_entra.length + '): ' + lista(cb.stock_entra));
     if (cb.reservado_entra.length) l.push('🟣 Reservado (' + cb.reservado_entra.length + '): ' + lista(cb.reservado_entra));
     if (cb.reservado_libre.length) l.push('🟢 Vuelve a estar libre (' + cb.reservado_libre.length + '): ' + lista(cb.reservado_libre));
-    if (cb.cartera_entra.length) l.push('🤝 Pasa a cartera (' + cb.cartera_entra.length + '): ' + lista(cb.cartera_entra));
-    if (cb.entregas.length) l.push('✅ Entregado (' + cb.entregas.length + '): ' + lista(cb.entregas));
-    if (cb.cartera_sale.length) l.push('↩️ Sale de cartera (' + cb.cartera_sale.length + '): ' + lista(cb.cartera_sale));
+    if (cb.cartera_entra.length) l.push('🤝 Pasa a cartera (' + cb.cartera_entra.length + '): ' + lista(cb.cartera_entra, 1));
+    if (cb.entregas.length) l.push('✅ Entregado (' + cb.entregas.length + '): ' + lista(cb.entregas, 1));
+    if (cb.cartera_sale.length) l.push('↩️ Sale de cartera (' + cb.cartera_sale.length + '): ' + lista(cb.cartera_sale, 1));
     if (cb.stock_sale.length) l.push('📤 Sale del stock (' + cb.stock_sale.length + '): ' + lista(cb.stock_sale));
     return l.join('\n');
   }
   async function avisarCambios(cb, pwd) {
     var txt = textoAviso(cb);
     if (!txt) return cb.sinBase.length ? { nombre: 'Avisos', ok: true, texto: 'Primera carga con avisos: guardada la foto de partida (' + cb.sinBase.join(', ') + '); desde la próxima carga avisará de lo que cambie.' } : { nombre: 'Avisos', ok: true, texto: 'Sin cambios respecto a la carga anterior: no se ha enviado ningún aviso.' };
-    try { var ev = []; [['stock_entra', '📥 Entra en stock'], ['reservado_entra', '🟣 Reservado'], ['reservado_libre', '🟢 Vuelve a estar libre'], ['cartera_entra', '🤝 Pasa a cartera'], ['entregas', '✅ Entregado'], ['cartera_sale', '↩️ Sale de cartera'], ['stock_sale', '📤 Sale del stock']].forEach(function (p) { (cb[p[0]] || []).forEach(function (x) { ev.push({ t: p[1] + ': ' + x[1] + ' ' + x[0], q: x[0] }); }); });
+    try { var ev = []; [['stock_entra', '📥 Entra en stock'], ['reservado_entra', '🟣 Reservado'], ['reservado_libre', '🟢 Vuelve a estar libre'], ['cartera_entra', '🤝 Pasa a cartera'], ['entregas', '✅ Entregado'], ['cartera_sale', '↩️ Sale de cartera'], ['stock_sale', '📤 Sale del stock']].forEach(function (p) { (cb[p[0]] || []).forEach(function (x) { ev.push({ t: p[1] + ': ' + x[1] + ' ' + x[0] + (/cartera|entreg/.test(p[0]) && x[2] ? ' · ' + x[2] : ''), q: x[0] }); }); });
       var r = await almacen('POST', '/push/aviso', { titulo: 'Rueda · carga de Excel', cuerpo: txt, eventos: ev.slice(0, 12) }, pwd); return { nombre: 'Avisos', ok: true, texto: 'Aviso enviado a ' + (r.ok || 0) + ' móvil(es):\n' + txt }; }
     catch (e) { return { nombre: 'Avisos', ok: false, texto: 'No se pudo enviar el aviso (' + e.message + '). Los datos sí se han guardado.' }; }
   }
@@ -440,5 +458,5 @@ window.RDUBIC = (function () {
     return { LISTA: LISTA, cargar: cargar, get: get, poner: poner, chip: chip, select: select, etiqueta: etiqueta, csv: csv, alCambiar: function (f) { escuchas.push(f); }, mapa: function () { return mapa; }, cargado: function () { return cargado; } };
   })();
   
-  window.RD_ASESOR = { cargarTodo: cargarTodo, estadoActual: estadoActual, importarVentas: importarVentas, ventasAlmacen: ventasAlmacen, obtener: obtener, importar: importar, local: local, borrarLocal: borrarLocal, familia: familia, buscar: buscar, eur: eur, num: num, subirCampanas: subirCampanas, estadoCampanas: estadoCampanas, margenNeto: margenNeto, TRANSF: TRANSF };
+  window.RD_ASESOR = { cargarTodo: cargarTodo, estadoActual: estadoActual, importarVentas: importarVentas, ventasAlmacen: ventasAlmacen, quienDe: quienDe, obtener: obtener, importar: importar, local: local, borrarLocal: borrarLocal, familia: familia, buscar: buscar, eur: eur, num: num, subirCampanas: subirCampanas, estadoCampanas: estadoCampanas, margenNeto: margenNeto, TRANSF: TRANSF };
 })();

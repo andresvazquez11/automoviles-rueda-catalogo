@@ -57,6 +57,15 @@
       '</table><p class="rd-gest-nota">* precio de venta estimado (compra × razón mediana de coches parecidos).</p>';
   }
   // Tarjeta con TODO lo del Excel de stock que la web no muestra (solo asesor; no se imprime ni se enseña al cliente)
+  // «Cartera / entrega»: quién lo pasó a cartera o lo entregó, según los Excel cargados en el almacén
+  function quienFila(rec) {
+    var a = document.getElementById('rd-quien'), n = document.getElementById('rd-quien-n'); if (!a || !A.quienDe) return;
+    var f = function (t) { return String(t || '').slice(0, 10).split('-').reverse().join('/'); };
+    A.quienDe(rec.bastidor, rec.matricula).then(function (q) {
+      if (q) { a.innerHTML = (q.estado === 'cartera' ? '🤝 <b>En cartera</b>' : '✅ <b>Entregado</b>') + ' · ' + (q.vendedor ? '<b>' + esc(q.vendedor) + '</b>' : 'vendedor sin indicar') + (q.fecha ? ' · ' + (q.estado === 'cartera' ? 'según la cartera del ' : '') + f(q.fecha) : ''); if (n) n.textContent = q.cliente ? esc(String(q.cliente).replace('Particular ', '')) : ''; }
+      else { var e = String(rec.estado || '').toLowerCase(); a.innerHTML = /reserv/.test(e) ? '🟣 Reservado: el Excel de stock no dice quién; lo sabremos cuando pase a cartera' : 'No está en cartera ni entregado'; }
+    }).catch(function () { a.textContent = 'No se pudo leer (¿falta la contraseña?)'; });
+  }
   function tarjetaStock(r) {
     var x = r.x || {}, si = function (v) { return v === true ? 'Sí' : v === false ? 'No' : v; }, g = function (k) { return x[k] != null ? esc(si(x[k])) : ''; };
     var f = function (t, v) { return v !== '' && v != null ? '<div class="rd-tk-f"><span>' + t + '</span><b>' + v + '</b></div>' : ''; };
@@ -161,9 +170,10 @@
       desgloseMargen(rec) + '</table>' +
       '<div class="rd-gest-neg-box"><b>Negociar:</b> si el cliente paga <input type="number" id="rd-gest-precio" step="100" value="' + (web || rec.venta || '') + '"> € → margen <b id="rd-gest-res"></b> <span class="rd-gest-nota" id="rd-gest-dto"></span></div>' +
       '<table class="rd-gest-tabla rd-gest-ficha">' + fila('📍 Ubicación', RDUBIC.select(rec.bastidor), '<small>lo marcas tú; se guarda en el almacén común</small>') + fila('Origen', esc(rec.origen) || '—', campana) + fila('Régimen', esc(rec.regimen) || '—', rec.regimen === 'REBU' ? 'IVA solo sobre el margen' : rec.regimen === 'IVA' ? 'IVA sobre el precio completo' : '') +
-      fila('Días en stock', rec.dias != null ? Math.round(rec.dias) : '—') + fila('Estado en stock', esc(rec.estado) || '—') + fila('Matrícula · matriculación', esc(rec.matricula) + ' · ' + esc(rec.f_matric)) + fila('Bastidor', esc(rec.bastidor)) + fila('TMAIMG', esc(rec.tmaimg)) + '</table>' + tarjetaStock(rec) + '<div id="rd-merc"></div><div id="rd-vend"></div>' +
+      fila('Días en stock', rec.dias != null ? Math.round(rec.dias) : '—') + fila('Estado en stock', esc(rec.estado) || '—') + fila('🤝 Cartera / entrega', '<span id="rd-quien">…</span>', '<small id="rd-quien-n">quién lo pasó a cartera o lo entregó (Excel)</small>') + fila('Matrícula · matriculación', esc(rec.matricula) + ' · ' + esc(rec.f_matric)) + fila('Bastidor', esc(rec.bastidor)) + fila('TMAIMG', esc(rec.tmaimg)) + '</table>' + tarjetaStock(rec) + '<div id="rd-merc"></div><div id="rd-vend"></div>' +
       similares() + pie;
     mercadoYVendidos(rec);
+    quienFila(rec);
     ubicChip();
     cuerpo.querySelectorAll('.rd-ubic-sel').forEach(function (s) { s.onchange = function () { RDUBIC.poner(s.dataset.b, s.value).catch(function (e) { alert(e.message); }).then(ubicChip); }; });
     var inp = document.getElementById('rd-gest-precio');
