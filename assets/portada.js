@@ -56,7 +56,16 @@
     sel.value = cur;
   }
   // 🔔 Campanita: últimos avisos (los 6 más recientes) con marca de leído / no leído (se guarda en este dispositivo)
-  var LSN = 'rd_noti_leidas', notis = [];
+  var LSN = 'rd_noti_leidas', notis = [], datosAs = null;
+  // Avisos antiguos con «León» sin marca: se completa con la marca del coche (se busca por matrícula en el stock)
+  function conMarcaTxt(t) { return String(t || '').split('\n').map(function (l) { return l.split(/,\s+/).map(conMarcaUna).join(', '); }).join('\n'); }
+  function conMarcaUna(t) {
+    t = String(t || ''); if (!datosAs || !/\bLe[oó]n\b/.test(t) || /(SEAT|CUPRA)\s+Le[oó]n/i.test(t)) return t;
+    var pl = (t.match(/\b\d{4}\s?[A-Z]{3}\b|\b[A-Z]\d{4}[A-Z]{2,3}\b/g) || []).map(function (x) { return x.replace(/\s/g, ''); });
+    var row = (datosAs.stock || []).filter(function (x) { return pl.indexOf(String(x.matricula || '').replace(/\s/g, '').toUpperCase()) >= 0; })[0];
+    var m = row && (row.marca || (/^(SEAT|CUPRA)\b/i.exec(row.coche || '') || [])[1]); if (!m) return t;
+    return t.replace(/\b(Le[oó]n)\b/, String(m).toUpperCase() + ' $1');
+  }
   var leidas = function () { try { return JSON.parse(localStorage.getItem(LSN) || '[]') || []; } catch (e) { return []; } };
   var guardaLeidas = function (a) { try { localStorage.setItem(LSN, JSON.stringify(a.slice(-60))); } catch (e) {} };
   var hora = function (t) { var d = new Date(t); if (isNaN(d)) return ''; var h = d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }), hoy = new Date();
@@ -78,7 +87,7 @@
     var L = leidas(), nl = notis.filter(function (n) { return L.indexOf(n.t) < 0; }).length;
     if (num) { num.hidden = !nl; num.textContent = nl > 9 ? '9+' : nl; }
     pan.innerHTML = '<div class="rd-nt-cab"><b>🔔 Últimos avisos</b>' + (nl ? '<button type="button" id="rd-nt-todas">Marcar todo como leído</button>' : '') + '<button type="button" id="rd-nt-x">✕</button></div>' +
-      (notis.length ? notis.map(function (n, i) { var nuevo = L.indexOf(n.t) < 0, evs = n.eventos && n.eventos.length ? n.eventos : null;
+      (notis.length ? notis.map(function (n, i) { n = Object.assign({}, n, { cuerpo: conMarcaTxt(n.cuerpo), eventos: (n.eventos || []).map(function (e) { return Object.assign({}, e, { t: conMarcaTxt(e.t) }); }) }); var nuevo = L.indexOf(n.t) < 0, evs = n.eventos && n.eventos.length ? n.eventos : null;
         return '<div class="rd-nt' + (nuevo ? ' nuevo' : '') + '" data-i="' + i + '"><div class="rd-nt-t">' + (nuevo ? '<i class="rd-nt-punto"></i>' : '') + '<b>' + esc(n.titulo) + '</b><span>' + esc(hora(n.t)) + '</span></div>' +
           (evs || String(n.cuerpo || '').split('\n').filter(Boolean).map(function (t) { return { t: t, u: '' }; })).map(function (e) { return '<a class="rd-nt-l" href="' + esc(e.u || '#') + '" data-i="' + i + '"' + (e.u ? '' : ' data-txt="' + esc(e.t) + '"') + '>' + esc(e.t) + '</a>'; }).join('') + '</div>'; }).join('') : '<div class="rd-nt-c">Todavía no hay avisos.</div>');
     pan.onclick = function (ev) {
@@ -121,7 +130,7 @@
   }
   var enlacesHechos = false;
   async function pintar() {
-    var d = await A.obtener();
+    var d = await A.obtener(); datosAs = d;
     matrCards(d);
     if (d && window.RDUBIC) RDUBIC.cargar().then(function () { ubicCards(d); });
     var estado = d ? 'Datos de ' + esc(d.fuente) + ' del ' + d.generado.split('-').reverse().join('/') + ' · ' + d.stock.length + ' coches' : 'Sin datos de stock: carga el Excel o desbloquea los publicados';

@@ -80,7 +80,7 @@
         var g = function (k) { return r[H[k]]; };
         if (!r[1] || !g('Matrícula') || vistos[g('Bastidor')]) return;
         vistos[g('Bastidor')] = 1;
-        stock.push(filaStockDe(g, H));
+        var fs = filaStockDe(g, H); fs.denominacion = conMarca(fs.denominacion, /^c/i.test(String(g('Dealer: Código de Seat') || '')) ? 'CUPRA' : 'SEAT'); stock.push(fs);
       });
     }
     var usados = {}, pubs = {};
@@ -227,7 +227,7 @@
           var f = {}; Object.keys(CAB).forEach(function (k) { if (k !== 'f_entrega' && k !== 'f_entrega_contable') f[k] = g(k); });
           ['f_matric', 'f_creacion', 'f_compra'].forEach(function (k) { f[k] = fechaISO(f[k]); });
           ['km', 'compra', 'venta', 'garantia'].forEach(function (k) { f[k] = f[k] == null || f[k] === '' ? null : Number(f[k]); });
-          f.marca = String(f.presupuesto || f.coche || '').split(' ')[0].toUpperCase();
+          f.marca = String(f.presupuesto || f.coche || '').split(' ')[0].toUpperCase(); f.coche = conMarca(f.coche, f.marca);
           f.margen = f.venta != null && f.compra != null ? Math.round((f.venta - f.compra) * 100) / 100 : null;
           f.clave = (f.bastidor || f.matricula) + '|' + fcar; filasC.push(f);
         });
@@ -243,7 +243,7 @@
         var f = {}; Object.keys(CAB).forEach(function (k) { f[k] = g(k); });
         ['f_matric', 'f_creacion', 'f_compra', 'f_entrega', 'f_entrega_contable'].forEach(function (k) { f[k] = fechaISO(f[k]); });
         ['km', 'compra', 'venta', 'garantia'].forEach(function (k) { f[k] = f[k] == null || f[k] === '' ? null : Number(f[k]); });
-        f.marca = String(f.presupuesto || f.coche || '').split(' ')[0].toUpperCase();
+        f.marca = String(f.presupuesto || f.coche || '').split(' ')[0].toUpperCase(); f.coche = conMarca(f.coche, f.marca);
         f.fecha = f.f_entrega_contable || f.f_entrega;
         f.margen = f.venta != null && f.compra != null ? Math.round((f.venta - f.compra) * 100) / 100 : null;
         if (f.fecha && f.f_creacion) f.dias_stock = Math.round((new Date(f.fecha) - new Date(f.f_creacion)) / 864e5);
@@ -264,6 +264,8 @@
   // almacén común, apunta qué se cargó y cuándo (registro) y avisa de lo que falta o se queda sin cargar demasiados días.
   var NOM_T = { stock: 'Stock', entregas: 'Entregas VO', cartera: 'Cartera VO' }, NOM_G = { seat: 'SEAT y resto', cupra: 'CUPRA' }, UMBRAL = { stock: 2, cartera: 2, entregas: 3 };
   var hoyISO = function () { return new Date().toISOString().slice(0, 10); };
+  // «León» existe en SEAT y en CUPRA: siempre con la marca delante
+  function conMarca(coche, marca) { var c = String(coche || '').trim(), m = String(marca || '').trim().toUpperCase(); return (m === 'SEAT' || m === 'CUPRA') && /^(nuevo\s+)?le[oó]n\b/i.test(c) ? m + ' ' + c : c; }
   var nomCorto = function (s) { return String(s || '').trim().split(/\s+/).slice(0, 3).join(' '); };
   async function clasificar(file) {
     var wb = window.XLSX.read(await file.arrayBuffer(), { type: 'array' });
@@ -273,15 +275,15 @@
     if (cs >= 0) {
       var H = {}; rows[cs].forEach(function (v, j) { if (v) H[v] = j; });
       var filas = [], vistos = {}, cod = '';
-      rows.slice(cs + 1).forEach(function (r) { var g = function (k) { return r[H[k]]; }; if (!r[1] || !g('Matrícula') || vistos[g('Bastidor')]) return; vistos[g('Bastidor')] = 1; if (!cod) cod = String(g('Dealer: Código de Seat') || ''); filas.push(filaStockDe(g, H)); });
+      rows.slice(cs + 1).forEach(function (r) { var g = function (k) { return r[H[k]]; }; if (!r[1] || !g('Matrícula') || vistos[g('Bastidor')]) return; vistos[g('Bastidor')] = 1; if (!cod) cod = String(g('Dealer: Código de Seat') || ''); var fs = filaStockDe(g, H); fs.denominacion = conMarca(fs.denominacion, /^c/i.test(String(g('Dealer: Código de Seat') || '')) ? 'CUPRA' : 'SEAT'); filas.push(fs); });
       return { file: file, tipo: 'stock', grupo: filas.length ? (/^c/i.test(cod) ? 'cupra' : 'seat') : null, fecha: fecha, filas: filas, coches: filas.map(function (f) { return [String(f.matricula || f.bastidor).trim().toUpperCase(), nomCorto(f.denominacion), String(f.estado || '')]; }) };
     }
     var cq = rows.findIndex(function (r) { return r && r.indexOf('Quote Name') >= 0; });
     var esEnt = cq >= 0 ? rows[cq].indexOf('Quote: Fecha de Entrega Contable') >= 0 : /entregas/i.test(tex), esCar = cq >= 0 ? !esEnt : /cartera/i.test(tex);
     if (!esEnt && !esCar) return { file: file, tipo: null };
     var cod2 = '', n = 0, lista = [];
-    if (cq >= 0) { var jc = rows[cq].indexOf('Quote: Concesionario SEAT: Código de Seat'), jb = rows[cq].indexOf('Inventory VO: Bastidor'), jm = rows[cq].indexOf('Inventory VO: Matrícula'), jd = rows[cq].indexOf('Inventory VO: Denominación Comercial'), jv = rows[cq].indexOf('Creado por: Nombre completo');
-      rows.slice(cq + 1).forEach(function (r) { if (r && ((jb >= 0 && r[jb]) || (jm >= 0 && r[jm]))) { n++; if (!cod2) cod2 = String(r[jc] || ''); lista.push([String((jm >= 0 && r[jm]) || r[jb]).trim().toUpperCase(), nomCorto(jd >= 0 ? r[jd] : ''), jv >= 0 ? String(r[jv] || '').trim() : '']); } }); }
+    if (cq >= 0) { var jc = rows[cq].indexOf('Quote: Concesionario SEAT: Código de Seat'), jb = rows[cq].indexOf('Inventory VO: Bastidor'), jm = rows[cq].indexOf('Inventory VO: Matrícula'), jd = rows[cq].indexOf('Inventory VO: Denominación Comercial'), jv = rows[cq].indexOf('Creado por: Nombre completo'), jq = rows[cq].indexOf('Quote Name');
+      rows.slice(cq + 1).forEach(function (r) { if (r && ((jb >= 0 && r[jb]) || (jm >= 0 && r[jm]))) { n++; if (!cod2) cod2 = String(r[jc] || ''); lista.push([String((jm >= 0 && r[jm]) || r[jb]).trim().toUpperCase(), nomCorto(conMarca(jd >= 0 ? r[jd] : '', jq >= 0 ? String(r[jq] || '').split(' ')[0] : '')), jv >= 0 ? String(r[jv] || '').trim() : '']); } }); }
     return { file: file, tipo: esEnt ? 'entregas' : 'cartera', grupo: n ? (/^c/i.test(cod2) ? 'cupra' : 'seat') : null, fecha: fecha, filas: n, coches: lista };
   }
   async function registroLeer(pwd) {
@@ -458,5 +460,5 @@ window.RDUBIC = (function () {
     return { LISTA: LISTA, cargar: cargar, get: get, poner: poner, chip: chip, select: select, etiqueta: etiqueta, csv: csv, alCambiar: function (f) { escuchas.push(f); }, mapa: function () { return mapa; }, cargado: function () { return cargado; } };
   })();
   
-  window.RD_ASESOR = { cargarTodo: cargarTodo, estadoActual: estadoActual, importarVentas: importarVentas, ventasAlmacen: ventasAlmacen, quienDe: quienDe, obtener: obtener, importar: importar, local: local, borrarLocal: borrarLocal, familia: familia, buscar: buscar, eur: eur, num: num, subirCampanas: subirCampanas, estadoCampanas: estadoCampanas, margenNeto: margenNeto, TRANSF: TRANSF };
+  window.RD_ASESOR = { cargarTodo: cargarTodo, estadoActual: estadoActual, importarVentas: importarVentas, ventasAlmacen: ventasAlmacen, quienDe: quienDe, conMarca: conMarca, obtener: obtener, importar: importar, local: local, borrarLocal: borrarLocal, familia: familia, buscar: buscar, eur: eur, num: num, subirCampanas: subirCampanas, estadoCampanas: estadoCampanas, margenNeto: margenNeto, TRANSF: TRANSF };
 })();
