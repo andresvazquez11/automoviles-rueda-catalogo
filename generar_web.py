@@ -5,7 +5,7 @@ Automóviles Rueda — Generador de Catálogo Web
 Lee datos_coches.json, copia fotos a web_fotos/ y genera index.html
 """
 
-import functools, hashlib, html, json, os, shutil, sys, urllib.parse
+import functools, hashlib, html, json, os, shutil, sys, unicodedata, urllib.parse
 from datetime import datetime
 from zoneinfo import ZoneInfo
 from pathlib import Path
@@ -773,6 +773,11 @@ import re as _re
 HISTORIAL_PRECIOS = BASE_DIR / "historial_precios.json"
 
 @functools.lru_cache(maxsize=None)
+def _sin_acentos(t) -> str:
+    """Minúsculas y sin acentos, para que «león» encuentre también «Leon»."""
+    return ''.join(c for c in unicodedata.normalize('NFD', str(t or '').lower()) if unicodedata.category(c) != 'Mn')
+
+
 def asset(nombre: str) -> str:
     """URL de assets/<nombre> con ?v=<hash del contenido>. GitHub Pages y los
     móviles cachean los .css/.js; sin esto, tras cambiar un archivo el
@@ -3443,7 +3448,7 @@ def build_historial_precios_html(historial: list[dict], perfil: dict, fichas_por
                     f'<span class="{clase}">{signo} {_formato_eur(abs(p_act - p_ant))}</span></div>'
                 )
 
-            tarjetas.append(f'''<div class="rd-hist-card" data-buscar="{html.escape((g["modelo"]+" "+g["version"]).lower())}">
+            tarjetas.append(f'''<div class="rd-hist-card" data-buscar="{html.escape(_sin_acentos(g["modelo"]+" "+g["version"]))}">
     <div class="rd-hist-card-head">
       <div class="rd-hist-modelo">{titulo_html}</div>
       <div class="rd-hist-actual">{i18n_span("Precio actual", "Current price")}: <strong>{_formato_eur(precio_actual)}</strong></div>
@@ -3495,7 +3500,7 @@ def build_historial_precios_html(historial: list[dict], perfil: dict, fichas_por
   <p class="rd-hist-sub">{i18n_span("Cuándo y cuánto cambió el precio de cada coche.", "When and how much each car's price changed.")}</p>
   <input type="text" id="rd-hist-buscar" class="rd-hist-buscador"
          placeholder="Buscar por modelo…" data-es-placeholder="Buscar por modelo…" data-en-placeholder="Search by model…" data-de-placeholder="Nach Modell suchen…"
-         oninput="document.querySelectorAll('.rd-hist-card').forEach(function(c){{c.style.display = c.dataset.buscar.includes(this.value.toLowerCase()) ? '' : 'none';}}, this)">
+         oninput="document.querySelectorAll('.rd-hist-card').forEach(function(c){{c.style.display = c.dataset.buscar.includes(this.value.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase()) ? '' : 'none';}}, this)">
   {cuerpo}
 </div>
 

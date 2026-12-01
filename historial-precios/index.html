@@ -97,7 +97,7 @@
   <p class="rd-hist-sub"><span class="rd-i18n" data-es="Cuándo y cuánto cambió el precio de cada coche." data-en="When and how much each car&#x27;s price changed." data-de="Wann und um wie viel sich der Preis jedes Fahrzeugs geändert hat.">Cuándo y cuánto cambió el precio de cada coche.</span></p>
   <input type="text" id="rd-hist-buscar" class="rd-hist-buscador"
          placeholder="Buscar por modelo…" data-es-placeholder="Buscar por modelo…" data-en-placeholder="Search by model…" data-de-placeholder="Nach Modell suchen…"
-         oninput="document.querySelectorAll('.rd-hist-card').forEach(function(c){c.style.display = c.dataset.buscar.includes(this.value.toLowerCase()) ? '' : 'none';}, this)">
+         oninput="document.querySelectorAll('.rd-hist-card').forEach(function(c){c.style.display = c.dataset.buscar.includes(this.value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()) ? '' : 'none';}, this)">
   <div class="rd-hist-lista" id="rd-hist-lista"><div class="rd-hist-card" data-buscar="cupra terramar 1.5 tsi e-hybrid dsg 150 kw (204 cv)">
     <div class="rd-hist-card-head">
       <div class="rd-hist-modelo"><a href="../coches/cupra-terramar-171393895.html">CUPRA Terramar 1.5 TSI e-Hybrid DSG 150 kW (204 CV)</a></div>
@@ -186,7 +186,7 @@
     <div class="rd-hist-timeline">
       <div class="rd-hist-fila"><span class="rd-hist-fecha">24/10/2026</span><span class="rd-hist-precios">34.500€ → 33.500€</span><span class="rd-hist-baja">▼ 1.000€</span></div><div class="rd-hist-fila"><span class="rd-hist-fecha">06/10/2026</span><span class="rd-hist-precios">35.500€ → 34.500€</span><span class="rd-hist-baja">▼ 1.000€</span></div><div class="rd-hist-fila"><span class="rd-hist-fecha">18/09/2026</span><span class="rd-hist-precios">36.500€ → 35.500€</span><span class="rd-hist-baja">▼ 1.000€</span></div>
     </div>
-  </div><div class="rd-hist-card" data-buscar="cupra león 1.5 tsi e-hybrid dsg 150 kw (204 cv)">
+  </div><div class="rd-hist-card" data-buscar="cupra leon 1.5 tsi e-hybrid dsg 150 kw (204 cv)">
     <div class="rd-hist-card-head">
       <div class="rd-hist-modelo"><a href="../coches/cupra-leon-151395138.html">CUPRA León 1.5 TSI e-Hybrid DSG 150 kW (204 CV)</a></div>
       <div class="rd-hist-actual"><span class="rd-i18n" data-es="Precio actual" data-en="Current price" data-de="Aktueller Preis">Precio actual</span>: <strong>33.900€</strong></div>
@@ -234,7 +234,7 @@
     <div class="rd-hist-timeline">
       <div class="rd-hist-fila"><span class="rd-hist-fecha">16/10/2026</span><span class="rd-hist-precios">21.300€ → 20.900€</span><span class="rd-hist-baja">▼ 400€</span></div>
     </div>
-  </div><div class="rd-hist-card" data-buscar="cupra león 1.4 e-hybrid dsg 180 kw (245 cv)">
+  </div><div class="rd-hist-card" data-buscar="cupra leon 1.4 e-hybrid dsg 180 kw (245 cv)">
     <div class="rd-hist-card-head">
       <div class="rd-hist-modelo"><a href="../coches/cupra-leon-155656894.html">CUPRA León 1.4 e-Hybrid DSG 180 kW (245 CV)</a></div>
       <div class="rd-hist-actual"><span class="rd-i18n" data-es="Precio actual" data-en="Current price" data-de="Aktueller Preis">Precio actual</span>: <strong>25.500€</strong></div>
@@ -279,7 +279,7 @@
   <p class="rd-footer-dwa">
     <a href="https://www.dasweltauto.es/esp/concesionario-seat-automoviles-rueda" target="_blank" rel="noopener"><span class="rd-i18n" data-es="Ver todos los coches en Das WeltAuto ↗" data-en="See all cars on Das WeltAuto ↗" data-de="Alle Fahrzeuge bei Das WeltAuto ansehen ↗">Ver todos los coches en Das WeltAuto ↗</span></a>
   </p>
-  <p class="rd-footer-updated">🔄 <span class="rd-i18n" data-es="Última actualización: 01/12/2026 — 18:47 h" data-en="Last updated: 01/12/2026 — 18:47" data-de="Letzte Aktualisierung: 01/12/2026 — 18:47 Uhr">Última actualización: 01/12/2026 — 18:47 h</span></p>
+  <p class="rd-footer-updated">🔄 <span class="rd-i18n" data-es="Última actualización: 01/12/2026 — 19:11 h" data-en="Last updated: 01/12/2026 — 19:11" data-de="Letzte Aktualisierung: 01/12/2026 — 19:11 Uhr">Última actualización: 01/12/2026 — 19:11 h</span></p>
 </footer>
 
 <div class="rd-wa-popup" id="rd-wa-popup">
