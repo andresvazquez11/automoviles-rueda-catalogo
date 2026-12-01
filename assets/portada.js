@@ -23,8 +23,24 @@
       if (u) m.insertAdjacentHTML('beforeend', '<span class="rd-ubic rd-ubic-card rd-ubic-' + u + '">📍 ' + RDUBIC.etiqueta(u) + '</span>');
     });
   }
+  // Búsqueda por matrícula (solo asesor): la matrícula no está en la web pública; se añade al texto de búsqueda de cada tarjeta en este dispositivo
+  function matrCards(d) {
+    if (!d) return;
+    var n = 0;
+    tarjetas().forEach(function (t) {
+      var rec = A.buscar(d, { url: t.href, n: t.n, km: t.km, precio: t.precio }), m = rec && rec.matricula ? String(rec.matricula).replace(/\s+/g, '').toLowerCase() : '';
+      if (t.el.dataset.buscar0 == null) t.el.dataset.buscar0 = t.el.dataset.buscar || '';
+      t.el.dataset.buscar = t.el.dataset.buscar0 + (m ? ' ' + m : ''); if (m) n++;
+    });
+    var inp = document.getElementById('rd-search');
+    if (inp && n) {
+      inp.placeholder = 'Buscar modelo o matrícula...'; inp.dataset.esPlaceholder = inp.placeholder;
+      if (inp.value) inp.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+  }
   async function pintar() {
     var d = await A.obtener();
+    matrCards(d);
     if (d && window.RDUBIC) RDUBIC.cargar().then(function () { ubicCards(d); });
     var estado = d ? 'Datos de ' + esc(d.fuente) + ' del ' + d.generado.split('-').reverse().join('/') + ' · ' + d.stock.length + ' coches' : 'Sin datos de stock: carga el Excel o desbloquea los publicados';
     var ab = abierto();
