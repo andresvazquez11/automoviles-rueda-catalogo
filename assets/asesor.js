@@ -256,7 +256,7 @@
       var H = {}; rows[cs].forEach(function (v, j) { if (v) H[v] = j; });
       var filas = [], vistos = {}, cod = '';
       rows.slice(cs + 1).forEach(function (r) { var g = function (k) { return r[H[k]]; }; if (!r[1] || !g('Matrícula') || vistos[g('Bastidor')]) return; vistos[g('Bastidor')] = 1; if (!cod) cod = String(g('Dealer: Código de Seat') || ''); filas.push(filaStockDe(g, H)); });
-      return { file: file, tipo: 'stock', grupo: filas.length ? (/^c/i.test(cod) ? 'cupra' : 'seat') : null, fecha: fecha, filas: filas, coches: filas.map(function (f) { return [String(f.matricula || f.bastidor).trim().toUpperCase(), nomCorto(f.denominacion)]; }) };
+      return { file: file, tipo: 'stock', grupo: filas.length ? (/^c/i.test(cod) ? 'cupra' : 'seat') : null, fecha: fecha, filas: filas, coches: filas.map(function (f) { return [String(f.matricula || f.bastidor).trim().toUpperCase(), nomCorto(f.denominacion), String(f.estado || '')]; }) };
     }
     var cq = rows.findIndex(function (r) { return r && r.indexOf('Quote Name') >= 0; });
     var esEnt = cq >= 0 ? rows[cq].indexOf('Quote: Fecha de Entrega Contable') >= 0 : /entregas/i.test(tex), esCar = cq >= 0 ? !esEnt : /cartera/i.test(tex);
@@ -283,13 +283,20 @@
   async function estadoActual() { var pwd = clavePriv(); if (!pwd) return null; return estadoCargas(await registroLeer(pwd)); }
   // ---- Avisos al cargar los Excel: qué cambió respecto a la carga anterior (una sola vez: si se vuelve a cargar el mismo Excel no hay diferencias, no se avisa)
   function diferencias(cls, reg, entregadas) {
-    var out = { stock_entra: [], stock_sale: [], cartera_entra: [], cartera_sale: [], entregas: entregadas || [], sinBase: [] };
+    var out = { stock_entra: [], stock_sale: [], cartera_entra: [], cartera_sale: [], entregas: entregadas || [], reservado_entra: [], reservado_libre: [], sinBase: [] };
     cls.forEach(function (c) {
       if ((c.tipo !== 'stock' && c.tipo !== 'cartera') || !c.coches) return;
       var prev = reg[c.tipo + '|' + c.grupo];
       if (!prev || !prev.coches) { out.sinBase.push(c.tipo + ' ' + c.grupo); return; }   // primera vez con este sistema: se guarda la foto y no se avisa (evita un aviso gigante)
       var antes = {}, ahora = {}; prev.coches.forEach(function (x) { antes[x[0]] = x[1]; }); c.coches.forEach(function (x) { ahora[x[0]] = x[1]; });
+      var estAntes = {}; prev.coches.forEach(function (x) { estAntes[x[0]] = x[2]; });   // estado que tenía en la carga anterior (si la foto lo trae)
+      var esRes = function (e) { return /reserv/i.test(e || ''); };
       c.coches.forEach(function (x) { if (!(x[0] in antes)) out[c.tipo + '_entra'].push(x); });
+      if (c.tipo === 'stock') c.coches.forEach(function (x) {   // «Reservado» en el estado del stock: antes de cartera; se avisa al pasar a reservado y si vuelve a quedar libre
+        if (!(x[0] in antes) || estAntes[x[0]] == null) { if (esRes(x[2]) && x[0] in antes) out.reservado_entra.push(x); return; }
+        if (esRes(x[2]) && !esRes(estAntes[x[0]])) out.reservado_entra.push(x);
+        else if (!esRes(x[2]) && esRes(estAntes[x[0]]) && !/cartera/i.test(x[2] || '')) out.reservado_libre.push(x);
+      });
       prev.coches.forEach(function (x) { if (!(x[0] in ahora)) out[c.tipo + '_sale'].push(x); });
     });
     return out;
@@ -298,6 +305,8 @@
     var lista = function (a) { var s = a.slice(0, 6).map(function (x) { return x[1] + ' ' + x[0]; }).join(', '); return s + (a.length > 6 ? ' y ' + (a.length - 6) + ' más' : ''); };
     var l = [];
     if (cb.stock_entra.length) l.push('📥 Entra en stock (' + cb.stock_entra.length + '): ' + lista(cb.stock_entra));
+    if (cb.reservado_entra.length) l.push('🟣 Reservado (' + cb.reservado_entra.length + '): ' + lista(cb.reservado_entra));
+    if (cb.reservado_libre.length) l.push('🟢 Vuelve a estar libre (' + cb.reservado_libre.length + '): ' + lista(cb.reservado_libre));
     if (cb.cartera_entra.length) l.push('🤝 Pasa a cartera (' + cb.cartera_entra.length + '): ' + lista(cb.cartera_entra));
     if (cb.entregas.length) l.push('✅ Entregado (' + cb.entregas.length + '): ' + lista(cb.entregas));
     if (cb.cartera_sale.length) l.push('↩️ Sale de cartera (' + cb.cartera_sale.length + '): ' + lista(cb.cartera_sale));
