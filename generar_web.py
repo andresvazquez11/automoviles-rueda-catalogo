@@ -1205,9 +1205,14 @@ CALCULADORA_CSS = '''/* Puente de variables: la calculadora (portada de generar_
   .cv2-codigo-lbl { font-size:10px; letter-spacing:1.5px; text-transform:uppercase; color:rgba(240,244,255,.5); }
   .cv2-codigo-val { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:16px; font-weight:800; color:#F59E0B; letter-spacing:1px; }
   .cv2-codigo-btn {
-    font:inherit; font-size:11px; padding:3px 8px; border-radius:4px; cursor:pointer;
-    border:1px solid rgba(245,158,11,.4); background:transparent; color:#F59E0B;
+    font:inherit; font-size:13px; font-weight:700; padding:6px 14px; border-radius:6px; cursor:pointer;
+    border:1px solid #F59E0B; background:#F59E0B; color:#1a1305; min-width:120px;
   }
+  .cv2-codigo-btn.copiado { background:#22C55E; border-color:#22C55E; color:#fff; }
+  .cv2-codigo-val { cursor:pointer; }
+  .cv2-chip-cod { display:inline-block; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:12px; font-weight:800; color:#F59E0B; border:1px solid rgba(245,158,11,.55); border-radius:5px; padding:2px 7px; margin-right:4px; cursor:pointer; }
+  .cv2-chip-cod:hover { background:rgba(245,158,11,.18); }
+  .cv2-chip-cod.copiado { background:#22C55E; border-color:#22C55E; color:#fff; }
   /* Comparativa con bancos */
   .cv2-comp { margin:0 20px; padding:12px 0 14px; border-bottom:1px solid rgba(255,255,255,.06); }
   .cv2-comp-tit { font-size:10px; font-weight:600; letter-spacing:1.5px; text-transform:uppercase; color:rgba(240,244,255,.45); margin-bottom:8px; }
@@ -1700,8 +1705,8 @@ CALCULADORA_HTML_INTERIOR = '''      <!-- Car info bar (auto-populated) -->
         </div>
         <div class="cv2-codigo cv2-interno" id="cv2-codigo" style="display:none">
           <span class="cv2-codigo-lbl">Clave VWFS</span>
-          <span class="cv2-codigo-val" id="cv2-codigo-val"></span>
-          <button type="button" class="cv2-codigo-btn" id="cv2-codigo-btn" onclick="cv2CopiarCodigo()">Copiar</button>
+          <span class="cv2-codigo-val" id="cv2-codigo-val" title="Pulsa para copiar" onclick="cv2CopiarCodigo()"></span>
+          <button type="button" class="cv2-codigo-btn" id="cv2-codigo-btn" onclick="cv2CopiarCodigo()">📋 Copiar clave</button>
         </div>
         <div class="cv2-cuota-final" id="cv2-cuota-final">
           <span class="cv2-cf-lbl" id="cv2-cf-lbl">Cuota final</span>

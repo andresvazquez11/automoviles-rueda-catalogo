@@ -365,7 +365,7 @@ function cv2RenderCampanas(rules) {
       const esAct = o.id === activa;
       const noLlega = !d.cumple && !esAct;
       html += `<button type="button" class="cv2-cc${esAct ? ' active' : ''}${noLlega ? ' nollega' : ''}" onclick="cv2ElegirCampana('${o.id}')"${o.nota ? ` title="${o.nota}"` : ''}>
-        <div class="cv2-cc-top"><span class="cv2-cc-nom">${o.nombre}</span><span class="cv2-cc-cod2">${d.codigos || 'sin clave'}</span>
+        <div class="cv2-cc-top"><span class="cv2-cc-nom">${o.nombre}</span><span class="cv2-cc-cod2">${cv2ChipsCodigos(d.codigos)}</span>
           <span class="cv2-cc-mini">TIN ${pct(d.tin)} · ${d.bonif}</span>${noLlega ? `<span class="cv2-cc-nota3">no llega al mínimo</span>` : ''}</div>
         ${esAct ? `<div class="cv2-cc-txt">${k === 'flex' ? 'Flex' : 'Lineal'} · ${d.plazos} · mín. a financiar ${cv2Miles(d.min)} €${o.nota ? ' · ' + o.nota : ''}</div>` : ''}
       </button>`;
@@ -630,12 +630,29 @@ function cv2ElegirCampana(id) {
   cv2SetCampana(o.set.campana);
 }
 
+// Copia un texto al portapapeles (clave de campaña VWFS) y avisa en el propio botón. Funciona también sin permisos del navegador (copia «a la antigua»).
+function rdCopiar(texto, el) {
+  const viejo = el && el.dataset.txt0 ? el.dataset.txt0 : (el ? el.textContent : '');
+  if (el && !el.dataset.txt0) el.dataset.txt0 = viejo;
+  const ok = () => { if (!el) return; el.classList.add('copiado'); el.textContent = '✓ copiado ' + texto; clearTimeout(el._t); el._t = setTimeout(() => { el.classList.remove('copiado'); el.textContent = el.dataset.txt0; }, 1600); };
+  const alternativa = () => {
+    const ta = document.createElement('textarea'); ta.value = texto; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+    document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, 99);
+    let hecho = false; try { hecho = document.execCommand('copy'); } catch (e) {}
+    ta.remove(); if (hecho) ok(); else window.prompt('Copia la clave (Ctrl/Cmd + C):', texto);
+  };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(texto).then(ok, alternativa); else alternativa();
+}
 function cv2CopiarCodigo() {
   const cod = cv2GetRules().codigo;
   if (!cod) return;
-  const btn = document.getElementById('cv2-codigo-btn');
-  const ok = () => { if (btn) { btn.textContent = '✓ copiado'; setTimeout(() => { btn.textContent = 'Copiar'; }, 1500); } };
-  if (navigator.clipboard) navigator.clipboard.writeText(cod).then(ok, ok); else ok();
+  rdCopiar(cod, document.getElementById('cv2-codigo-btn'));
+}
+// Cada clave de una tarjeta de campaña se copia con un toque (varias claves = varios botones)
+function cv2ChipsCodigos(txt) {
+  const cods = String(txt || '').match(/A[XY][0-9A-Z]{2}/g);
+  if (!cods) return txt || 'sin clave';
+  return cods.map(c => `<span class="cv2-chip-cod" role="button" tabindex="0" title="Copiar ${c}" onclick="event.stopPropagation();rdCopiar('${c}',this)" onkeydown="if(event.key==='Enter'){event.stopPropagation();rdCopiar('${c}',this)}">${c} 📋</span>`).join(' ');
 }
 
 // ── Cálculo cuota ─────────────────────────────────────────────────────────────
