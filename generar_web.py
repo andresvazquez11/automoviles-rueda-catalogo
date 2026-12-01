@@ -836,6 +836,7 @@ ASSET_NUEVO_CMP = asset("nuevo_cmp.js")
 ASSET_GESTION = asset("gestion.js")
 ASSET_ASESOR = asset("asesor.js")
 ASSET_PORTADA = asset("portada.js")
+ASSET_AVISOS = asset("avisos.js")
 ASSET_IMPRIMIR    = asset("imprimir.js")
 ASSET_FOLLETO     = asset("folleto.js")   # folleto A4 de todos los coches (solo asesor, portada)
 ASSET_ENVIAR      = asset("enviar.js")   # enviar al cliente por WhatsApp (solo asesores) + vista del enlace
@@ -2161,6 +2162,14 @@ def build_coche_html(car: dict, fotos_urls: list[str], perfil: dict, trad: dict,
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#14110f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rueda Ocasión">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<script src="/pwa.js" defer></script>
 <title>{titulo}</title>
 <meta name="description" content="{descripcion}">
 
@@ -2807,6 +2816,14 @@ def build_index_html(cars: list[dict], rutas: dict[int, list[str]], perfil: dict
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#14110f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rueda Ocasión">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<script src="/pwa.js" defer></script>
 <title>Automóviles Rueda — Coches seminuevos SEAT · CUPRA · Multimarca</title>
 <meta name="description" content="Catálogo de vehículos seminuevos con garantía oficial Das WeltAuto. {len(visibles)} coches disponibles en Málaga.">
 {og_portada_html(perfil, len(visibles))}
@@ -3299,6 +3316,7 @@ document.querySelectorAll('.rd-card-media').forEach(window.rdActivarHoverFotos);
 <script id="rd-folleto-datos" type="application/json">{datos_folleto_json(cars, rutas, perfil)}</script>
 <script src="{ASSET_FOLLETO}"></script>
 <script src="{ASSET_ASESOR}"></script>
+<script src="{ASSET_AVISOS}"></script>
 <script src="{ASSET_PORTADA}"></script>
 <script src="{ASSET_ENVIAR}"></script>
 {footer_whatsapp_html(perfil, accesos_ocultos=(perfil["id"] == "andres"))}
@@ -3328,6 +3346,14 @@ def build_quienes_somos_html(perfil: dict, total_coches: int) -> str:
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#14110f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rueda Ocasión">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<script src="/pwa.js" defer></script>
 <title>Quiénes somos · Automóviles Rueda — concesionario oficial SEAT, CUPRA y Das WeltAuto en Málaga</title>
 <meta name="description" content="Automóviles Rueda: concesionario oficial SEAT, CUPRA y Das WeltAuto en Málaga desde 1995, con sedes en Málaga, Antequera y Vélez-Málaga y taller oficial propio.">
 <link rel="canonical" href="{DOMINIO_BASE}/quienes-somos/">
@@ -3429,6 +3455,14 @@ def build_historial_precios_html(historial: list[dict], perfil: dict, fichas_por
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#14110f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rueda Ocasión">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<script src="/pwa.js" defer></script>
 <title>Historial de precios · Automóviles Rueda</title>
 <meta name="description" content="Registro de cambios de precio de los coches del catálogo de Automóviles Rueda.">
 <meta name="robots" content="noindex, nofollow">
