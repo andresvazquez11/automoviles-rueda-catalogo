@@ -1941,6 +1941,22 @@
     ],
     "version_en": "1.0 TSI Special Edition 85 kW (115 HP)"
   },
+  "5b6651d138fbe4f6": {
+    "color_en": "Grey",
+    "equipamiento_en": [
+      "Front Assist with emergency braking function for ACC High",
+      "Lane Keeping Assist",
+      "Top speed: 195 km/h",
+      "Leather sports multifunction steering wheel",
+      "Dual-zone Climatronic",
+      "Rearview camera system",
+      "Climatronic",
+      "Multifunction camera",
+      "Traffic sign recognition",
+      "16-inch light alloy wheels"
+    ],
+    "version_en": "1.0 TSI S&S Style 85 kW (115 HP)"
+  },
   "5b6c093116852af4": {
     "color_en": "Grey",
     "equipamiento_en": [
@@ -3243,6 +3259,22 @@
     ],
     "version_en": "1.5 eTSI DSG 110 kW (150 HP)"
   },
+  "8760170d40438d9b": {
+    "color_en": "White",
+    "equipamiento_en": [
+      "Front Assist including emergency braking function for ACC High",
+      "Lane Keeping Assist",
+      "Lane Change Assist",
+      "\"Connectivity Box\": Wireless smartphone charging pad",
+      "Front, rear, and side parking sensors with rear-view camera",
+      "Top speed: 193 km/h",
+      "Multifunction leather sports steering wheel",
+      "\"Keyless-Entry\" central locking",
+      "Park Assist (self-parking system)",
+      "Dual-zone Climatronic climate control"
+    ],
+    "version_en": "1.0 TSI Xperience Special Edition 85 kW (115 HP)"
+  },
   "87c8db7fb2410e16": {
     "color_en": "Red",
     "equipamiento_en": [
@@ -3423,6 +3455,22 @@
       "Front and rear park assist"
     ],
     "version_en": "1.0 TSI S&S Style 85 kW (115 HP)"
+  },
+  "905f85e42bb1a45f": {
+    "color_en": "White",
+    "equipamiento_en": [
+      "Front Assist including emergency braking function for High ACC",
+      "Lane Assist and Traffic Jam Assist",
+      "Lane Change Assist",
+      "Parking Assistance Package",
+      "\"Keyless\" entry system without \"SAFE\" deadlock",
+      "Front and rear parking sensors with camera",
+      "Top speed: 195 km/h",
+      "16\" Machined Design alloy wheels (41 cm)",
+      "Leather multifunction sports steering wheel",
+      "\"Keyless-Entry\" central locking"
+    ],
+    "version_en": "1.0 TSI S&S FR 85 kW (115 HP)"
   },
   "92d6f01dfcbbd0be": {
     "color_en": "",

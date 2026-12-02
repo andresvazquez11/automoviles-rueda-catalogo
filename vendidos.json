@@ -529,6 +529,46 @@
   "precio": "16.500",
   "version": "1.0 TSI Style XM 81 kW (110 CV)"
  },
+ "seat-arona-mf220813387": {
+  "baja": "2026-12-02",
+  "cambio": "Manual",
+  "combustible": "Gasolina",
+  "fecha": "2025",
+  "km": "14.544 km",
+  "modelo": "SEAT Arona",
+  "precio": "17.900",
+  "version": "1.0 TSI Style Special Edition 85 kW (115 CV)"
+ },
+ "seat-arona-mf220813393": {
+  "baja": "2026-12-02",
+  "cambio": "Manual",
+  "combustible": "Gasolina",
+  "fecha": "2025",
+  "km": "18.695 km",
+  "modelo": "SEAT Arona",
+  "precio": "18.900",
+  "version": "1.0 TSI Xperience Special Edition 85 kW (115 CV)"
+ },
+ "seat-arona-mf220813897": {
+  "baja": "2026-12-02",
+  "cambio": "Manual",
+  "combustible": "Gasolina",
+  "fecha": "2026",
+  "km": "19.547 km",
+  "modelo": "SEAT Arona",
+  "precio": "18.900",
+  "version": "1.0 TSI S&S Style + Sound 85 kW (115 CV)"
+ },
+ "seat-arona-mf220813903": {
+  "baja": "2026-12-02",
+  "cambio": "Manual",
+  "combustible": "Gasolina",
+  "fecha": "2026",
+  "km": "2.000 km",
+  "modelo": "SEAT Arona",
+  "precio": "21.900",
+  "version": "1.0 TSI FR Ecomotive+Sound & Hook 85 kW (115 CV)"
+ },
  "seat-ateca-171720715": {
   "baja": "2026-09-26",
   "cambio": "Automático",
