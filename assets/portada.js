@@ -177,8 +177,8 @@
       if (!inp.files.length) return; st.textContent = 'Leyendo y guardando los archivos…'; forzarAbierto = true;
       try {
         var r = await A.cargarTodo(Array.prototype.slice.call(inp.files), tarjetas());
-        var ok = r.informe.filter(function (i) { return i.ok; }).length, mal = r.informe.length - ok;
-        resumenHTML = '<div class="rd-ab-ok ' + (mal ? 'mal' : '') + '"><b>' + (mal ? '⚠ Cargados ' + ok + ' de ' + r.informe.length + ' archivos' : '✓ Cargados correctamente ' + ok + ' archivo(s)') + '</b> · guardados cifrados en el almacén común</div><ul>' +
+        var arch = r.informe.filter(function (i) { return i.nombre !== 'Avisos'; }), ok = arch.filter(function (i) { return i.ok; }).length, mal = arch.length - ok;   // el «Avisos» (notificación) no es un archivo: no cuenta
+        resumenHTML = '<div class="rd-ab-ok ' + (mal ? 'mal' : '') + '"><b>' + (mal ? '⚠ Cargados ' + ok + ' de ' + arch.length + ' archivos' : '✓ Cargados correctamente ' + ok + ' archivo(s)') + '</b> · guardados cifrados en el almacén común</div><ul>' +
           r.informe.map(function (i) { if (i.nombre === 'Avisos') return '<li>' + (i.ok ? '🔔' : '❌') + ' <b>Avisos</b>: ' + esc(i.texto).replace(/\n/g, '<br>') + '</li>'; return '<li>' + (i.ok ? '✅' : '❌') + ' «' + esc(i.nombre) + '» → ' + (i.ok ? '<b>' + nm[i.tipo] + ' · ' + gr[i.grupo] + '</b>' + (i.inferido ? ' <i>(no trae coches: deduzco que es ' + gr[i.grupo] + ')</i>' : '') + ': ' + esc(i.texto) : esc(i.texto)) + '</li>'; }).join('') +
           '</ul><b>Estado de las cargas</b>' + tabla(r.estado) + '<small>Si ves «toca sacarlo», ese Excel lleva varios días sin cargarse. Las ventas nuevas aparecen en «Seguimiento ↗» y en «📊 Estadísticas ↗» (si no, espera 1 minuto y recarga). Este aviso se queda 3 minutos o hasta que lo cierres.</small>';
         badge = insignia(r.estado);
