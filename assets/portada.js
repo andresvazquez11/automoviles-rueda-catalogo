@@ -109,6 +109,8 @@
     var m = location.search.match(/[?&]coche=([\w-]+)/);
     if (m) { var c = tarjetas().filter(function (t) { return t.href.indexOf(m[1] + '.html') >= 0 || t.id === m[1]; })[0]; if (c) { location.replace(c.href); return true; } }
     var q = location.search.match(/[?&]q=([^&]+)/);
+    var sq = q && /^S:/i.exec(decodeURIComponent(q[1]));   // «S:<bastidor>»: coche de stock (puede no estar publicado) → se abre en el stock
+    if (sq) { location.replace('/stock/#f-' + decodeURIComponent(q[1]).slice(2)); return true; }
     if (q) { var i = document.getElementById('rd-search'); if (i) { i.value = decodeURIComponent(q[1]); i.dispatchEvent(new Event('input', { bubbles: true })); } }
     return false;
   }

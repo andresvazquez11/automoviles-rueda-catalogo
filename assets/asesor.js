@@ -303,7 +303,7 @@
   async function estadoActual() { var pwd = clavePriv(); if (!pwd) return null; return estadoCargas(await registroLeer(pwd)); }
   // ---- Avisos al cargar los Excel: qué cambió respecto a la carga anterior (una sola vez: si se vuelve a cargar el mismo Excel no hay diferencias, no se avisa)
   function diferencias(cls, reg, entregadas, prevPrecios) {
-    var out = { precio_baja: [], precio_sube: [], precio_asig: [], stock_entra: [], stock_sale: [], cartera_entra: [], cartera_sale: [], entregas: entregadas || [], reservado_entra: [], reservado_libre: [], sinBase: [] };
+    var out = { precio_baja: [], precio_sube: [], precio_asig: [], estado_disp: [], estado_nodisp: [], estado_otro: [], stock_entra: [], stock_sale: [], cartera_entra: [], cartera_sale: [], entregas: entregadas || [], reservado_entra: [], reservado_libre: [], sinBase: [] };
     cls.forEach(function (c) {
       if ((c.tipo !== 'stock' && c.tipo !== 'cartera') || !c.coches) return;
       var prev = reg[c.tipo + '|' + c.grupo];
@@ -317,11 +317,18 @@
       var antes = {}, ahora = {}; prev.coches.forEach(function (x) { antes[x[0]] = x[1]; }); c.coches.forEach(function (x) { ahora[x[0]] = x[1]; });
       var estAntes = {}; prev.coches.forEach(function (x) { estAntes[x[0]] = x[2]; });   // estado que tenía en la carga anterior (si la foto lo trae)
       var esRes = function (e) { return /reserv/i.test(e || ''); };
-      c.coches.forEach(function (x) { if (!(x[0] in antes)) out[c.tipo + '_entra'].push(x); });
+      // datos básicos del coche (km, precio, bastidor, año) para el aviso: en stock el coche puede no estar publicado y no tiene ficha, así que el aviso debe decir qué es
+      var fm = {}; if (c.tipo === 'stock') (c.filas || []).forEach(function (f) { fm[String(f.matricula || f.bastidor).trim().toUpperCase()] = f; });
+      var enr = function (x, extra) { var f = fm[x[0]] || {}; return [x[0], x[1], x[2], f.km != null ? f.km : '', Number(f.venta) || 0, f.bastidor || '', String(f.f_matric || '').slice(-4), extra || '']; };
+      c.coches.forEach(function (x) { if (!(x[0] in antes)) out[c.tipo + '_entra'].push(c.tipo === 'stock' ? enr(x) : x); });
       if (c.tipo === 'stock') c.coches.forEach(function (x) {   // «Reservado» en el estado del stock: antes de cartera; se avisa al pasar a reservado y si vuelve a quedar libre
         if (!(x[0] in antes) || estAntes[x[0]] == null) { if (esRes(x[2]) && x[0] in antes) out.reservado_entra.push(x); return; }
         if (esRes(x[2]) && !esRes(estAntes[x[0]])) out.reservado_entra.push(x);
         else if (!esRes(x[2]) && esRes(estAntes[x[0]]) && !/cartera/i.test(x[2] || '')) out.reservado_libre.push(x);
+        else if (!esRes(x[2]) && !esRes(estAntes[x[0]]) && !/cartera/i.test(x[2] || '') && !/cartera/i.test(estAntes[x[0]] || '') && String(x[2]) !== String(estAntes[x[0]])) {   // cambio de estado del stock (Alta, Reacondicionamiento, Disponible…)
+          var disp = function (e) { return /^disponible/i.test(e || ''); };
+          (disp(x[2]) ? out.estado_disp : disp(estAntes[x[0]]) ? out.estado_nodisp : out.estado_otro).push(enr(x, estAntes[x[0]]));
+        }
       });
       prev.coches.forEach(function (x) { if (!(x[0] in ahora)) out[c.tipo + '_sale'].push(x); });
     });
@@ -334,7 +341,12 @@
     if (cb.precio_baja.length) l.push('🔻 Bajada de precio (' + cb.precio_baja.length + '): ' + listaP(cb.precio_baja));
     if (cb.precio_sube.length) l.push('🔺 Subida de precio (' + cb.precio_sube.length + '): ' + listaP(cb.precio_sube));
     if (cb.precio_asig.length) l.push('💶 Precio puesto (' + cb.precio_asig.length + '): ' + cb.precio_asig.slice(0, 6).map(function (x) { return x[1] + ' ' + x[0] + ' ' + pe(x[3]); }).join(', ') + (cb.precio_asig.length > 6 ? ' y ' + (cb.precio_asig.length - 6) + ' más' : ''));
-    if (cb.stock_entra.length) l.push('📥 Entra en stock (' + cb.stock_entra.length + '): ' + lista(cb.stock_entra));
+var det = function (x) { return x[1] + ' ' + x[0] + (x[2] ? ' · ' + x[2] : '') + (x[3] !== '' && x[3] != null ? ' · ' + Number(String(x[3]).replace(/[^\d]/g, '')).toLocaleString('es-ES') + ' km' : '') + (x[4] ? ' · ' + pe(x[4]) : ''); };
+    var listaD = function (a, f) { return a.slice(0, 6).map(f || det).join(', ') + (a.length > 6 ? ' y ' + (a.length - 6) + ' más' : ''); };
+    if (cb.stock_entra.length) l.push('📥 Ingreso en stock (' + cb.stock_entra.length + '): ' + listaD(cb.stock_entra));
+    if (cb.estado_disp.length) l.push('🟢 Disponible para la venta (' + cb.estado_disp.length + '): ' + listaD(cb.estado_disp, function (x) { return x[1] + ' ' + x[0] + ' (antes: ' + x[7] + ')' + (x[4] ? ' · ' + pe(x[4]) : ''); }));
+    if (cb.estado_nodisp.length) l.push('⛔ Ya no disponible para la venta (' + cb.estado_nodisp.length + '): ' + listaD(cb.estado_nodisp, function (x) { return x[1] + ' ' + x[0] + ' · ahora: ' + x[2]; }));
+    if (cb.estado_otro.length) l.push('🔄 Cambia de estado (' + cb.estado_otro.length + '): ' + listaD(cb.estado_otro, function (x) { return x[1] + ' ' + x[0] + ': ' + x[7] + ' → ' + x[2]; }));
     if (cb.reservado_entra.length) l.push('🟣 Reservado (' + cb.reservado_entra.length + '): ' + lista(cb.reservado_entra));
     if (cb.reservado_libre.length) l.push('🟢 Vuelve a estar libre (' + cb.reservado_libre.length + '): ' + lista(cb.reservado_libre));
     if (cb.cartera_entra.length) l.push('🤝 Pasa a cartera (' + cb.cartera_entra.length + '): ' + lista(cb.cartera_entra, 1));
@@ -346,7 +358,14 @@
   async function avisarCambios(cb, pwd) {
     var txt = textoAviso(cb);
     if (!txt) return cb.sinBase.length ? { nombre: 'Avisos', ok: true, texto: 'Primera carga con avisos: guardada la foto de partida (' + cb.sinBase.join(', ') + '); desde la próxima carga avisará de lo que cambie.' } : { nombre: 'Avisos', ok: true, texto: 'Sin cambios respecto a la carga anterior: no se ha enviado ningún aviso.' };
-    try { var ev = []; [['precio_baja', '🔻 Bajada de precio'], ['precio_sube', '🔺 Subida de precio'], ['precio_asig', '💶 Precio puesto'], ['stock_entra', '📥 Entra en stock'], ['reservado_entra', '🟣 Reservado'], ['reservado_libre', '🟢 Vuelve a estar libre'], ['cartera_entra', '🤝 Pasa a cartera'], ['entregas', '✅ Entregado'], ['cartera_sale', '↩️ Sale de cartera'], ['stock_sale', '📤 Sale del stock']].forEach(function (p) { (cb[p[0]] || []).forEach(function (x) { ev.push({ t: p[1] + ': ' + x[1] + ' ' + x[0] + (/^precio/.test(p[0]) ? ' · ' + (p[0] === 'precio_asig' ? '' : Math.round(x[2]).toLocaleString('es-ES') + ' € → ') + Math.round(x[3]).toLocaleString('es-ES') + ' €' : (/cartera|entreg/.test(p[0]) && x[2] ? ' · ' + x[2] : '')), q: x[0] }); }); });
+    try { var ev = []; [['precio_baja', '🔻 Bajada de precio'], ['precio_sube', '🔺 Subida de precio'], ['precio_asig', '💶 Precio puesto'], ['estado_disp', '🟢 Disponible para la venta'], ['estado_nodisp', '⛔ Ya no disponible para la venta'], ['estado_otro', '🔄 Cambia de estado'], ['stock_entra', '📥 Ingreso en stock'], ['reservado_entra', '🟣 Reservado'], ['reservado_libre', '🟢 Vuelve a estar libre'], ['cartera_entra', '🤝 Pasa a cartera'], ['entregas', '✅ Entregado'], ['cartera_sale', '↩️ Sale de cartera'], ['stock_sale', '📤 Sale del stock']].forEach(function (p) { (cb[p[0]] || []).forEach(function (x) {
+      var pe2 = function (n) { return Math.round(n).toLocaleString('es-ES') + ' €'; }, t = p[1] + ': ' + x[1] + ' ' + x[0], q = x[0];
+      if (/^precio/.test(p[0])) t += ' · ' + (p[0] === 'precio_asig' ? '' : pe2(x[2]) + ' → ') + pe2(x[3]);
+      else if (/^(stock_entra|estado_)/.test(p[0])) {   // coches de stock: pueden no estar publicados → sin ficha; el enlace va al stock
+        t += (x[2] ? ' · ' + x[2] : '') + (p[0] === 'estado_disp' || p[0] === 'estado_otro' ? ' (antes: ' + x[7] + ')' : '') + (x[3] !== '' && x[3] != null ? ' · ' + Number(String(x[3]).replace(/[^\d]/g, '')).toLocaleString('es-ES') + ' km' : '') + (x[6] ? ' · ' + x[6] : '') + (x[4] ? ' · ' + pe2(x[4]) : '');
+        if (x[5]) q = 'S:' + x[5];
+      } else if (/cartera|entreg/.test(p[0]) && x[2]) t += ' · ' + x[2];
+      ev.push({ t: t, q: q }); }); });
       var r = await almacen('POST', '/push/aviso', { titulo: 'Rueda · carga de Excel', cuerpo: txt, eventos: ev.slice(0, 12) }, pwd); return { nombre: 'Avisos', ok: true, texto: 'Aviso enviado a ' + (r.ok || 0) + ' móvil(es):\n' + txt }; }
     catch (e) { return { nombre: 'Avisos', ok: false, texto: 'No se pudo enviar el aviso (' + e.message + '). Los datos sí se han guardado.' }; }
   }
