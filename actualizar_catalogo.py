@@ -28,6 +28,7 @@ INFORME         = OUTPUT_DIR / "informe_cambios.txt"
 SNAPSHOT_DIA       = OUTPUT_DIR / "datos_coches_ayer.json"
 SNAPSHOT_DIA_FECHA = OUTPUT_DIR / "datos_coches_ayer_fecha.txt"
 CAMBIOS_HOY_FILE   = OUTPUT_DIR / "cambios_hoy.json"
+AVISO_FILE         = OUTPUT_DIR / "aviso_cambios.json"   # lo lee el servicio de avisos (Worker) y manda el push con ESTAS MISMAS novedades que el correo
 HISTORIAL_PRECIOS  = OUTPUT_DIR / "historial_precios.json"
 CONTADOR_HOY_FILE  = OUTPUT_DIR / "actualizaciones_hoy.txt"
 
@@ -351,6 +352,86 @@ def registrar_historial_cambios_precio(cambios: list):
     HISTORIAL_CAMBIOS_PRECIO.write_text(
         json.dumps(eventos, ensure_ascii=False, indent=2), encoding="utf-8"
     )
+
+def confirmar_con_catalogo(nuevos: list, cambios: list, anteriores: list, actuales: list):
+    """Deja en el informe SOLO lo que de verdad cambió en el catálogo publicado.
+    Compara el catálogo de antes y el final por identificador estable (id_estable):
+    un coche «nuevo» no puede existir ya en el catálogo anterior, y un cambio de
+    estado o de precio tiene que verse en los dos catálogos. Así el correo y el
+    aviso del móvil no cuentan lo mismo dos veces ni inventan cambios (el 02/12
+    salieron «Retirado -> Disponible» de dos Arona que eran los nuevos, ya contados)."""
+    A = {id_estable(c): c for c in anteriores}
+    B = {id_estable(c): c for c in actuales}
+    nuevos_ok = [c for c in nuevos if id_estable(c) not in A]
+    cambios_ok = []
+    for e in cambios:
+        k = id_estable(e["coche"])
+        a, b = A.get(k), B.get(k)
+        if not a or not b:
+            continue
+        diffs = [d for d in e["cambios"]
+                 if (d.startswith("Estado") and a.get("estado") != b.get("estado"))
+                 or (d.startswith("Precio") and str(a.get("precio")) != str(b.get("precio")))]
+        if diffs:
+            cambios_ok.append(dict(e, cambios=diffs))
+    return nuevos_ok, cambios_ok
+
+
+def _ficha_id(c):
+    """Id con el que la web reconoce la ficha del coche (…/coches/<modelo>-<id>.html)."""
+    if c.get("motorflash_id"):
+        return f"mf{c['motorflash_id']}"
+    return (c.get("url") or "").rstrip("/").split("/")[-1]
+
+
+def construir_aviso(nuevos: list, cambios: list, retirados: list, anteriores: list, actuales: list):
+    """Lista de novedades (la misma que el correo) para el aviso push del móvil."""
+    A = {id_estable(c): c for c in anteriores}
+    B = {id_estable(c): c for c in actuales}
+    # el km distingue coches con el mismo nombre (p. ej. tres Arona Xperience a la vez)
+    nom = lambda c: f"{c.get('modelo', '')} {' '.join(str(c.get('version', '')).split()[:3])}".strip() + (f" ({str(c['km']).replace(' km', '').strip()} km)" if c.get('km') else "")
+    eur = lambda x: (str(x).strip() + " €") if str(x or "").strip() else ""
+    ev, vistos = [], set()
+    def add(k, t, c):
+        fid = _ficha_id(c)
+        ev.append({"k": k, "t": t, "u": f"/?coche={fid}" if fid else ""})
+        vistos.add(id_estable(c))
+    for c in nuevos:
+        if c.get("estado") != "Retirado":
+            add("nuevo", f"🆕 Nuevo: {nom(c)} · {eur(c.get('precio'))}", c)
+    for e in cambios:
+        c = e["coche"]; k = id_estable(c); a, b = A.get(k, {}), B.get(k, c)
+        for d in e["cambios"]:
+            if d.startswith("Precio") and "precio_anterior" in e:
+                dif = e["precio_nuevo"] - e["precio_anterior"]
+                add("precio", f"{'🔺 Subida' if dif > 0 else '🔻 Bajada'} de precio: {nom(c)} · {eur(a.get('precio'))} → {eur(b.get('precio'))} ({'+' if dif > 0 else '−'}{abs(dif):,.0f} €)".replace(",", "."), c)
+            elif d.startswith("Estado"):
+                ea, eb = a.get("estado"), b.get("estado")
+                if eb == "No disponible":
+                    add("reservado", f"🟠 Reservado / no disponible en la web: {nom(c)}", c)
+                elif eb == "Retirado":
+                    add("vendido", f"✅ Retirado de la venta: {nom(c)}", c)
+                elif eb == "Disponible":
+                    add("libre", f"🟢 Vuelve a estar disponible: {nom(c)}", c)
+    for c in retirados:
+        if id_estable(c) not in vistos:
+            add("vendido", f"✅ Salió de la web (vendido/retirado): {nom(c)}", c)
+    return ev
+
+
+def escribir_aviso(eventos: list):
+    """aviso_cambios.json: lo recoge el servicio de avisos y manda el push. Sin novedades no se manda nada."""
+    ahora = datetime.now()
+    n = len(eventos)
+    cuerpo = "\n".join(e["t"] for e in eventos[:5]) + (f"\n… y {n - 5} más" if n > 5 else "")
+    AVISO_FILE.write_text(json.dumps({
+        "id": ahora.strftime("%Y%m%d%H%M%S"), "generado": ahora.isoformat(timespec="seconds"),
+        "titulo": "Rueda · 1 novedad" if n == 1 else f"Rueda · {n} novedades",
+        "cuerpo": cuerpo, "eventos": eventos[:12],
+        "url": eventos[0]["u"] if n == 1 and eventos[0]["u"] else "/?avisos=1",
+    } if n else {"id": ahora.strftime("%Y%m%d%H%M%S"), "generado": ahora.isoformat(timespec="seconds"), "eventos": []},
+        ensure_ascii=False, indent=2), encoding="utf-8")
+
 
 def generar_informe(nuevos, vendidos, cambios, anteriores, actuales,
                     cambios_hoy_acum=None, n_actualizacion=1):
@@ -894,6 +975,13 @@ async def main():
             _archivadas += 1
     if _archivadas:
         print(f"  🗂  {_archivadas} carpeta(s) huérfana(s) archivadas automáticamente")
+
+    # 7c) Confirmar contra el catálogo final y preparar el aviso del móvil con LAS MISMAS novedades que el correo
+    nuevos, cambios = confirmar_con_catalogo(list(nuevos), list(cambios), anteriores, actuales)
+    try:
+        escribir_aviso(construir_aviso(nuevos, cambios, list(retirados_confirmados) + list(retirados_mf), anteriores, actuales))
+    except Exception as _e:
+        print(f"  ⚠️  No se pudo preparar el aviso del móvil: {_e}")
 
     # 8) Escribir informe
     # Usa retirados_confirmados en vez de vendidos (crudo): vendidos compara
