@@ -294,6 +294,17 @@ def emparejar_cambio_de_anuncio(retirados: list, nuevos: list):
                 par = n
                 break
         if par is None:
+            # 2.ª pasada (2-dic-2026): el nombre de la versión puede cambiar de un anuncio a otro
+            # («FR Ecomotive+Sound & Hook» → «S&S FR»). Mismo coche = mismos km, MISMO precio y
+            # nombre muy parecido (≥ 60 % de palabras en común).
+            kr, pr, cr = km(r), precio(r), set(_clave_cruce(r))
+            if kr is not None and pr:
+                for n in libres:
+                    cn = set(_clave_cruce(n))
+                    if km(n) == kr and precio(n) == pr and cr and cn and len(cr & cn) / len(cr | cn) >= 0.6:
+                        par = n
+                        break
+        if par is None:
             retirados_reales.append(r)
         else:
             libres.remove(par)
