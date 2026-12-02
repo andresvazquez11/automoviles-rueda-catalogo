@@ -288,5 +288,35 @@
     "url": "/esp/concesionario-seat-automoviles-rueda/cupra-leon-sportstourer-gasolina-150-cv-del-2025-en-malaga/156969010",
     "precio_anterior": 29800.0,
     "precio_nuevo": 28900.0
+  },
+  {
+    "fecha_iso": "2026-12-02T10:03:20",
+    "fecha": "02/12/2026",
+    "n": 28,
+    "modelo": "SEAT Arona",
+    "version": "1.0 TSI Xperience Special Edition 85 kW (115 CV)",
+    "url": "/esp/concesionario-seat-automoviles-rueda/seat-arona-gasolina-115-cv-del-2025-en-malaga/196353145",
+    "precio_anterior": 19900.0,
+    "precio_nuevo": 19200.0
+  },
+  {
+    "fecha_iso": "2026-12-02T10:03:20",
+    "fecha": "02/12/2026",
+    "n": 44,
+    "modelo": "SEAT Arona",
+    "version": "1.0 TSI Xperience Special Edition 85 kW (115 CV)",
+    "url": "/esp/concesionario-seat-automoviles-rueda/seat-arona-gasolina-115-cv-del-2025-en-malaga/196354573",
+    "precio_anterior": 19900.0,
+    "precio_nuevo": 18900.0
+  },
+  {
+    "fecha_iso": "2026-12-02T10:03:20",
+    "fecha": "02/12/2026",
+    "n": 45,
+    "modelo": "SEAT Arona",
+    "version": "1.0 TSI Xperience Special Edition 85 kW (115 CV)",
+    "url": "/esp/concesionario-seat-automoviles-rueda/seat-arona-gasolina-115-cv-del-2025-en-malaga/196348315",
+    "precio_anterior": 19900.0,
+    "precio_nuevo": 19500.0
   }
 ]
