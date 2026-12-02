@@ -302,12 +302,18 @@
   }
   async function estadoActual() { var pwd = clavePriv(); if (!pwd) return null; return estadoCargas(await registroLeer(pwd)); }
   // ---- Avisos al cargar los Excel: qué cambió respecto a la carga anterior (una sola vez: si se vuelve a cargar el mismo Excel no hay diferencias, no se avisa)
-  function diferencias(cls, reg, entregadas) {
-    var out = { stock_entra: [], stock_sale: [], cartera_entra: [], cartera_sale: [], entregas: entregadas || [], reservado_entra: [], reservado_libre: [], sinBase: [] };
+  function diferencias(cls, reg, entregadas, prevPrecios) {
+    var out = { precio_baja: [], precio_sube: [], precio_asig: [], stock_entra: [], stock_sale: [], cartera_entra: [], cartera_sale: [], entregas: entregadas || [], reservado_entra: [], reservado_libre: [], sinBase: [] };
     cls.forEach(function (c) {
       if ((c.tipo !== 'stock' && c.tipo !== 'cartera') || !c.coches) return;
       var prev = reg[c.tipo + '|' + c.grupo];
       if (!prev || !prev.coches) { out.sinBase.push(c.tipo + ' ' + c.grupo); return; }   // primera vez con este sistema: se guarda la foto y no se avisa (evita un aviso gigante)
+      if (c.tipo === 'stock' && prevPrecios && prevPrecios[c.grupo] && c.filas) {   // cambios de precio de venta entre la carga anterior y esta
+        var pp = prevPrecios[c.grupo];
+        c.filas.forEach(function (f) { var k = String(f.matricula || f.bastidor).trim().toUpperCase(); if (!(k in pp)) return; var a = pp[k], b = Number(f.venta) || 0;
+          if (a === b || b === 0) return;
+          (a === 0 ? out.precio_asig : b < a ? out.precio_baja : out.precio_sube).push([k, nomCorto(f.denominacion), a, b]); });
+      }
       var antes = {}, ahora = {}; prev.coches.forEach(function (x) { antes[x[0]] = x[1]; }); c.coches.forEach(function (x) { ahora[x[0]] = x[1]; });
       var estAntes = {}; prev.coches.forEach(function (x) { estAntes[x[0]] = x[2]; });   // estado que tenía en la carga anterior (si la foto lo trae)
       var esRes = function (e) { return /reserv/i.test(e || ''); };
@@ -323,7 +329,11 @@
   }
   function textoAviso(cb) {
     var lista = function (a, conV) { var s = a.slice(0, 6).map(function (x) { return x[1] + ' ' + x[0] + (conV && x[2] ? ' (' + x[2] + ')' : ''); }).join(', '); return s + (a.length > 6 ? ' y ' + (a.length - 6) + ' más' : ''); };
-    var l = [];
+    var l = [], pe = function (n) { return Math.round(n).toLocaleString('es-ES') + ' €'; };
+    var listaP = function (a) { return a.slice(0, 6).map(function (x) { return x[1] + ' ' + x[0] + ' ' + pe(x[2]) + ' → ' + pe(x[3]); }).join(', ') + (a.length > 6 ? ' y ' + (a.length - 6) + ' más' : ''); };
+    if (cb.precio_baja.length) l.push('🔻 Bajada de precio (' + cb.precio_baja.length + '): ' + listaP(cb.precio_baja));
+    if (cb.precio_sube.length) l.push('🔺 Subida de precio (' + cb.precio_sube.length + '): ' + listaP(cb.precio_sube));
+    if (cb.precio_asig.length) l.push('💶 Precio puesto (' + cb.precio_asig.length + '): ' + cb.precio_asig.slice(0, 6).map(function (x) { return x[1] + ' ' + x[0] + ' ' + pe(x[3]); }).join(', ') + (cb.precio_asig.length > 6 ? ' y ' + (cb.precio_asig.length - 6) + ' más' : ''));
     if (cb.stock_entra.length) l.push('📥 Entra en stock (' + cb.stock_entra.length + '): ' + lista(cb.stock_entra));
     if (cb.reservado_entra.length) l.push('🟣 Reservado (' + cb.reservado_entra.length + '): ' + lista(cb.reservado_entra));
     if (cb.reservado_libre.length) l.push('🟢 Vuelve a estar libre (' + cb.reservado_libre.length + '): ' + lista(cb.reservado_libre));
@@ -336,7 +346,7 @@
   async function avisarCambios(cb, pwd) {
     var txt = textoAviso(cb);
     if (!txt) return cb.sinBase.length ? { nombre: 'Avisos', ok: true, texto: 'Primera carga con avisos: guardada la foto de partida (' + cb.sinBase.join(', ') + '); desde la próxima carga avisará de lo que cambie.' } : { nombre: 'Avisos', ok: true, texto: 'Sin cambios respecto a la carga anterior: no se ha enviado ningún aviso.' };
-    try { var ev = []; [['stock_entra', '📥 Entra en stock'], ['reservado_entra', '🟣 Reservado'], ['reservado_libre', '🟢 Vuelve a estar libre'], ['cartera_entra', '🤝 Pasa a cartera'], ['entregas', '✅ Entregado'], ['cartera_sale', '↩️ Sale de cartera'], ['stock_sale', '📤 Sale del stock']].forEach(function (p) { (cb[p[0]] || []).forEach(function (x) { ev.push({ t: p[1] + ': ' + x[1] + ' ' + x[0] + (/cartera|entreg/.test(p[0]) && x[2] ? ' · ' + x[2] : ''), q: x[0] }); }); });
+    try { var ev = []; [['precio_baja', '🔻 Bajada de precio'], ['precio_sube', '🔺 Subida de precio'], ['precio_asig', '💶 Precio puesto'], ['stock_entra', '📥 Entra en stock'], ['reservado_entra', '🟣 Reservado'], ['reservado_libre', '🟢 Vuelve a estar libre'], ['cartera_entra', '🤝 Pasa a cartera'], ['entregas', '✅ Entregado'], ['cartera_sale', '↩️ Sale de cartera'], ['stock_sale', '📤 Sale del stock']].forEach(function (p) { (cb[p[0]] || []).forEach(function (x) { ev.push({ t: p[1] + ': ' + x[1] + ' ' + x[0] + (/^precio/.test(p[0]) ? ' · ' + (p[0] === 'precio_asig' ? '' : Math.round(x[2]).toLocaleString('es-ES') + ' € → ') + Math.round(x[3]).toLocaleString('es-ES') + ' €' : (/cartera|entreg/.test(p[0]) && x[2] ? ' · ' + x[2] : '')), q: x[0] }); }); });
       var r = await almacen('POST', '/push/aviso', { titulo: 'Rueda · carga de Excel', cuerpo: txt, eventos: ev.slice(0, 12) }, pwd); return { nombre: 'Avisos', ok: true, texto: 'Aviso enviado a ' + (r.ok || 0) + ' móvil(es):\n' + txt }; }
     catch (e) { return { nombre: 'Avisos', ok: false, texto: 'No se pudo enviar el aviso (' + e.message + '). Los datos sí se han guardado.' }; }
   }
@@ -355,6 +365,13 @@
     });
     var informe = [], stockF = cls.filter(function (c) { return c.tipo === 'stock'; }), ventasF = cls.filter(function (c) { return c.tipo === 'entregas' || c.tipo === 'cartera'; });
     cls.filter(function (c) { return !c.tipo; }).forEach(function (c) { informe.push({ nombre: c.file.name, ok: false, texto: 'No reconozco este archivo (no es Stock Inventory, Entregas VO ni Cartera VO). No se ha guardado.' }); });
+    // Precios de venta de la ÚLTIMA carga de stock de cada grupo, leídos ANTES de guardar esta (las cargas del mismo día se pisan): sirven para avisar de bajadas y subidas de precio
+    var prevPrecios = {};
+    if (stockF.length) { try {
+      var lst = await almacen('GET', '/lotes/stock', null, pwd), mejor = {};
+      for (var li = 0; li < lst.length; li++) { var ob = await descifrarObj(lst[li].d, pwd); if (ob && ob.grupo && (!mejor[ob.grupo] || String(ob.fecha) >= String(mejor[ob.grupo].fecha))) mejor[ob.grupo] = ob; }
+      Object.keys(mejor).forEach(function (g) { prevPrecios[g] = {}; (mejor[g].filas || []).forEach(function (f) { prevPrecios[g][String(f.matricula || f.bastidor).trim().toUpperCase()] = Number(f.venta) || 0; }); });
+    } catch (e) {} }
     var datosStock = null;
     if (stockF.length) {
       datosStock = await importar(stockF.map(function (c) { return c.file; }), tarjetas || []);   // para este dispositivo (fichas y portada)
@@ -368,7 +385,7 @@
     ventasF.forEach(function (c) { var d = det[c.file.name] || {};
       informe.push({ nombre: c.file.name, tipo: c.tipo, grupo: c.grupo, inferido: c.inferido, ok: true,
         texto: c.tipo === 'cartera' ? (c.filas ? c.filas + ' coche(s) vendido(s) pendiente(s) de entrega' : 'sin coches pendientes de entrega') : (d.nuevas || 0) + ' venta(s) nueva(s)' + (d.leidas - d.nuevas ? ', ' + (d.leidas - d.nuevas) + ' ya estaban' : '') }); });
-    var cambios = diferencias(cls, reg, entregadas);   // ANTES de guardar el registro nuevo: se compara con la carga anterior
+    var cambios = diferencias(cls, reg, entregadas, prevPrecios);   // ANTES de guardar el registro nuevo: se compara con la carga anterior
     for (var q = 0; q < cls.length; q++) { var z = cls[q]; if (!z.tipo) continue;
       var info = { tipo: z.tipo, grupo: z.grupo, fecha: z.fecha, cargado: new Date().toISOString(), nombre: z.file.name, filas: typeof z.filas === 'number' ? z.filas : z.filas.length };
       if (z.tipo !== 'entregas' && z.coches) info.coches = z.coches;   // foto de matrículas y modelos para comparar en la próxima carga
