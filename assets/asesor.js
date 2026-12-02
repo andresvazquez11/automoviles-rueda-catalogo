@@ -312,7 +312,7 @@
         var pp = prevPrecios[c.grupo];
         c.filas.forEach(function (f) { var k = String(f.matricula || f.bastidor).trim().toUpperCase(); if (!(k in pp)) return; var a = pp[k], b = Number(f.venta) || 0;
           if (a === b || b === 0) return;
-          (a === 0 ? out.precio_asig : b < a ? out.precio_baja : out.precio_sube).push([k, nomCorto(f.denominacion), a, b]); });
+          (a === 0 ? out.precio_asig : b < a ? out.precio_baja : out.precio_sube).push([k, nomCorto(f.denominacion), a, b, f.bastidor || '']); });
       }
       var antes = {}, ahora = {}; prev.coches.forEach(function (x) { antes[x[0]] = x[1]; }); c.coches.forEach(function (x) { ahora[x[0]] = x[1]; });
       var estAntes = {}; prev.coches.forEach(function (x) { estAntes[x[0]] = x[2]; });   // estado que tenía en la carga anterior (si la foto lo trae)
@@ -337,21 +337,25 @@
   function textoAviso(cb) {
     var lista = function (a, conV) { var s = a.slice(0, 6).map(function (x) { return x[1] + ' ' + x[0] + (conV && x[2] ? ' (' + x[2] + ')' : ''); }).join(', '); return s + (a.length > 6 ? ' y ' + (a.length - 6) + ' más' : ''); };
     var l = [], pe = function (n) { return Math.round(n).toLocaleString('es-ES') + ' €'; };
-    var listaP = function (a) { return a.slice(0, 6).map(function (x) { return x[1] + ' ' + x[0] + ' ' + pe(x[2]) + ' → ' + pe(x[3]); }).join(', ') + (a.length > 6 ? ' y ' + (a.length - 6) + ' más' : ''); };
+    // 📍 ubicación del coche (si la tienes marcada): los de Vélez son los tuyos, con cartel físico que cambiar
+    var ubT = function (bas, precio) { try { var u = bas && window.RDUBIC ? window.RDUBIC.get(bas) : ''; return u ? ' · 📍 ' + window.RDUBIC.etiqueta(u) + (precio && u === 'velez' ? ' (cambiar cartel)' : '') : ''; } catch (e) { return ''; } };
+    var listaP = function (a) { return a.slice(0, 6).map(function (x) { return x[1] + ' ' + x[0] + ' ' + pe(x[2]) + ' → ' + pe(x[3]) + ubT(x[4], true); }).join(', ') + (a.length > 6 ? ' y ' + (a.length - 6) + ' más' : ''); };
     if (cb.precio_baja.length) l.push('🔻 Bajada de precio (' + cb.precio_baja.length + '): ' + listaP(cb.precio_baja));
     if (cb.precio_sube.length) l.push('🔺 Subida de precio (' + cb.precio_sube.length + '): ' + listaP(cb.precio_sube));
-    if (cb.precio_asig.length) l.push('💶 Precio puesto (' + cb.precio_asig.length + '): ' + cb.precio_asig.slice(0, 6).map(function (x) { return x[1] + ' ' + x[0] + ' ' + pe(x[3]); }).join(', ') + (cb.precio_asig.length > 6 ? ' y ' + (cb.precio_asig.length - 6) + ' más' : ''));
+    if (cb.precio_asig.length) l.push('💶 Precio puesto (' + cb.precio_asig.length + '): ' + cb.precio_asig.slice(0, 6).map(function (x) { return x[1] + ' ' + x[0] + ' ' + pe(x[3]) + ubT(x[4], true); }).join(', ') + (cb.precio_asig.length > 6 ? ' y ' + (cb.precio_asig.length - 6) + ' más' : ''));
 var det = function (x) { return x[1] + ' ' + x[0] + (x[2] ? ' · ' + x[2] : '') + (x[3] !== '' && x[3] != null ? ' · ' + Number(String(x[3]).replace(/[^\d]/g, '')).toLocaleString('es-ES') + ' km' : '') + (x[4] ? ' · ' + pe(x[4]) : ''); };
     var listaD = function (a, f) { return a.slice(0, 6).map(f || det).join(', ') + (a.length > 6 ? ' y ' + (a.length - 6) + ' más' : ''); };
     if (cb.stock_entra.length) l.push('📥 Ingreso en stock (' + cb.stock_entra.length + '): ' + listaD(cb.stock_entra));
-    if (cb.estado_disp.length) l.push('🟢 Disponible para la venta (' + cb.estado_disp.length + '): ' + listaD(cb.estado_disp, function (x) { return x[1] + ' ' + x[0] + ' (antes: ' + x[7] + ')' + (x[4] ? ' · ' + pe(x[4]) : ''); }));
+    if (cb.estado_disp.length) l.push('🟢 Disponible para la venta (' + cb.estado_disp.length + '): ' + listaD(cb.estado_disp, function (x) { return x[1] + ' ' + x[0] + ' (antes: ' + x[7] + ')' + (x[4] ? ' · ' + pe(x[4]) : '') + ubT(x[5]); }));
     if (cb.estado_nodisp.length) l.push('⛔ Ya no disponible para la venta (' + cb.estado_nodisp.length + '): ' + listaD(cb.estado_nodisp, function (x) { return x[1] + ' ' + x[0] + ' · ahora: ' + x[2]; }));
     if (cb.estado_otro.length) l.push('🔄 Cambia de estado (' + cb.estado_otro.length + '): ' + listaD(cb.estado_otro, function (x) { return x[1] + ' ' + x[0] + ': ' + x[7] + ' → ' + x[2]; }));
     if (cb.reservado_entra.length) l.push('🟣 Reservado (' + cb.reservado_entra.length + '): ' + lista(cb.reservado_entra));
     if (cb.reservado_libre.length) l.push('🟢 Vuelve a estar libre (' + cb.reservado_libre.length + '): ' + lista(cb.reservado_libre));
     if (cb.cartera_entra.length) l.push('🤝 Pasa a cartera (' + cb.cartera_entra.length + '): ' + lista(cb.cartera_entra, 1));
     if (cb.entregas.length) l.push('✅ Entregado (' + cb.entregas.length + '): ' + lista(cb.entregas, 1));
-    if (cb.cartera_sale.length) l.push('↩️ Sale de cartera (' + cb.cartera_sale.length + '): ' + lista(cb.cartera_sale, 1));
+    var entP = {}; (cb.entregas || []).forEach(function (x) { entP[x[0]] = 1; });
+    var salenC = cb.cartera_sale.filter(function (x) { return !entP[x[0]]; });   // si salió de cartera porque se ha entregado, ya sale en «Entregado»
+    if (salenC.length) l.push('↩️ Sale de cartera sin entregar (' + salenC.length + '): ' + lista(salenC, 1));
     if (cb.stock_sale.length) l.push('📤 Sale del stock (' + cb.stock_sale.length + '): ' + lista(cb.stock_sale));
     return l.join('\n');
   }
@@ -365,6 +369,7 @@ var det = function (x) { return x[1] + ' ' + x[0] + (x[2] ? ' · ' + x[2] : '') 
     await almacen('PUT', '/lote/otros/novedades', await cifrarObj({ tipo: 'novedades', eventos: nuevos.concat(prev).slice(0, 600), actualizado: ahora }, pwd), pwd);
   }
   async function avisarCambios(cb, pwd) {
+    var ubT = function (bas, precio) { try { var u = bas && window.RDUBIC ? window.RDUBIC.get(bas) : ''; return u ? ' · 📍 ' + window.RDUBIC.etiqueta(u) + (precio && u === 'velez' ? ' (cambiar cartel)' : '') : ''; } catch (e) { return ''; } };
     var txt = textoAviso(cb);
     if (!txt) return cb.sinBase.length ? { nombre: 'Avisos', ok: true, texto: 'Primera carga con avisos: guardada la foto de partida (' + cb.sinBase.join(', ') + '); desde la próxima carga avisará de lo que cambie.' } : { nombre: 'Avisos', ok: true, texto: 'Sin cambios respecto a la carga anterior: no se ha enviado ningún aviso.' };
     try { var ev = []; [['precio_baja', '🔻 Bajada de precio'], ['precio_sube', '🔺 Subida de precio'], ['precio_asig', '💶 Precio puesto'], ['estado_disp', '🟢 Disponible para la venta'], ['estado_nodisp', '⛔ Ya no disponible para la venta'], ['estado_otro', '🔄 Cambia de estado'], ['stock_entra', '📥 Ingreso en stock'], ['reservado_entra', '🟣 Reservado'], ['reservado_libre', '🟢 Vuelve a estar libre'], ['cartera_entra', '🤝 Pasa a cartera'], ['entregas', '✅ Entregado'], ['cartera_sale', '↩️ Sale de cartera'], ['stock_sale', '📤 Sale del stock']].forEach(function (p) { (cb[p[0]] || []).forEach(function (x) {
@@ -374,6 +379,8 @@ var det = function (x) { return x[1] + ' ' + x[0] + (x[2] ? ' · ' + x[2] : '') 
         t += (x[2] ? ' · ' + x[2] : '') + (p[0] === 'estado_disp' || p[0] === 'estado_otro' ? ' (antes: ' + x[7] + ')' : '') + (x[3] !== '' && x[3] != null ? ' · ' + Number(String(x[3]).replace(/[^\d]/g, '')).toLocaleString('es-ES') + ' km' : '') + (x[6] ? ' · ' + x[6] : '') + (x[4] ? ' · ' + pe2(x[4]) : '');
         if (x[5]) q = 'S:' + x[5];
       } else if (/cartera|entreg/.test(p[0]) && x[2]) t += ' · ' + x[2];
+      if (p[0] === 'cartera_sale' && (cb.entregas || []).some(function (y) { return y[0] === x[0]; })) return;   // ya consta como entregado
+      if (/^precio/.test(p[0])) t += ubT(x[4], true); else if (/^estado_/.test(p[0])) t += ubT(x[5]);
       ev.push({ t: t, q: q, k: p[0] }); }); });
       await guardarNovedades(ev, pwd).catch(function () {});   // registro de novedades entre cargas (lo ve la página de Seguimiento en ordenador y móvil)
       var r = await almacen('POST', '/push/aviso', { titulo: 'Rueda · carga de Excel', cuerpo: txt, eventos: ev.slice(0, 12) }, pwd); return { nombre: 'Avisos', ok: true, texto: 'Aviso enviado a ' + (r.ok || 0) + ' móvil(es):\n' + txt }; }
@@ -414,6 +421,7 @@ var det = function (x) { return x[1] + ' ' + x[0] + (x[2] ? ' · ' + x[2] : '') 
     ventasF.forEach(function (c) { var d = det[c.file.name] || {};
       informe.push({ nombre: c.file.name, tipo: c.tipo, grupo: c.grupo, inferido: c.inferido, ok: true,
         texto: c.tipo === 'cartera' ? (c.filas ? c.filas + ' coche(s) vendido(s) pendiente(s) de entrega' : 'sin coches pendientes de entrega') : (d.nuevas || 0) + ' venta(s) nueva(s)' + (d.leidas - d.nuevas ? ', ' + (d.leidas - d.nuevas) + ' ya estaban' : '') }); });
+    try { if (window.RDUBIC) await window.RDUBIC.cargar(); } catch (e) {}   // ubicaciones (Vélez…) para los avisos
     var cambios = diferencias(cls, reg, entregadas, prevPrecios);   // ANTES de guardar el registro nuevo: se compara con la carga anterior
     for (var q = 0; q < cls.length; q++) { var z = cls[q]; if (!z.tipo) continue;
       var info = { tipo: z.tipo, grupo: z.grupo, fecha: z.fecha, cargado: new Date().toISOString(), nombre: z.file.name, filas: typeof z.filas === 'number' ? z.filas : z.filas.length };
