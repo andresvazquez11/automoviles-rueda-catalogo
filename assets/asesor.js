@@ -355,6 +355,15 @@ var det = function (x) { return x[1] + ' ' + x[0] + (x[2] ? ' · ' + x[2] : '') 
     if (cb.stock_sale.length) l.push('📤 Sale del stock (' + cb.stock_sale.length + '): ' + lista(cb.stock_sale));
     return l.join('\n');
   }
+  // Registro cifrado de novedades (lote «novedades»): cada carga de Excel añade lo que cambió, para verlo en Seguimiento aunque el aviso del móvil se pierda
+  async function guardarNovedades(ev, pwd) {
+    if (!ev || !ev.length) return;
+    var lotes = await almacen('GET', '/lotes/otros', null, pwd), prev = [];
+    for (var i = 0; i < lotes.length; i++) if (lotes[i].id === 'novedades') { try { prev = (await descifrarObj(lotes[i].d, pwd)).eventos || []; } catch (e) {} }
+    var ahora = new Date().toISOString();
+    var nuevos = ev.map(function (e) { return { f: ahora, k: e.k || '', t: e.t, q: e.q || '' }; });
+    await almacen('PUT', '/lote/otros/novedades', await cifrarObj({ tipo: 'novedades', eventos: nuevos.concat(prev).slice(0, 600), actualizado: ahora }, pwd), pwd);
+  }
   async function avisarCambios(cb, pwd) {
     var txt = textoAviso(cb);
     if (!txt) return cb.sinBase.length ? { nombre: 'Avisos', ok: true, texto: 'Primera carga con avisos: guardada la foto de partida (' + cb.sinBase.join(', ') + '); desde la próxima carga avisará de lo que cambie.' } : { nombre: 'Avisos', ok: true, texto: 'Sin cambios respecto a la carga anterior: no se ha enviado ningún aviso.' };
@@ -365,7 +374,8 @@ var det = function (x) { return x[1] + ' ' + x[0] + (x[2] ? ' · ' + x[2] : '') 
         t += (x[2] ? ' · ' + x[2] : '') + (p[0] === 'estado_disp' || p[0] === 'estado_otro' ? ' (antes: ' + x[7] + ')' : '') + (x[3] !== '' && x[3] != null ? ' · ' + Number(String(x[3]).replace(/[^\d]/g, '')).toLocaleString('es-ES') + ' km' : '') + (x[6] ? ' · ' + x[6] : '') + (x[4] ? ' · ' + pe2(x[4]) : '');
         if (x[5]) q = 'S:' + x[5];
       } else if (/cartera|entreg/.test(p[0]) && x[2]) t += ' · ' + x[2];
-      ev.push({ t: t, q: q }); }); });
+      ev.push({ t: t, q: q, k: p[0] }); }); });
+      await guardarNovedades(ev, pwd).catch(function () {});   // registro de novedades entre cargas (lo ve la página de Seguimiento en ordenador y móvil)
       var r = await almacen('POST', '/push/aviso', { titulo: 'Rueda · carga de Excel', cuerpo: txt, eventos: ev.slice(0, 12) }, pwd); return { nombre: 'Avisos', ok: true, texto: 'Aviso enviado a ' + (r.ok || 0) + ' móvil(es):\n' + txt }; }
     catch (e) { return { nombre: 'Avisos', ok: false, texto: 'No se pudo enviar el aviso (' + e.message + '). Los datos sí se han guardado.' }; }
   }
