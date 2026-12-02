@@ -359,6 +359,15 @@ var det = function (x) { return x[1] + ' ' + x[0] + (x[2] ? ' · ' + x[2] : '') 
     if (cb.stock_sale.length) l.push('📤 Sale del stock (' + cb.stock_sale.length + '): ' + lista(cb.stock_sale));
     return l.join('\n');
   }
+  // Resumen de una línea con TODAS las categorías y su número (cabe en la previsualización del móvil aunque el detalle se corte)
+  function resumenAviso(cb) {
+    var entP = {}; (cb.entregas || []).forEach(function (x) { entP[x[0]] = 1; });
+    var salenC = (cb.cartera_sale || []).filter(function (x) { return !entP[x[0]]; });
+    var orden = [['🔻', cb.precio_baja], ['🔺', cb.precio_sube], ['💶', cb.precio_asig], ['📥', cb.stock_entra], ['🟢', (cb.estado_disp || []).concat(cb.reservado_libre || [])], ['⛔', cb.estado_nodisp], ['🔄', cb.estado_otro], ['🟣', cb.reservado_entra], ['🤝', cb.cartera_entra], ['✅', cb.entregas], ['↩️', salenC], ['📤', cb.stock_sale]];
+    var partes = [], total = 0;
+    orden.forEach(function (o) { var n = (o[1] || []).length; if (n) { partes.push(o[0] + n); total += n; } });
+    return { linea: partes.join(' '), total: total };
+  }
   // Registro cifrado de novedades (lote «novedades»): cada carga de Excel añade lo que cambió, para verlo en Seguimiento aunque el aviso del móvil se pierda
   async function guardarNovedades(ev, pwd) {
     if (!ev || !ev.length) return;
@@ -383,7 +392,7 @@ var det = function (x) { return x[1] + ' ' + x[0] + (x[2] ? ' · ' + x[2] : '') 
       if (/^precio/.test(p[0])) t += ubT(x[4], true); else if (/^estado_/.test(p[0])) t += ubT(x[5]);
       ev.push({ t: t, q: q, k: p[0] }); }); });
       await guardarNovedades(ev, pwd).catch(function () {});   // registro de novedades entre cargas (lo ve la página de Seguimiento en ordenador y móvil)
-      var r = await almacen('POST', '/push/aviso', { titulo: 'Rueda · carga de Excel', cuerpo: txt, eventos: ev.slice(0, 12) }, pwd); return { nombre: 'Avisos', ok: true, texto: 'Aviso enviado a ' + (r.ok || 0) + ' móvil(es):\n' + txt }; }
+      var rs = resumenAviso(cb), r = await almacen('POST', '/push/aviso', { titulo: 'Rueda · ' + rs.total + ' novedad' + (rs.total === 1 ? '' : 'es'), cuerpo: (rs.linea ? rs.linea + '\n' : '') + txt, eventos: ev.slice(0, 12) }, pwd); return { nombre: 'Avisos', ok: true, texto: 'Aviso enviado a ' + (r.ok || 0) + ' móvil(es):\n' + txt }; }
     catch (e) { return { nombre: 'Avisos', ok: false, texto: 'No se pudo enviar el aviso (' + e.message + '). Los datos sí se han guardado.' }; }
   }
   async function cargarTodo(files, tarjetas) {
