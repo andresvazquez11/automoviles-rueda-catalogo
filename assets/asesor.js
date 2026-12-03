@@ -590,8 +590,12 @@ window.RDUBIC = (function () {
     var h = '<div class="sub">' + ext + ' visitas llegan de fuera · ' + interna + ' son navegación interna por tu propia web (no cuentan).</div>';
     GRP.slice().sort(function (a, b) { return g[b[0]].n - g[a[0]].n; }).forEach(function (x) {
       var o = g[x[0]]; if (!o.n) return; var pc = Math.round(o.n / ext * 100);
-      h += fila('<b>' + esc(x[1]) + '</b> <span class="sub">· ' + pc + ' %</span><div class="sub">' + esc(x[2]) + '</div>', '<b>' + o.n + '</b>', 1);
-      if (x[0] !== 'dir') o.items.sort(function (a, b) { return b.c - a.c; }).slice(0, 5).forEach(function (it) { h += fila('<span style="padding-left:14px">' + esc(it.t) + '</span>', it.c, 0); });
+      // Total del grupo (en negrita, con etiqueta «total») y, debajo, su desglose en gris y con «↳» para que no se confunda con otra categoría.
+      h += fila('<b>' + esc(x[1]) + '</b> <span class="sub">· ' + pc + ' %</span><div class="sub">' + esc(x[2]) + '</div>', '<span style="white-space:nowrap;background:#14110f;color:#fff;border-radius:10px;padding:2px 9px;font-weight:700">' + o.n + ' en total</span>', 1);
+      if (x[0] !== 'dir') { var its = o.items.sort(function (a, b) { return b.c - a.c; }), mostr = its.slice(0, 5), resto = o.n - mostr.reduce(function (t, it) { return t + it.c; }, 0);
+        h += fila('<span style="padding-left:16px;color:#777;font-size:12px">Desglose de esos ' + o.n + ':</span>', '', 1);
+        mostr.forEach(function (it) { h += fila('<span style="padding-left:16px;color:#666">↳ ' + esc(it.t) + '</span>', '<span style="color:#666;font-weight:400;white-space:nowrap">' + it.c + '</span>', 1); });
+        if (resto > 0) h += fila('<span style="padding-left:16px;color:#666">↳ otros orígenes</span>', '<span style="color:#666;font-weight:400">' + resto + '</span>', 1); }
     });
     return h;
   }
