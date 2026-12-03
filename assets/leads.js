@@ -31,7 +31,32 @@ window.RD_LEADS = (function () {
   function leerLocal() { try { return JSON.parse(localStorage.getItem(LS) || '{}') || {}; } catch (e) { return {}; } }
   var mapa = leerLocal();
   function guardarLocal() { try { localStorage.setItem(LS, JSON.stringify(mapa)); } catch (e) {} }
-  function fusion(a, b) { var o = {}; [a, b].forEach(function (m) { Object.keys(m || {}).forEach(function (k) { if (!o[k] || String(m[k].u) > String(o[k].u)) o[k] = m[k]; }); }); return o; }
+  // ── Fusión POR CAMPO ──────────────────────────────────────────────────────────────────────────────────────────────────
+  // Cada lead lleva la fecha de cambio de cada campo en l.f ({n:…, t:…, o:…, b:…}). Al sincronizar, de cada campo gana la versión más reciente:
+  // lo que se cambia en el Mac (pasos de Autocasion, «a») y lo que se cambia en el móvil (notas, alertas…) no se pisan.
+  // CAMPOS: n nombre · t teléfono · e correo · o observaciones · h fichas enviadas · p pendientes · b alertas de stock · a datos de Autocasion · s origen
+  var CAMPOS = ['n', 't', 'e', 'o', 'h', 'p', 'b', 'a', 's'];
+  function tsCampo(l, k) { return (l.f && l.f[k]) || (k in l ? (l.u || '') : ''); }
+  function fusionLead(x, y) {
+    if (!x) return y; if (!y) return x;
+    if (x.borrado || y.borrado) return String(x.u) >= String(y.u) ? x : y;
+    var o = { id: x.id, f: {} };
+    CAMPOS.forEach(function (k) {
+      var a = tsCampo(x, k), b = tsCampo(y, k), g = a >= b ? x : y, t = a >= b ? a : b;
+      if (k in g) { o[k] = g[k]; if (t) o.f[k] = t; }
+    });
+    o.c = (x.c && y.c) ? (x.c < y.c ? x.c : y.c) : (x.c || y.c); o.u = String(x.u) >= String(y.u) ? x.u : y.u;
+    return o;
+  }
+  function fusion(a, b) { var o = {}; [a, b].forEach(function (m) { Object.keys(m || {}).forEach(function (k) { o[k] = o[k] ? fusionLead(o[k], m[k]) : m[k]; }); }); return o; }
+  function foto(l) { var a = {}; CAMPOS.forEach(function (k) { a[k] = JSON.stringify(l[k]); }); return a; }
+  // Anota la fecha de cada campo que ha cambiado respecto a «antes» (resultado de foto(l) tomado antes de tocarlo)
+  function sellar(l, antes, ahora) {
+    l.f = l.f || {}; var u0 = l.u || ahora;
+    CAMPOS.forEach(function (k) { if (k in l && !l.f[k]) l.f[k] = u0; });
+    CAMPOS.forEach(function (k) { if (k in l && JSON.stringify(l[k]) !== antes[k]) l.f[k] = ahora; });
+    l.u = ahora;
+  }
   function avisar() { escuchas.forEach(function (f) { try { f(); } catch (e) {} }); }
   // Teléfono → formato internacional sin «+» («612 34 56 78» → 34612345678); '' si está vacío; null si no es válido
   function normTel(t) {
@@ -49,15 +74,16 @@ window.RD_LEADS = (function () {
   // d: {n, t, e, o, coche, url, tipo, acc: 'enviada'|'guardado'}. Si el teléfono o el correo ya existen, se amplía ese lead (no se duplica).
   function guardarLead(d) {
     var ahora = new Date().toISOString(), tel = normTel(d.t) || '', mail = String(d.e || '').trim(), l = buscar(tel, mail);
-    if (!l) { l = { id: nuevoId(), n: '', t: '', e: '', o: '', h: [], p: [], c: ahora }; }
+    if (!l) { l = { id: nuevoId(), n: '', t: '', e: '', o: '', h: [], p: [], c: ahora, s: d.s || 'oficina' }; }
+    var antes = foto(l);
     if (d.n && String(d.n).trim()) l.n = String(d.n).trim();
     if (tel) l.t = tel; if (mail) l.e = mail;
     var obs = String(d.o || '').trim();
     if (obs && l.o.indexOf(obs) < 0) l.o = (l.o ? l.o + '\n' : '') + new Date().toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit' }) + ': ' + obs;
     if (d.acc) l.h.unshift({ f: ahora, coche: d.coche || '', url: d.url || '', tipo: d.tipo || '', acc: d.acc });
-    l.u = ahora; mapa[l.id] = l; guardarLocal(); avisar(); sincronizarPronto(); return l;
+    sellar(l, antes, ahora); mapa[l.id] = l; guardarLocal(); avisar(); sincronizarPronto(); return l;
   }
-  function poner(id, fn) { var l = mapa[id]; if (!l) return; fn(l); l.u = new Date().toISOString(); guardarLocal(); avisar(); sincronizarPronto(); }
+  function poner(id, fn) { var l = mapa[id]; if (!l) return; var antes = foto(l); fn(l); sellar(l, antes, new Date().toISOString()); guardarLocal(); avisar(); sincronizarPronto(); }
   function borrar(id) { var l = mapa[id]; if (!l) return; mapa[id] = { id: id, borrado: true, u: new Date().toISOString() }; guardarLocal(); avisar(); sincronizarPronto(); }
   function listar() { return Object.keys(mapa).map(function (k) { return mapa[k]; }).filter(function (l) { return !l.borrado; }).sort(function (a, b) { return String(b.u).localeCompare(String(a.u)); }); }
   async function remoto(p) {
@@ -97,22 +123,173 @@ window.RD_LEADS = (function () {
       + '<label style="font-size:12px;color:#6b675f">Correo</label><input id="rl-e" type="email" inputmode="email" style="' + campo + '" placeholder="cliente@correo.com" autocomplete="off">'
       + '<label style="font-size:12px;color:#6b675f">Observaciones (qué busca, coche de interés…)</label><textarea id="rl-o" style="' + campo + ';min-height:80px" placeholder="Busca un Ateca diésel de 2021, hasta 20.000 €"></textarea>'
       + '<div id="rl-err" style="color:#c8232b;font-size:13px;min-height:18px"></div>'
-      + '<button type="button" id="rl-g" style="width:100%;border:0;border-radius:12px;padding:13px;background:#14110f;color:#fff;font:600 15px Work Sans,system-ui;cursor:pointer">💾 Guardar lead</button></div>';
+      + '<button type="button" id="rl-g" style="width:100%;border:0;border-radius:12px;padding:13px;background:#14110f;color:#fff;font:600 15px Work Sans,system-ui;cursor:pointer">💾 Guardar lead</button>'
+      + (STOCK.coches.length ? '<button type="button" id="rl-ga" style="width:100%;border:0;border-radius:12px;padding:13px;background:#c8232b;color:#fff;font:600 15px Work Sans,system-ui;cursor:pointer;margin-top:8px">🔔 Guardar y avisar si ingresa un coche…</button><p style="color:#6b675f;font-size:12px;margin:6px 0 0">Si busca algo que no tenemos: eliges marca, modelo, motorización, cambio, km y precio, y te avisa cuando entre en stock.</p>' : '') + '</div>';
     document.body.appendChild(f);
     var $ = function (s) { return f.querySelector(s); }, cerrar = function () { f.remove(); };
     $('#rl-x').onclick = cerrar; f.addEventListener('click', function (e) { if (e.target === f) cerrar(); });
     if (opc.coche) $('#rl-o').value = opc.coche;
-    $('#rl-g').onclick = function () {
+    var salvar = function (conAlerta) {
       var n = $('#rl-n').value.trim(), t = $('#rl-t').value.trim(), e = $('#rl-e').value.trim(), o = $('#rl-o').value.trim(), er = $('#rl-err');
       if (!n && !t && !e && !o) { er.textContent = 'Escribe al menos un dato.'; return; }
       if (t && normTel(t) === null) { er.textContent = 'Revisa el teléfono (ej. 612 345 678 o +44 7700 900123).'; return; }
       if (e && !okMail(e)) { er.textContent = 'Revisa el correo.'; return; }
-      guardarLead({ n: n, t: t, e: e, o: o, acc: 'guardado' }); cerrar();
+      var lead = guardarLead({ n: n, t: t, e: e, o: o, acc: 'guardado' }); cerrar();
+      if (conAlerta) abrirAlerta(lead.id);
       var a = document.createElement('div'); a.textContent = '✔ Lead guardado'; a.style.cssText = 'position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#14110f;color:#fff;padding:11px 18px;border-radius:99px;z-index:99999;font:600 14px Work Sans,system-ui'; document.body.appendChild(a); setTimeout(function () { a.remove(); }, 2600);
       if (opc.alGuardar) opc.alGuardar();
     };
+    $('#rl-g').onclick = function () { salvar(false); };
+    if ($('#rl-ga')) $('#rl-ga').onclick = function () { salvar(true); };
     setTimeout(function () { $('#rl-n').focus(); }, 50);
   }
+
+  // ── ALERTAS DE STOCK («Avisar si ingresa») ────────────────────────────────────────────────────────────────────────────
+  // Cada lead puede tener varias alertas (l.b): {id, marca, mod[], comb[], cam[], pmin, pmax, kmin, kmax, amin, nota, c, av[]}. «av» = coches (bastidor) ya vistos o descartados:
+  // al crear la alerta se anotan los que YA cumplían, y solo se avisa de los que entran después. El stock (sin costes) lo pone la página con ponerStock().
+  // La comparación se hace aquí, en el navegador: el almacén está cifrado y el servidor no puede leer los criterios.
+  var STOCK = { coches: [], modelos: {}, generado: '' }, TOL = 0.10;
+  function ponerStock(s) { STOCK = s && s.coches ? s : STOCK; avisar(); }
+  var NN = function (s) { return String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ''); };
+  function fuera(v, min, max) {   // 0 dentro del rango · 1 fuera pero a menos de un 10 % · 2 fuera
+    if (min != null && v < min) return v >= min * (1 - TOL) ? 1 : 2;
+    if (max != null && v > max) return v <= max * (1 + TOL) ? 1 : 2;
+    return 0;
+  }
+  // null = no cumple · {cerca: true si el precio/km/año se pasa por menos de un 10 %, dudas: [datos que el coche aún no tiene]}
+  function coincide(al, c) {
+    var dudas = [], cerca = false;
+    if (al.marca && NN(c.marca) !== NN(al.marca)) return null;
+    if (al.mod && al.mod.length && !al.mod.some(function (m) { return NN(m) === NN(c.modelo); })) return null;
+    if (al.comb && al.comb.length) { if (!c.comb) dudas.push('combustible'); else if (al.comb.indexOf(c.comb) < 0) return null; }
+    if (al.cam && al.cam.length) { if (!c.cam) dudas.push('cambio'); else if (al.cam.indexOf(c.cam) < 0) return null; }
+    [['precio', al.pmin, al.pmax, c.precio], ['km', al.kmin, al.kmax, c.km]].forEach(function (r) {
+      if (r[1] == null && r[2] == null) return; if (r[3] == null) { dudas.push(r[0]); return; }
+      var x = fuera(r[3], r[1], r[2]); if (x === 2) cerca = null; else if (x === 1 && cerca !== null) cerca = true;
+    });
+    if (cerca === null) return null;
+    if (al.amin != null) { if (c.anio == null) dudas.push('año'); else if (c.anio < al.amin) return null; }
+    return { cerca: cerca, dudas: dudas };
+  }
+  function coincidencias(al) {
+    return STOCK.coches.map(function (c) { var r = coincide(al, c); return r ? { coche: c, cerca: r.cerca, dudas: r.dudas } : null; }).filter(Boolean)
+      .sort(function (a, b) { return (a.cerca - b.cerca) || (a.dudas.length - b.dudas.length) || ((b.coche.pub ? 1 : 0) - (a.coche.pub ? 1 : 0)); });
+  }
+  // Avisos pendientes de un lead (o de todos si no se indica): coches que cumplen una alerta activa y que aún no se han visto ni descartado
+  function pendientes(l) {
+    var out = [];
+    (l ? [l] : listar()).forEach(function (x) {
+      (x.b || []).forEach(function (al) {
+        if (al.act === false) return;
+        coincidencias(al).forEach(function (m) { if ((al.av || []).indexOf(m.coche.id) < 0) out.push({ lead: x, alerta: al, coche: m.coche, cerca: m.cerca, dudas: m.dudas }); });
+      });
+    });
+    return out;
+  }
+  function crearAlerta(leadId, crit, alertaId) {
+    poner(leadId, function (l) {
+      l.b = l.b || [];
+      var ex = alertaId ? l.b.filter(function (a) { return a.id === alertaId; })[0] : null;
+      if (ex) { var av = ex.av || []; Object.keys(ex).forEach(function (k) { delete ex[k]; }); Object.assign(ex, crit, { id: alertaId, av: av, act: true, c: ex.c || new Date().toISOString() }); return; }
+      var a = Object.assign({}, crit, { id: 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), c: new Date().toISOString(), act: true });
+      a.av = coincidencias(a).map(function (m) { return m.coche.id; });   // lo que ya hay hoy NO cuenta como «ha entrado»
+      l.b.push(a);
+    });
+  }
+  function quitarAlerta(leadId, alertaId) { poner(leadId, function (l) { l.b = (l.b || []).filter(function (a) { return a.id !== alertaId; }); }); }
+  function descartar(leadId, alertaId, cocheId) { poner(leadId, function (l) { (l.b || []).forEach(function (a) { if (a.id === alertaId && (a.av || []).indexOf(cocheId) < 0) a.av = (a.av || []).concat([cocheId]); }); }); }
+  var eur = function (n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); };
+  function resumen(al) {
+    var p = [], m = (al.marca ? al.marca + ' ' : '') + ((al.mod || []).join(' / ') || (al.marca ? '' : 'Cualquier modelo'));
+    p.push(m.trim() || 'Cualquier modelo');
+    if ((al.comb || []).length) p.push(al.comb.join(' / ')); if ((al.cam || []).length) p.push(al.cam.join(' / '));
+    if (al.pmin != null || al.pmax != null) p.push(al.pmin != null && al.pmax != null ? eur(al.pmin) + '–' + eur(al.pmax) + ' €' : al.pmax != null ? 'hasta ' + eur(al.pmax) + ' €' : 'desde ' + eur(al.pmin) + ' €');
+    if (al.kmin != null || al.kmax != null) p.push(al.kmin != null && al.kmax != null ? eur(al.kmin) + '–' + eur(al.kmax) + ' km' : al.kmax != null ? 'hasta ' + eur(al.kmax) + ' km' : 'desde ' + eur(al.kmin) + ' km');
+    if (al.amin != null) p.push('desde ' + al.amin); return p.join(' · ');
+  }
+  function nombreCoche(c) { var v = c.v || c.modelo; return (c.marca && NN(v).indexOf(NN(c.marca)) !== 0 ? c.marca + ' ' : '') + v; }
+  // WhatsApp para el cliente: corto, sin enlaces ni emojis. El precio solo se dice si es el real (no el estimado).
+  function mensajeCoincidencia(l, c, yo) {
+    var nom = String(l.n || '').split(' ')[0], pr = c.precio && !c.est ? ' de ' + eur(c.precio) + ' €' : '';
+    return 'Hola' + (nom ? ' ' + nom : '') + ', soy ' + (yo || 'tu asesor') + ', de Automóviles Rueda. Nos ha entrado el ' + nombreCoche(c) + pr + ' que estabas buscando. ¿Quieres que te cuente los detalles o prefieres verlo esta semana?';
+  }
+  // Enlaces INTERNOS (solo para ti): la fila del coche en /stock/ (con todos sus datos) y, si está publicado, su ficha pública
+  function enlaceStock(c) { return '/stock/#f-' + encodeURIComponent(c.id); }
+
+  // Ventana «Avisar si ingresa»: botones de marca, modelo, motorización y cambio; rangos de precio y km; año mínimo
+  function abrirAlerta(leadId, alertaId) {
+    var l = mapa[leadId]; if (!l) return; var ex = alertaId ? (l.b || []).filter(function (a) { return a.id === alertaId; })[0] : null;
+    var st = ex ? JSON.parse(JSON.stringify(ex)) : { marca: '', mod: [], comb: [], cam: [], pmin: null, pmax: null, kmin: null, kmax: null, amin: null, nota: '' };
+    var f = document.createElement('div');
+    f.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99999;display:flex;align-items:flex-start;justify-content:center;padding:4vh 12px;overflow:auto;font-family:Work Sans,system-ui,sans-serif';
+    var CH = 'border:1.5px solid #d8d4cb;background:#fff;border-radius:999px;padding:7px 13px;cursor:pointer;font:inherit;font-weight:500;margin:0 6px 6px 0;color:#14110f';
+    var ON = 'background:#14110f;color:#fff;border-color:#14110f';
+    var LB = 'display:block;font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:#6b675f;font-weight:700;margin:14px 0 6px';
+    var NUM = 'width:110px;padding:8px 10px;border:1.5px solid #d8d4cb;border-radius:10px;font:inherit;box-sizing:border-box';
+    var MARCAS = Object.keys(STOCK.modelos || {}).filter(function (m) { return (STOCK.modelos[m] || []).length; });
+    var COMB = ['Gasolina', 'Diésel', 'Mild hybrid', 'Híbrido', 'Eléctrico'], CAM = ['Manual', 'Automático'];
+    var PP = [['Hasta 15.000', null, 15000], ['15.000–20.000', 15000, 20000], ['20.000–25.000', 20000, 25000], ['25.000–30.000', 25000, 30000], ['Más de 30.000', 30000, null]];
+    var KP = [['Hasta 10.000', null, 10000], ['10.000–50.000', 10000, 50000], ['50.000–100.000', 50000, 100000], ['Más de 100.000', 100000, null]];
+    var ANIOS = [2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019];
+    var $ = function (s) { return f.querySelector(s); }, cerrar = function () { f.remove(); };
+    var ch = function (txt, attrs, on) { return '<button type="button" ' + attrs + ' style="' + CH + (on ? ';' + ON : '') + '">' + esc(txt) + '</button>'; };
+    function modelosDisponibles() {
+      var s = {}, add = function (x) { if (!s[NN(x)]) s[NN(x)] = x; };
+      (st.marca ? [st.marca] : Object.keys(STOCK.modelos || {})).forEach(function (m) { (STOCK.modelos[m] || []).forEach(add); });
+      (st.mod || []).forEach(add); return Object.keys(s).map(function (k) { return s[k]; }).sort(function (a, b) { return a.localeCompare(b, 'es'); });
+    }
+    function pintar() {
+      var ms = st.mod || [], hay = !!(st.marca || ms.length || (st.comb || []).length || (st.cam || []).length || st.pmin != null || st.pmax != null || st.kmin != null || st.kmax != null || st.amin != null);
+      var pre = hay ? coincidencias(st) : [], n = pre.length;
+      f.innerHTML = '<div style="background:#fff;color:#14110f;border-radius:18px;max-width:560px;width:100%;padding:18px 18px 16px;box-shadow:0 20px 60px rgba(0,0,0,.35)">'
+        + '<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:19px">🔔 Avisar si ingresa</b><button type="button" data-x="1" style="border:0;background:#eee;border-radius:99px;padding:5px 12px;cursor:pointer">✕</button></div>'
+        + '<p style="color:#6b675f;font-size:13px;margin:4px 0 0">Para <b>' + esc(l.n || 'este lead') + '</b>. Elige lo que busca; lo que dejes sin marcar vale «cualquiera».</p>'
+        + '<span style="' + LB + '">Marca</span>' + ch('Cualquiera', 'data-marca=""', !st.marca) + MARCAS.map(function (m) { return ch(m, 'data-marca="' + esc(m) + '"', st.marca === m); }).join('')
+        + '<span style="' + LB + '">Modelo <small style="text-transform:none;font-weight:400">(puedes marcar varios)</small></span>' + modelosDisponibles().map(function (m) { return ch(m, 'data-mod="' + esc(m) + '"', ms.indexOf(m) >= 0); }).join('')
+        + '<div style="margin-top:2px"><input id="al-otro" placeholder="Otro modelo…" style="' + NUM + ';width:170px"> <button type="button" data-otro="1" style="' + CH + '">＋ Añadir</button></div>'
+        + '<span style="' + LB + '">Motorización</span>' + COMB.map(function (m) { return ch(m, 'data-comb="' + m + '"', (st.comb || []).indexOf(m) >= 0); }).join('')
+        + '<span style="' + LB + '">Cambio</span>' + CAM.map(function (m) { return ch(m, 'data-cam="' + m + '"', (st.cam || []).indexOf(m) >= 0); }).join('')
+        + '<span style="' + LB + '">Precio (€)</span>' + PP.map(function (p, i) { return ch(p[0], 'data-pp="' + i + '"', st.pmin === p[1] && st.pmax === p[2]); }).join('')
+        + '<div>Desde <input id="al-p0" type="number" inputmode="numeric" step="500" style="' + NUM + '" value="' + (st.pmin == null ? '' : st.pmin) + '"> hasta <input id="al-p1" type="number" inputmode="numeric" step="500" style="' + NUM + '" value="' + (st.pmax == null ? '' : st.pmax) + '"></div>'
+        + '<span style="' + LB + '">Kilómetros</span>' + KP.map(function (p, i) { return ch(p[0], 'data-kp="' + i + '"', st.kmin === p[1] && st.kmax === p[2]); }).join('')
+        + '<div>Desde <input id="al-k0" type="number" inputmode="numeric" step="1000" style="' + NUM + '" value="' + (st.kmin == null ? '' : st.kmin) + '"> hasta <input id="al-k1" type="number" inputmode="numeric" step="1000" style="' + NUM + '" value="' + (st.kmax == null ? '' : st.kmax) + '"></div>'
+        + '<span style="' + LB + '">Año de matriculación (desde)</span>' + ch('Cualquiera', 'data-amin=""', st.amin == null) + ANIOS.map(function (a) { return ch(String(a), 'data-amin="' + a + '"', st.amin === a); }).join('')
+        + '<span style="' + LB + '">Nota (opcional)</span><input id="al-nota" style="width:100%;' + NUM.replace('width:110px;', '') + '" placeholder="Ej.: quiere techo panorámico" value="' + esc(st.nota || '') + '">'
+        + '<div style="margin-top:14px;padding:10px 12px;border-radius:12px;background:' + (n ? '#e3f6ea' : '#f3f1ec') + ';font-size:13px"><b>' + (!hay ? 'Marca lo que busca y verás aquí los coches que ya lo cumplen' : n ? 'Ahora mismo hay ' + n + (n === 1 ? ' coche que cumple' : ' coches que cumplen') : 'Ahora mismo no hay ningún coche que cumpla') + '</b>'
+        + (n ? '<br>' + pre.slice(0, 4).map(function (m) { return esc(nombreCoche(m.coche)) + ' · ' + (m.coche.precio ? eur(m.coche.precio) + ' €' : 'sin precio') + ' · ' + m.coche.estado + (m.cerca ? ' (se pasa un poco)' : ''); }).join('<br>') + (n > 4 ? '<br>… y ' + (n - 4) + ' más' : '') : hay ? '<br>Te avisaré en cuanto entre uno.' : '') + '</div>'
+        + '<div id="al-err" style="color:#c8232b;font-size:13px;min-height:18px;margin-top:6px"></div>'
+        + '<button type="button" data-g="1" style="width:100%;border:0;border-radius:12px;padding:13px;background:#c8232b;color:#fff;font:600 15px Work Sans,system-ui;cursor:pointer">🔔 ' + (ex ? 'Guardar cambios' : 'Guardar alerta') + '</button></div>';
+    }
+    function leerNum() {
+      var g = function (id) { var v = $(id).value.trim(); return v === '' ? null : Math.max(0, parseInt(v, 10) || 0); };
+      st.pmin = g('#al-p0'); st.pmax = g('#al-p1'); st.kmin = g('#al-k0'); st.kmax = g('#al-k1'); st.nota = $('#al-nota').value.trim();
+    }
+    var alt = function (arr, v) { var i = arr.indexOf(v); if (i < 0) arr.push(v); else arr.splice(i, 1); };
+    f.addEventListener('click', function (e) {
+      if (e.target === f) { cerrar(); return; } var b = e.target.closest('button'); if (!b) return; var d = b.dataset;
+      if (d.x) { cerrar(); return; }
+      leerNum();
+      if ('marca' in d) { st.marca = d.marca; st.mod = (st.mod || []).filter(function (m) { return !st.marca || ((STOCK.modelos[st.marca] || []).indexOf(m) >= 0); }); }
+      else if (d.mod) alt(st.mod, d.mod); else if (d.comb) alt(st.comb, d.comb); else if (d.cam) alt(st.cam, d.cam);
+      else if (d.otro) { var v = $('#al-otro').value.trim(); if (v && st.mod.indexOf(v) < 0) st.mod.push(v); }
+      else if (d.pp) { var p = PP[+d.pp]; if (st.pmin === p[1] && st.pmax === p[2]) { st.pmin = null; st.pmax = null; } else { st.pmin = p[1]; st.pmax = p[2]; } }
+      else if (d.kp) { var q = KP[+d.kp]; if (st.kmin === q[1] && st.kmax === q[2]) { st.kmin = null; st.kmax = null; } else { st.kmin = q[1]; st.kmax = q[2]; } }
+      else if ('amin' in d) st.amin = d.amin === '' ? null : +d.amin;
+      else if (d.g) {
+        if (st.pmin != null && st.pmax != null && st.pmin > st.pmax) { $('#al-err').textContent = 'En el precio, «desde» es mayor que «hasta».'; return; }
+        if (st.kmin != null && st.kmax != null && st.kmin > st.kmax) { $('#al-err').textContent = 'En los km, «desde» es mayor que «hasta».'; return; }
+        if (!st.marca && !(st.mod || []).length && !(st.comb || []).length && !(st.cam || []).length && st.pmin == null && st.pmax == null && st.kmin == null && st.kmax == null && st.amin == null) { $('#al-err').textContent = 'Marca al menos un criterio.'; return; }
+        crearAlerta(leadId, { marca: st.marca, mod: st.mod, comb: st.comb, cam: st.cam, pmin: st.pmin, pmax: st.pmax, kmin: st.kmin, kmax: st.kmax, amin: st.amin, nota: st.nota }, alertaId); cerrar(); return;
+      }
+      pintar();
+    });
+    f.addEventListener('input', function (e) { if (e.target.id && /^al-[pk][01]$/.test(e.target.id)) { leerNum(); } });
+    f.addEventListener('change', function (e) { if (e.target.id && /^al-[pk][01]$/.test(e.target.id)) { leerNum(); var y = f.scrollTop; pintar(); f.scrollTop = y; } });
+    document.body.appendChild(f); pintar();
+  }
   return { guardarLead: guardarLead, poner: poner, borrar: borrar, listar: listar, cargar: cargar, sincronizar: sincronizar, csv: csv, descargarCsv: descargarCsv, abrirNuevo: abrirNuevo,
+    ponerStock: ponerStock, stock: function () { return STOCK; }, abrirAlerta: abrirAlerta, quitarAlerta: quitarAlerta, descartar: descartar, pendientes: pendientes, coincidencias: coincidencias,
+    resumen: resumen, nombreCoche: nombreCoche, mensajeCoincidencia: mensajeCoincidencia, enlaceStock: enlaceStock, eur: eur,
+    _t: { coincide: coincide, fusionLead: fusionLead, fusion: fusion, normTel: normTel, ponerMapa: function (m) { mapa = m; }, mapa: function () { return mapa; }, crearAlerta: crearAlerta },
     normTel: normTel, okMail: okMail, alCambiar: function (f) { escuchas.push(f); }, estado: function () { return estado; } };
 })();
