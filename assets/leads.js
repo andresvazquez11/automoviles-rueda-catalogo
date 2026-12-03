@@ -83,6 +83,32 @@ window.RD_LEADS = (function () {
     if (d.acc) l.h.unshift({ f: ahora, coche: d.coche || '', url: d.url || '', tipo: d.tipo || '', acc: d.acc });
     sellar(l, antes, ahora); mapa[l.id] = l; guardarLocal(); avisar(); sincronizarPronto(); return l;
   }
+  // Carga de leads de Autocasion (desde el CSV «informe-contactos»). Cada item: {k: últimos 9 dígitos del teléfono, n, t, e, ent «AAAA-MM-DD HH:MM», veh, ref}.
+  // Solo CREA los que no existen (por id o por teléfono) y completa lo que falte; nunca pisa lo marcado o escrito. Un lead borrado no se vuelve a crear.
+  function importarAutocasion(lista) {
+    var ahora = new Date().toISOString(), r = { creados: 0, ya: 0, omitidos: 0 };
+    (lista || []).forEach(function (x) {
+      var id = 'ac' + x.k, tel = normTel(x.t) || '', ex = mapa[id] || buscar(tel, '');
+      if (ex && ex.borrado) { r.omitidos++; return; }
+      if (ex) {
+        var antes = foto(ex), ea = Object.assign({}, ex.a || {}), ch = false;
+        ['ent', 'veh', 'ref'].forEach(function (k) { if (!ea[k] && x[k]) { ea[k] = x[k]; ch = true; } });
+        if (ch) ex.a = ea;
+        if (x.e && !String(ex.e || '').trim()) { ex.e = x.e; ch = true; }
+        if (!ex.s) { ex.s = 'autocasion'; ch = true; }
+        if (ch) sellar(ex, antes, ahora);
+        r.ya++; r.completados = (r.completados || 0) + (ch ? 1 : 0);
+        return;
+      }
+      var t0 = String(x.ent || '').replace(' ', 'T') + ':00.000Z', f = {};
+      CAMPOS.forEach(function (k) { f[k] = ahora; });
+      mapa[id] = { id: id, n: x.n || '', t: tel, e: x.e || '', o: '', h: [], p: [], s: 'autocasion', c: /^\d{4}-/.test(t0) ? t0 : ahora, u: ahora, f: f,
+        a: { ent: x.ent || '', veh: x.veh || '', ref: x.ref || '', c1: null, c2: null, w1: null, w2: null, r: null } };
+      r.creados++;
+    });
+    if (r.creados || r.completados) { guardarLocal(); avisar(); sincronizarPronto(); }
+    return r;
+  }
   function poner(id, fn) { var l = mapa[id]; if (!l) return; var antes = foto(l); fn(l); sellar(l, antes, new Date().toISOString()); guardarLocal(); avisar(); sincronizarPronto(); }
   function borrar(id) { var l = mapa[id]; if (!l) return; mapa[id] = { id: id, borrado: true, u: new Date().toISOString() }; guardarLocal(); avisar(); sincronizarPronto(); }
   function listar() { return Object.keys(mapa).map(function (k) { return mapa[k]; }).filter(function (l) { return !l.borrado; }).sort(function (a, b) { return String(b.u).localeCompare(String(a.u)); }); }
@@ -304,7 +330,7 @@ window.RD_LEADS = (function () {
     f.addEventListener('change', function (e) { if (e.target.id && /^al-[pk][01]$/.test(e.target.id)) { leerNum(); var y = f.scrollTop; pintar(); f.scrollTop = y; } });
     document.body.appendChild(f); pintar();
   }
-  return { guardarLead: guardarLead, poner: poner, borrar: borrar, listar: listar, cargar: cargar, sincronizar: sincronizar, csv: csv, descargarCsv: descargarCsv, abrirNuevo: abrirNuevo,
+  return { guardarLead: guardarLead, importarAutocasion: importarAutocasion, poner: poner, borrar: borrar, listar: listar, cargar: cargar, sincronizar: sincronizar, csv: csv, descargarCsv: descargarCsv, abrirNuevo: abrirNuevo,
     ponerStock: ponerStock, stock: function () { return STOCK; }, abrirAlerta: abrirAlerta, quitarAlerta: quitarAlerta, descartar: descartar, pendientes: pendientes, coincidencias: coincidencias,
     resumen: resumen, nombreCoche: nombreCoche, mensajeCoincidencia: mensajeCoincidencia, enlaceStock: enlaceStock, eur: eur,
     _t: { coincide: coincide, fusionLead: fusionLead, fusion: fusion, normTel: normTel, ponerMapa: function (m) { mapa = m; }, mapa: function () { return mapa; }, crearAlerta: crearAlerta },
