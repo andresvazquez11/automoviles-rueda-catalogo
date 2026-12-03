@@ -11737,7 +11737,7 @@
    "cambio": "Manual",
    "puertas": "5",
    "plazas": "5",
-   "color": "Granate",
+   "color": "Rojo",
    "carroceria": "Suv",
    "etiqueta": "C",
    "par": "200 Nm"
@@ -11747,11 +11747,11 @@
   "tapizado": "",
   "extras": {},
   "serie": {},
-  "huella": "0b54c54aef",
+  "huella": "08d8e8a778",
   "en": {
-   "Gasolina": "Gasoline",
+   "Gasolina": "Petrol",
    "Manual": "Manual",
-   "Granate": "Maroon",
+   "Rojo": "Red",
    "Suv": "SUV"
   }
  },
