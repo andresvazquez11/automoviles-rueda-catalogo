@@ -82,11 +82,26 @@
     var hit = tarjetas().filter(function (t) { return nz(t.el.dataset.buscar0 != null ? t.el.dataset.buscar0 : t.el.dataset.buscar).indexOf(nombre) >= 0; });
     if (hit.length === 1) location.href = hit[0].href; else buscar(nombre);
   }
+  // ⏰ Seguimientos de «Mis clientes» y leads (pendientes con fecha de hoy o vencidos, y los de mañana): se leen de los datos guardados en este dispositivo
+  function seguimientos() {
+    var out = [], d0 = new Date(), hoy = d0.getFullYear() + '-' + String(d0.getMonth() + 1).padStart(2, '0') + '-' + String(d0.getDate()).padStart(2, '0');
+    function add(n, P) { (P || []).forEach(function (p) { if (!p || p.h || !p.f) return; var d = Math.round((new Date(p.f + 'T00:00:00') - new Date(hoy + 'T00:00:00')) / 864e5); if (d <= 1) out.push({ x: p.x, n: n, d: d, f: p.f }); }); }
+    try { var M = JSON.parse(localStorage.getItem('rd_clientes') || '{}') || {}; Object.keys(M).forEach(function (k) { if (M[k]) add(M[k].n || k, M[k].p); }); } catch (e) {}
+    try { var Lm = JSON.parse(localStorage.getItem('rd_leads') || '{}') || {}; Object.keys(Lm).forEach(function (k) { var l = Lm[k]; if (l && !l.borrado) add(l.n || 'lead', l.p); }); } catch (e) {}
+    return out.sort(function (a, b) { return a.f < b.f ? -1 : a.f > b.f ? 1 : 0; });
+  }
+  function seguimientosHtml(seg) {
+    if (!seg.length) return '';
+    var et = function (d) { return d < 0 ? 'vencido hace ' + (-d) + (d === -1 ? ' día' : ' días') : d === 0 ? 'hoy' : 'mañana'; };
+    return '<div class="rd-nt nuevo"><div class="rd-nt-t"><i class="rd-nt-punto"></i><b>⏰ Seguimientos pendientes</b><span>' + seg.filter(function (x) { return x.d <= 0; }).length + ' ahora</span></div>' +
+      seg.slice(0, 8).map(function (x) { return '<a class="rd-nt-l" href="/clientes/">' + esc(et(x.d)) + ' · ' + esc(x.x) + ' — ' + esc(x.n) + '</a>'; }).join('') + (seg.length > 8 ? '<a class="rd-nt-l" href="/clientes/">… y ' + (seg.length - 8) + ' más</a>' : '') + '</div>';
+  }
   function pintaCampanita() {
     var pan = document.getElementById('rd-ab-notis'), num = document.getElementById('rd-ab-bellnum'); if (!pan) return;
-    var L = leidas(), nl = notis.filter(function (n) { return L.indexOf(n.t) < 0; }).length;
+    var seg = seguimientos(), segYa = seg.filter(function (x) { return x.d <= 0; }).length;
+    var L = leidas(), nl = notis.filter(function (n) { return L.indexOf(n.t) < 0; }).length + segYa;
     if (num) { num.hidden = !nl; num.textContent = nl > 9 ? '9+' : nl; }
-    pan.innerHTML = '<div class="rd-nt-cab"><b>🔔 Últimos avisos</b>' + (nl ? '<button type="button" id="rd-nt-todas">Marcar todo como leído</button>' : '') + '<button type="button" id="rd-nt-x">✕</button></div>' +
+    pan.innerHTML = '<div class="rd-nt-cab"><b>🔔 Últimos avisos</b>' + (nl ? '<button type="button" id="rd-nt-todas">Marcar todo como leído</button>' : '') + '<button type="button" id="rd-nt-x">✕</button></div>' + seguimientosHtml(seg) +
       (notis.length ? notis.map(function (n, i) { n = Object.assign({}, n, { cuerpo: conMarcaTxt(n.cuerpo), eventos: (n.eventos || []).map(function (e) { return Object.assign({}, e, { t: conMarcaTxt(e.t) }); }) }); var nuevo = L.indexOf(n.t) < 0, evs = n.eventos && n.eventos.length ? n.eventos : null;
         return '<div class="rd-nt' + (nuevo ? ' nuevo' : '') + '" data-i="' + i + '"><div class="rd-nt-t">' + (nuevo ? '<i class="rd-nt-punto"></i>' : '') + '<b>' + esc(n.titulo) + '</b><span>' + esc(hora(n.t)) + '</span></div>' +
           (evs || String(n.cuerpo || '').split('\n').filter(Boolean).map(function (t) { return { t: t, u: '' }; })).map(function (e) { return '<a class="rd-nt-l" href="' + esc(e.u || '#') + '" data-i="' + i + '"' + (e.u ? '' : ' data-txt="' + esc(e.t) + '"') + '>' + esc(e.t) + '</a>'; }).join('') + '</div>'; }).join('') : '<div class="rd-nt-c">Todavía no hay avisos.</div>');
