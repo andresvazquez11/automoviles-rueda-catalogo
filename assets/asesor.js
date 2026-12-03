@@ -538,11 +538,14 @@ window.RDUBIC = (function () {
 
 // ---- 👁 Visitas (solo modo asesor) con los datos de GoatCounter, leídos a través del almacén (/gc/…, protegido con la contraseña de la zona privada).
 // · Acciones de los visitantes (clic en WhatsApp, teléfono o correo) se cuentan como eventos de GoatCounter.
-// · En los dispositivos con modo asesor se activa «skipgc»: GoatCounter deja de contar las visitas de ese dispositivo (no se cuentan las tuyas).
+// · Con el modo asesor activado en un dispositivo se pone «skipgc»: GoatCounter no cuenta ninguna página de ese dispositivo (móvil, ordenador del trabajo, personal…); sin modo asesor (como cliente) sí cuenta.
 (function () {
   var ALM = 'https://rueda-historial.andrescovidelpi.workers.dev', KEY = 'vn_clave', CK = 'rd_vis_v1';
   var esc = function (t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
   var esAs = function () { try { return localStorage.getItem('rd_asesor') === '1'; } catch (e) { return false; } };
+  // Visitas del asesor: con el modo asesor activado en este dispositivo, GoatCounter NO cuenta (clave «skipgc»); al desactivar el modo asesor (entrar como cliente) vuelve a contar.
+  var sincSkip = function () { try { if (esAs()) { localStorage.setItem('skipgc', 't'); localStorage.setItem('rd_skipgc_auto', '1'); } else if (localStorage.getItem('rd_skipgc_auto') === '1') { localStorage.removeItem('skipgc'); localStorage.removeItem('rd_skipgc_auto'); } } catch (e) {} };
+  sincSkip();   // ya, antes de que GoatCounter cuente esta página
   document.addEventListener('click', function (e) {
     var a = e.target && e.target.closest && e.target.closest('a[href]'); if (!a) return;
     var h = a.getAttribute('href') || '', ev = /^https?:\/\/(wa\.me|api\.whatsapp\.com)\//i.test(h) ? 'whatsapp' : /^tel:/i.test(h) ? 'llamada' : /^mailto:/i.test(h) ? 'correo' : '';
@@ -645,10 +648,9 @@ window.RDUBIC = (function () {
   }
   function iniciar() {
     if (iniciado || !esAs()) return; iniciado = true;
-    try { localStorage.setItem('skipgc', 't'); } catch (e) {}
     css(); pill = document.createElement('button'); pill.id = 'rd-vis'; pill.type = 'button'; pill.innerHTML = '👁 Visitas…'; pill.onclick = panel; document.body.appendChild(pill);
     pintaPill();
   }
-  var arranca = function () { iniciar(); try { new MutationObserver(iniciar).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] }); } catch (e) {} };
+  var arranca = function () { iniciar(); try { new MutationObserver(function () { sincSkip(); iniciar(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] }); } catch (e) {} };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arranca); else arranca();
 })();
