@@ -587,6 +587,9 @@ window.RDUBIC = (function () {
       '#rd-vis-p .grande{font:700 34px system-ui;margin:4px 0}#rd-vis-p .sub{color:#777;font-size:12.5px}#rd-vis-p h4{margin:16px 0 6px;font:700 13px system-ui;text-transform:uppercase;letter-spacing:.5px;color:#55524c}' +
       '#rd-vis-p .bars{display:flex;align-items:flex-end;gap:2px;height:70px}#rd-vis-p .bars i{flex:1;background:#c8232b;border-radius:3px 3px 0 0;min-height:2px;opacity:.85}#rd-vis-p .bars i.h{background:#1d5f8a}' +
       '#rd-vis-p .fila{display:flex;justify-content:space-between;gap:10px;border-top:1px dashed #e6e3dc;padding:5px 0}#rd-vis-p .fila a{color:#14110f;text-decoration:none;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#rd-vis-p .fila b{white-space:nowrap}' +
+      '#rd-vis-print{display:none}@media print{@page{size:A4;margin:13mm}html.rd-vis-imp body>*:not(#rd-vis-print){display:none!important}html.rd-vis-imp body{background:#fff!important}#rd-vis-print{display:block!important;color:#14110f;font:12px/1.4 system-ui,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
+      '#rd-vis-print h1{font:700 22px system-ui;margin:0 0 2px}#rd-vis-print .pr-sub{color:#666;margin:0 0 10px}#rd-vis-print .pr-gr{font:700 34px system-ui;margin:4px 0}#rd-vis-print h2{font:700 12px system-ui;text-transform:uppercase;letter-spacing:.5px;color:#55524c;margin:14px 0 4px;border-bottom:1.5px solid #c8232b;padding-bottom:2px}' +
+      '#rd-vis-print .pr-f{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed #ccc;padding:2px 0;break-inside:avoid}#rd-vis-print .pr-f span{flex:1;min-width:0}#rd-vis-print .pr-bars{display:flex;align-items:flex-end;gap:2px;height:60px}#rd-vis-print .pr-bars i{flex:1;background:#c8232b;min-height:2px}#rd-vis-print .pr-bars i.h{background:#1d5f8a}#rd-vis-print .pr-p{color:#777;font-size:10.5px;margin-top:12px}}' +
       '#rd-vis-p .btn{border:0;background:#e9e6df;border-radius:10px;padding:8px 12px;font:600 13px system-ui;cursor:pointer}#rd-vis-p .err{color:#c8232b}';
     document.head.appendChild(s);
   }
@@ -631,12 +634,14 @@ window.RDUBIC = (function () {
       '<h4>Acciones de los visitantes (30 días)</h4>' + evH + '<div class="sub">WhatsApp, teléfono y correo se empiezan a contar desde hoy; el resto ya se contaba.</div>' +
       '<h4>Horas con más visitas (30 días)</h4><div class="bars">' + horas.map(function (n, i) { return '<i class="h" title="' + i + ':00 · ' + n + '" style="height:' + Math.max(3, Math.round(n / mh * 100)) + '%"></i>'; }).join('') + '</div><div class="sub">0 h ← → 23 h (hora de España)</div>' +
       '<h4>De dónde llegan (30 días)</h4><div id="rd-vis-r"><button class="btn" type="button" data-ref="1">' + (esFicha() ? 'Ver de dónde llegan a esta ficha' : 'Ver de dónde llegan a la portada') + '</button></div>' +
-      '<p style="margin-top:14px"><button class="btn" type="button" data-act="1">🔄 Actualizar</button></p>';
+      '<p style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" data-act="1">🔄 Actualizar</button><button class="btn" type="button" data-pdf="1">📄 Informe PDF</button><button class="btn" type="button" data-csv="1">⬇️ Excel (CSV)</button></p><div class="sub">El PDF sale por el cuadro de imprimir: elige «Guardar como PDF» (en el móvil: Compartir → Guardar en Archivos). Lleva el periodo seleccionado arriba.</div>';
     c.innerHTML = h;
     c.onclick = function (e) {
       var b = e.target.closest && e.target.closest('button'); if (!b) return;
       if (b.dataset.per) { periodo = b.dataset.per; pintaPanel(); }
       else if (b.dataset.act) { cargar(true).then(function (j) { J = j; pintaPanel(); pintaPill(); }); }
+      else if (b.dataset.pdf) { b.disabled = true; b.textContent = 'Preparando…'; informe().then(function () { b.disabled = false; b.textContent = '📄 Informe PDF'; }, function (er) { b.disabled = false; b.textContent = '📄 Informe PDF'; alert(er.message); }); }
+      else if (b.dataset.csv) { descargarCsv(); }
       else if (b.dataset.ref) {
         var pg = esFicha() ? buscarPag(J, rutaActual()) : (ps.filter(function (x) { return x.p === '/'; })[0]), box = document.getElementById('rd-vis-r');
         if (!pg) { box.innerHTML = '<div class="sub">Esta página aún no tiene visitas registradas.</div>'; return; }
@@ -645,6 +650,44 @@ window.RDUBIC = (function () {
           .catch(function (er) { box.innerHTML = '<p class="err">' + esc(er.message) + '</p>'; });
       }
     };
+  }
+  // ---- exportar: informe PDF (por el cuadro de imprimir) y CSV
+  var diasDe = function (per) { return { hoy: ultimos(1), ayer: [ultimos(2)[0]], '7': ultimos(7), '30': ultimos(30) }[per]; };
+  var nomPer = function (per) { return { hoy: 'Hoy', ayer: 'Ayer', '7': 'Últimos 7 días', '30': 'Últimos 30 días' }[per]; };
+  var fe = function (k) { return String(k).split('-').reverse().join('/'); };
+  var rotulo = function (x) { var n = limpiaTitulo(x.t, x.p); return n || x.p; };
+  var NOMEV = { 'accion/whatsapp': '💬 Clic en WhatsApp', 'accion/llamada': '📞 Clic en teléfono', 'accion/correo': '✉️ Clic en correo' };
+  var nomEv = function (e) { var tt = String(e.t || ''), pr = String(e.p).replace(/[-_\/]+/g, ' ').trim(); return NOMEV[e.p] || (!tt || /</.test(tt) ? pr.charAt(0).toUpperCase() + pr.slice(1) : tt); };
+  async function informe() {
+    var j = await cargar(true); J = j; var ps = j.paginas || [], dd = diasDe(periodo), tot = ps.reduce(function (a, p) { return a + suma(p, dd); }, 0);
+    var top = ps.map(function (p) { return { p: p, n: suma(p, dd) }; }).filter(function (x) { return x.n > 0; }).sort(function (a, b) { return b.n - a.n; });
+    var portada = top.filter(function (x) { return x.p.p === '/' || /^\/(alejandro|eva)\/?$/.test(x.p.p); }).reduce(function (a, x) { return a + x.n; }, 0), fichas = top.filter(function (x) { return /\/coches\//.test(x.p.p); }).reduce(function (a, x) { return a + x.n; }, 0);
+    var porDia = ultimos(30).map(function (k) { return ps.reduce(function (a, p) { return a + ((p.d && p.d[k]) || 0); }, 0); }), mx = Math.max.apply(null, porDia.concat([1]));
+    var horas = new Array(24).fill(0); ps.forEach(function (p) { (p.h || []).forEach(function (n, i) { horas[i] += n; }); }); var mh = Math.max.apply(null, horas.concat([1]));
+    var fila = function (a, b) { return '<div class="pr-f"><span>' + esc(a) + '</span><b>' + esc(b) + '</b></div>'; };
+    var pg = esFicha() ? buscarPag(j, rutaActual()) : ps.filter(function (x) { return x.p === '/'; })[0], refsHtml = '';
+    if (pg) { try { var r = await pedir('/gc/refs/' + pg.i + '?' + rango()); refsHtml = (r.refs || []).slice(0, 12).map(function (x) { return fila(nombreRef(x).replace(/^[^\wÁ-ú]+/, ''), x.count); }).join(''); } catch (e) {} }
+    var evs = {}; Object.keys(NOMEV).forEach(function (k) { evs[k] = { n: NOMEV[k], c: 0 }; }); (j.eventos || []).forEach(function (e) { evs[e.p] = evs[e.p] || { n: nomEv(e), c: 0 }; evs[e.p].c += e.c; });
+    var ficha = esFicha() && pg ? '<h2>Esta ficha: ' + esc(rotulo(pg)) + '</h2>' + fila('Hoy', suma(pg, ultimos(1))) + fila('Últimos 7 días', suma(pg, ultimos(7))) + fila('Últimos 30 días', suma(pg, ultimos(30))) : '';
+    var h = '<h1>Visitas · Automóviles Rueda (web de coches)</h1><p class="pr-sub">' + esc(nomPer(periodo)) + ' · generado el ' + esc(new Date().toLocaleString('es-ES')) + ' · fuente: GoatCounter. No incluye las visitas de dispositivos en modo asesor ni las del club de natación.</p>' +
+      '<div class="pr-gr">' + tot + ' <span style="font:500 13px system-ui;color:#666">visitas a páginas</span></div>' + ficha +
+      '<h2>Últimos 30 días (por día)</h2><div class="pr-bars">' + porDia.map(function (n, i) { return '<i title="' + n + '" style="height:' + Math.max(3, Math.round(n / mx * 100)) + '%"></i>'; }).join('') + '</div><div class="pr-p">' + fe(ultimos(30)[0]) + ' → ' + fe(ultimos(30)[29]) + ' · máximo ' + mx + ' visitas en un día</div>' +
+      '<h2>Qué miran (' + esc(nomPer(periodo).toLowerCase()) + ')</h2>' + fila('Portada / listado', portada) + fila('Fichas de coches', fichas) + fila('Otras páginas', Math.max(0, tot - portada - fichas)) +
+      '<h2>Páginas y coches más vistos</h2>' + (top.length ? top.slice(0, 20).map(function (x) { return fila(rotulo(x.p), x.n); }).join('') : fila('Sin visitas en este periodo', '')) +
+      '<h2>Acciones de los visitantes (30 días)</h2>' + Object.keys(evs).sort(function (a, b) { return evs[b].c - evs[a].c; }).slice(0, 10).map(function (k) { return fila(evs[k].n, evs[k].c); }).join('') +
+      '<h2>Horas con más visitas (30 días, hora de España)</h2><div class="pr-bars">' + horas.map(function (n) { return '<i class="h" style="height:' + Math.max(3, Math.round(n / mh * 100)) + '%"></i>'; }).join('') + '</div><div class="pr-p">0 h ← → 23 h</div>' +
+      (refsHtml ? '<h2>De dónde llegan (' + (esFicha() ? 'esta ficha' : 'portada') + ', 30 días)</h2>' + refsHtml : '');
+    var old = document.getElementById('rd-vis-print'); if (old) old.remove();
+    var d = document.createElement('div'); d.id = 'rd-vis-print'; d.innerHTML = h; document.body.appendChild(d); document.documentElement.classList.add('rd-vis-imp');
+    var fin = function () { document.documentElement.classList.remove('rd-vis-imp'); var x = document.getElementById('rd-vis-print'); if (x) x.remove(); window.removeEventListener('afterprint', fin); };
+    window.addEventListener('afterprint', fin); setTimeout(function () { window.print(); }, 150);
+  }
+  function descargarCsv() {
+    if (!J) return; var q = function (t) { return '"' + String(t == null ? '' : t).replace(/"/g, '""') + '"'; }, ps = J.paginas || [], hoyK = ultimos(1), ayK = [ultimos(2)[0]], s7 = ultimos(7), s30 = ultimos(30);
+    var filas = ps.map(function (p) { return ['Página', p.p, rotulo(p), suma(p, hoyK), suma(p, ayK), suma(p, s7), suma(p, s30)]; }).sort(function (a, b) { return b[6] - a[6]; });
+    (J.eventos || []).forEach(function (e) { filas.push(['Acción', e.p, nomEv(e), '', '', '', e.c]); });
+    var csv = '\ufeff' + ['tipo', 'ruta', 'nombre', 'hoy', 'ayer', '7 días', '30 días'].map(q).join(';') + '\n' + filas.map(function (f) { return f.map(q).join(';'); }).join('\n');
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = 'visitas_' + dia(new Date()) + '.csv'; document.body.appendChild(a); a.click(); setTimeout(function () { a.remove(); }, 500);
   }
   function iniciar() {
     if (iniciado || !esAs()) return; iniciado = true;
