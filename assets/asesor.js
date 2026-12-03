@@ -535,3 +535,120 @@ window.RDUBIC = (function () {
   
   window.RD_ASESOR = { cargarTodo: cargarTodo, estadoActual: estadoActual, importarVentas: importarVentas, ventasAlmacen: ventasAlmacen, quienDe: quienDe, conMarca: conMarca, obtener: obtener, importar: importar, local: local, borrarLocal: borrarLocal, familia: familia, buscar: buscar, eur: eur, num: num, subirCampanas: subirCampanas, estadoCampanas: estadoCampanas, margenNeto: margenNeto, TRANSF: TRANSF };
 })();
+
+// ---- 👁 Visitas (solo modo asesor) con los datos de GoatCounter, leídos a través del almacén (/gc/…, protegido con la contraseña de la zona privada).
+// · Acciones de los visitantes (clic en WhatsApp, teléfono o correo) se cuentan como eventos de GoatCounter.
+// · En los dispositivos con modo asesor se activa «skipgc»: GoatCounter deja de contar las visitas de ese dispositivo (no se cuentan las tuyas).
+(function () {
+  var ALM = 'https://rueda-historial.andrescovidelpi.workers.dev', KEY = 'vn_clave', CK = 'rd_vis_v1';
+  var esc = function (t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+  var esAs = function () { try { return localStorage.getItem('rd_asesor') === '1'; } catch (e) { return false; } };
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest && e.target.closest('a[href]'); if (!a) return;
+    var h = a.getAttribute('href') || '', ev = /^https?:\/\/(wa\.me|api\.whatsapp\.com)\//i.test(h) ? 'whatsapp' : /^tel:/i.test(h) ? 'llamada' : /^mailto:/i.test(h) ? 'correo' : '';
+    if (ev && window.goatcounter && window.goatcounter.count) { try { window.goatcounter.count({ path: 'accion/' + ev, title: 'Clic: ' + ev, event: true }); } catch (x) {} }
+  }, true);
+
+  var dia = function (d) { return d.toLocaleDateString('en-CA', { timeZone: 'Europe/Madrid' }); };
+  var ultimos = function (n) { var o = []; for (var i = n - 1; i >= 0; i--) o.push(dia(new Date(Date.now() - i * 864e5))); return o; };
+  var suma = function (p, dias) { var s = 0; dias.forEach(function (k) { s += (p.d && p.d[k]) || 0; }); return s; };
+  var clave = function () { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } };
+  var hex = function (b) { return Array.prototype.map.call(new Uint8Array(b), function (x) { return x.toString(16).padStart(2, '0'); }).join(''); };
+  async function token(pwd) { var base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pwd), 'PBKDF2', false, ['deriveBits']); return hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: new TextEncoder().encode('rueda-acceso'), iterations: 100000, hash: 'SHA-256' }, base, 256)); }
+  async function pedir(ruta) {
+    var p = clave(); if (!p) throw new Error('Falta la contraseña de la zona privada en este dispositivo (entra una vez en /nuevos/ y marca «Recordar»).');
+    var r = await fetch(ALM + ruta, { headers: { 'X-Acceso': await token(p) } });
+    if (r.status === 401) throw new Error('El almacén no acepta la contraseña de este dispositivo.');
+    if (!r.ok) throw new Error('Visitas: error ' + r.status); return r.json();
+  }
+  var rango = function () { var d = ultimos(30); return 'start=' + d[0] + 'T00:00:00Z&end=' + d[29] + 'T23:59:59Z'; };
+  async function cargar(forzar) {
+    if (!forzar) { try { var c = JSON.parse(sessionStorage.getItem(CK) || 'null'); if (c && Date.now() - c.t < 300000) return c.j; } catch (e) {} }
+    var j = await pedir('/gc/resumen?' + rango()); try { sessionStorage.setItem(CK, JSON.stringify({ t: Date.now(), j: j })); } catch (e) {} return j;
+  }
+  var rutaActual = function () { var p = decodeURIComponent(location.pathname).replace(/index\.html$/, ''); return p || '/'; };
+  var esFicha = function () { return /\/coches\/[^/]+\.html$/.test(location.pathname); };
+  var buscarPag = function (J, ruta) { return (J.paginas || []).filter(function (x) { return x.p === ruta || x.p === ruta.replace(/\/$/, '') || x.p === ruta + 'index.html'; })[0]; };
+  var nombreRef = function (r) { var n = r.name || ''; if (!n) return 'Directo o sin origen (WhatsApp, apps, marcadores…)'; if (/^automovilesruedaocasion\.com/i.test(n)) return '🏠 Dentro de la web' + (n.replace(/^automovilesruedaocasion\.com/i, '') ? ': ' + n.replace(/^automovilesruedaocasion\.com/i, '') : ' (portada)'); if (r.ref_scheme === 'g') return '🔎 ' + n; return n; };
+  var limpiaTitulo = function (t, p) { t = String(t || '').replace(/\s+de ocasi[óo]n\b.*$/i, '').replace(/\s*[—|·-]\s*Autom[óo]viles Rueda.*$/i, '').trim(); if (p === '/') return '🏠 Portada'; return t || p; };
+
+  var iniciado = false, J = null, pill = null;
+  function css() {
+    var s = document.createElement('style');
+    s.textContent = 'html:not(.rd-asesor) #rd-vis,html:not(.rd-asesor) #rd-vis-p{display:none!important}' +
+      '#rd-vis{position:fixed;left:10px;bottom:92px;z-index:9000;background:#14110f;color:#fff;border:0;border-radius:999px;padding:9px 14px;font:600 13px/1.2 system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35);display:flex;gap:6px;align-items:center}#rd-vis small{font-weight:500;opacity:.8}' +
+      '#rd-vis-p{position:fixed;inset:0;z-index:99999;background:rgba(20,17,15,.55);display:flex;align-items:flex-end;justify-content:center;overflow:auto}#rd-vis-p .v{background:#fff;color:#14110f;width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px;font:14px/1.45 system-ui,sans-serif}' +
+      '@media(min-width:700px){#rd-vis-p{align-items:center}#rd-vis-p .v{border-radius:18px}}' +
+      '#rd-vis-p h3{margin:0;font:700 18px system-ui}#rd-vis-p .cab{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}#rd-vis-p .x{border:0;background:#eee;border-radius:10px;padding:6px 12px;font:600 14px system-ui;cursor:pointer}' +
+      '#rd-vis-p .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}#rd-vis-p .tabs button{border:1.5px solid #ddd;background:#fff;border-radius:999px;padding:6px 12px;font:600 13px system-ui;cursor:pointer}#rd-vis-p .tabs button.on{background:#14110f;color:#fff;border-color:#14110f}' +
+      '#rd-vis-p .grande{font:700 34px system-ui;margin:4px 0}#rd-vis-p .sub{color:#777;font-size:12.5px}#rd-vis-p h4{margin:16px 0 6px;font:700 13px system-ui;text-transform:uppercase;letter-spacing:.5px;color:#55524c}' +
+      '#rd-vis-p .bars{display:flex;align-items:flex-end;gap:2px;height:70px}#rd-vis-p .bars i{flex:1;background:#c8232b;border-radius:3px 3px 0 0;min-height:2px;opacity:.85}#rd-vis-p .bars i.h{background:#1d5f8a}' +
+      '#rd-vis-p .fila{display:flex;justify-content:space-between;gap:10px;border-top:1px dashed #e6e3dc;padding:5px 0}#rd-vis-p .fila a{color:#14110f;text-decoration:none;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#rd-vis-p .fila b{white-space:nowrap}' +
+      '#rd-vis-p .btn{border:0;background:#e9e6df;border-radius:10px;padding:8px 12px;font:600 13px system-ui;cursor:pointer}#rd-vis-p .err{color:#c8232b}';
+    document.head.appendChild(s);
+  }
+  function texto(J) {
+    var hoy = ultimos(1), s7 = ultimos(7), s30 = ultimos(30), ps = J.paginas || [];
+    if (esFicha()) { var f = buscarPag(J, rutaActual()) || { d: {} }; return '👁 ' + suma(f, hoy) + ' hoy <small>· ' + suma(f, s7) + ' en 7 d · ' + suma(f, s30) + ' en 30 d</small>'; }
+    var tot = function (dias) { return ps.reduce(function (a, p) { return a + suma(p, dias); }, 0); };
+    return '👁 ' + tot(hoy) + ' hoy <small>· ' + tot(s7) + ' en 7 d</small>';
+  }
+  async function pintaPill() {
+    if (!pill) return;
+    try { J = await cargar(); pill.innerHTML = texto(J); } catch (e) { pill.innerHTML = '👁 Visitas <small>(' + esc(e.message).slice(0, 60) + ')</small>'; }
+  }
+  var periodo = '7';
+  function panel() {
+    var p = document.getElementById('rd-vis-p'); if (p) p.remove();
+    p = document.createElement('div'); p.id = 'rd-vis-p'; p.innerHTML = '<div class="v"><div class="cab"><h3>👁 Visitas · web de coches</h3><button class="x" type="button">✕ Cerrar</button></div><div id="rd-vis-c">Cargando…</div></div>';
+    document.body.appendChild(p);
+    p.addEventListener('click', function (e) { if (e.target === p || (e.target.classList && e.target.classList.contains('x'))) p.remove(); });
+    cargar(true).then(function (j) { J = j; pintaPanel(); pintaPill(); }).catch(function (e) { document.getElementById('rd-vis-c').innerHTML = '<p class="err">' + esc(e.message) + '</p>'; });
+  }
+  function pintaPanel() {
+    var c = document.getElementById('rd-vis-c'); if (!c || !J) return;
+    var ps = J.paginas || [], dd = { hoy: ultimos(1), ayer: [ultimos(2)[0]], '7': ultimos(7), '30': ultimos(30) }[periodo], nomP = { hoy: 'hoy', ayer: 'ayer', '7': 'los últimos 7 días', '30': 'los últimos 30 días' }[periodo];
+    var tot = ps.reduce(function (a, p) { return a + suma(p, dd); }, 0);
+    var porDia = ultimos(30).map(function (k) { return { k: k, n: ps.reduce(function (a, p) { return a + ((p.d && p.d[k]) || 0); }, 0) }; });
+    var mx = Math.max.apply(null, porDia.map(function (x) { return x.n; }).concat([1]));
+    var horas = new Array(24).fill(0); ps.forEach(function (p) { (p.h || []).forEach(function (n, i) { horas[i] += n; }); });
+    var mh = Math.max.apply(null, horas.concat([1]));
+    var top = ps.map(function (p) { return { p: p, n: suma(p, dd) }; }).filter(function (x) { return x.n > 0; }).sort(function (a, b) { return b.n - a.n; });
+    var portada = top.filter(function (x) { return x.p.p === '/' || /^\/(alejandro|eva)\/?$/.test(x.p.p); }).reduce(function (a, x) { return a + x.n; }, 0);
+    var fichas = top.filter(function (x) { return /\/coches\//.test(x.p.p); }).reduce(function (a, x) { return a + x.n; }, 0);
+    var otras = tot - portada - fichas;
+    var NOM = { 'accion/whatsapp': '💬 Clic en WhatsApp', 'accion/llamada': '📞 Clic en teléfono', 'accion/correo': '✉️ Clic en correo' }, evs = {}; Object.keys(NOM).forEach(function (k) { evs[k] = 0; });
+    (J.eventos || []).forEach(function (e) { var tt = String(e.t || ''), pr = String(e.p).replace(/[-_\/]+/g, ' ').trim(), n = NOM[e.p] || ('🖱️ ' + (!tt || /</.test(tt) ? pr.charAt(0).toUpperCase() + pr.slice(1) : tt)); if (!NOM[e.p]) NOM[e.p] = n; evs[e.p] = (evs[e.p] || 0) + e.c; });
+    var evH = Object.keys(evs).sort(function (a, b) { return evs[b] - evs[a]; }).slice(0, 10).map(function (k) { return '<div class="fila"><span>' + esc(NOM[k]) + '</span><b>' + evs[k] + '</b></div>'; }).join('');
+    var h = '<div class="tabs">' + [['hoy', 'Hoy'], ['ayer', 'Ayer'], ['7', '7 días'], ['30', '30 días']].map(function (t) { return '<button type="button" data-per="' + t[0] + '"' + (periodo === t[0] ? ' class="on"' : '') + '>' + t[1] + '</button>'; }).join('') + '</div>' +
+      '<div class="grande">' + tot + ' <span class="sub">visitas a páginas · ' + nomP + '</span></div><div class="sub">No incluye las visitas de los dispositivos en modo asesor (desde que se activó este filtro) ni las del club de natación.</div>' +
+      '<h4>Últimos 30 días (por día)</h4><div class="bars">' + porDia.map(function (x) { return '<i title="' + esc(x.k.split('-').reverse().join('/')) + ': ' + x.n + '" style="height:' + Math.max(3, Math.round(x.n / mx * 100)) + '%"></i>'; }).join('') + '</div>' +
+      '<h4>Qué miran (' + nomP + ')</h4><div class="fila"><span>🏠 Portada / listado</span><b>' + portada + '</b></div><div class="fila"><span>🚗 Fichas de coches</span><b>' + fichas + '</b></div><div class="fila"><span>📄 Otras páginas</span><b>' + Math.max(0, otras) + '</b></div>' +
+      '<h4>Páginas y coches más vistos (' + nomP + ')</h4>' + (top.length ? top.slice(0, 15).map(function (x) { return '<div class="fila"><a href="' + esc(x.p.p) + '">' + esc(limpiaTitulo(x.p.t, x.p.p)) + '</a><b>' + x.n + '</b></div>'; }).join('') : '<div class="sub">Sin visitas en este periodo.</div>') +
+      '<h4>Acciones de los visitantes (30 días)</h4>' + evH + '<div class="sub">WhatsApp, teléfono y correo se empiezan a contar desde hoy; el resto ya se contaba.</div>' +
+      '<h4>Horas con más visitas (30 días)</h4><div class="bars">' + horas.map(function (n, i) { return '<i class="h" title="' + i + ':00 · ' + n + '" style="height:' + Math.max(3, Math.round(n / mh * 100)) + '%"></i>'; }).join('') + '</div><div class="sub">0 h ← → 23 h (hora de España)</div>' +
+      '<h4>De dónde llegan (30 días)</h4><div id="rd-vis-r"><button class="btn" type="button" data-ref="1">' + (esFicha() ? 'Ver de dónde llegan a esta ficha' : 'Ver de dónde llegan a la portada') + '</button></div>' +
+      '<p style="margin-top:14px"><button class="btn" type="button" data-act="1">🔄 Actualizar</button></p>';
+    c.innerHTML = h;
+    c.onclick = function (e) {
+      var b = e.target.closest && e.target.closest('button'); if (!b) return;
+      if (b.dataset.per) { periodo = b.dataset.per; pintaPanel(); }
+      else if (b.dataset.act) { cargar(true).then(function (j) { J = j; pintaPanel(); pintaPill(); }); }
+      else if (b.dataset.ref) {
+        var pg = esFicha() ? buscarPag(J, rutaActual()) : (ps.filter(function (x) { return x.p === '/'; })[0]), box = document.getElementById('rd-vis-r');
+        if (!pg) { box.innerHTML = '<div class="sub">Esta página aún no tiene visitas registradas.</div>'; return; }
+        box.textContent = 'Cargando…';
+        pedir('/gc/refs/' + pg.i + '?' + rango()).then(function (r) { var l = (r.refs || []).slice(0, 10); box.innerHTML = l.length ? l.map(function (x) { return '<div class="fila"><span>' + esc(nombreRef(x)) + '</span><b>' + x.count + '</b></div>'; }).join('') : '<div class="sub">Sin datos.</div>'; })
+          .catch(function (er) { box.innerHTML = '<p class="err">' + esc(er.message) + '</p>'; });
+      }
+    };
+  }
+  function iniciar() {
+    if (iniciado || !esAs()) return; iniciado = true;
+    try { localStorage.setItem('skipgc', 't'); } catch (e) {}
+    css(); pill = document.createElement('button'); pill.id = 'rd-vis'; pill.type = 'button'; pill.innerHTML = '👁 Visitas…'; pill.onclick = panel; document.body.appendChild(pill);
+    pintaPill();
+  }
+  var arranca = function () { iniciar(); try { new MutationObserver(iniciar).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] }); } catch (e) {} };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arranca); else arranca();
+})();
