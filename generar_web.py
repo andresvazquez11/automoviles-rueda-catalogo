@@ -152,6 +152,8 @@ def jsonld_concesionario(perfil: dict) -> dict:
                     "addressRegion": "Málaga", "addressCountry": "ES"},
         "geo": {"@type": "GeoCoordinates", "latitude": d.get("lat"), "longitude": d.get("lng")},
         "sameAs": [u for _, u in perfil.get("redes", [])],
+        "areaServed": [{"@type": "AdministrativeArea", "name": "Axarquía"}, {"@type": "City", "name": "Vélez-Málaga"}, {"@type": "City", "name": "Málaga"}],
+        "description": "Concesionario oficial SEAT, CUPRA y Das WeltAuto: coches de ocasión y seminuevos con garantía en Vélez-Málaga y Málaga.",
     }
 
 def jsonld_coche(car: dict, perfil: dict, url: str, imagen: str) -> str:
@@ -2088,7 +2090,10 @@ def build_coche_html(car: dict, fotos_urls: list[str], perfil: dict, trad: dict,
     localidad = perfil.get("direccion", {}).get("localidad", "Málaga")
     titulo = f'{car["modelo"]} {car["version"]} de ocasión en {localidad} · {car["precio"]} € · Automóviles Rueda' if not vendido \
         else f'{car["modelo"]} — Vendido · Automóviles Rueda'
-    descripcion = f'{car.get("combustible","")} · {car.get("km","")} km · Matriculación {car.get("fecha","")} · {car.get("cambio","")} · {car.get("ubicacion","")} · Automóviles Rueda'
+    descripcion = (f'{car["modelo"]} {car["version"]} de ocasión en {localidad}: {car.get("combustible","")}, {car.get("km","")} km, '
+                   f'matriculado {car.get("fecha","")}, cambio {str(car.get("cambio","")).lower()}'
+                   + (f', {car["precio"]} €' if not vendido else '')
+                   + '. Garantía oficial Das WeltAuto. Automóviles Rueda, Vélez-Málaga y Málaga.')
 
     coche_json = json.dumps({
         "n": n, "modelo": car["modelo"], "version": car["version"],
@@ -2831,8 +2836,8 @@ def build_index_html(cars: list[dict], rutas: dict[int, list[str]], perfil: dict
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <script src="/pwa.js" defer></script>
-<title>Automóviles Rueda — Coches seminuevos SEAT · CUPRA · Multimarca</title>
-<meta name="description" content="Catálogo de vehículos seminuevos con garantía oficial Das WeltAuto. {len(visibles)} coches disponibles en Málaga.">
+<title>Coches de ocasión en Vélez-Málaga y Málaga · SEAT, CUPRA y multimarca · Automóviles Rueda</title>
+<meta name="description" content="{len(visibles)} coches de ocasión y seminuevos con garantía oficial Das WeltAuto en Vélez-Málaga y Málaga (Axarquía). SEAT, CUPRA y multimarca, financiación y entrega. Automóviles Rueda.">
 {og_portada_html(perfil, len(visibles))}
 <link rel="canonical" href="{DOMINIO_BASE}/">
 <script type="application/ld+json">{json.dumps({"@context": "https://schema.org", **jsonld_concesionario(perfil)}, ensure_ascii=False)}</script>
