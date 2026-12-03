@@ -389,6 +389,16 @@
   "precio": "17.800",
   "version": "1.5 TSI FR DSG 110 kW (150 CV)"
  },
+ "seat-arona-196349623": {
+  "baja": "2026-12-03",
+  "cambio": "Manual",
+  "combustible": "Gasolina",
+  "fecha": "06/2025",
+  "km": "18.224",
+  "modelo": "SEAT Arona",
+  "precio": "18.900",
+  "version": "1.0 TSI Xperience Special Edition 85 kW (115 CV)"
+ },
  "seat-arona-200534278": {
   "baja": "2026-10-29",
   "cambio": "Automático",
@@ -719,6 +729,16 @@
   "precio": "20.900",
   "version": "1.0 TSI S&S FR 85 kW (115 CV)"
  },
+ "seat-ibiza-211998198": {
+  "baja": "2026-12-03",
+  "cambio": "Manual",
+  "combustible": "Gasolina",
+  "fecha": "01/2026",
+  "km": "23.349",
+  "modelo": "SEAT Ibiza",
+  "precio": "15.600",
+  "version": "1.0 MPI S&S Style 59 kW (80 CV)"
+ },
  "seat-ibiza-212000127": {
   "baja": "2026-11-25",
   "cambio": "Manual",
@@ -900,7 +920,7 @@
   "version": "ST 1.5 eTSI Style 25 Aniversario DSG 85 kW (116 CV)"
  },
  "seat-leon-151393623": {
-  "baja": "2026-11-20",
+  "baja": "2026-12-03",
   "cambio": "Automático",
   "combustible": "Mild Hybrid",
   "fecha": "02/2026",
@@ -948,6 +968,16 @@
   "modelo": "SEAT León",
   "precio": "21.900",
   "version": "1.5 eTSI Style 25 Aniversario DSG 85 kW (116 CV)"
+ },
+ "seat-leon-209227763": {
+  "baja": "2026-12-03",
+  "cambio": "Automático",
+  "combustible": "Mild Hybrid",
+  "fecha": "02/2026",
+  "km": "6.404",
+  "modelo": "SEAT León",
+  "precio": "22.900",
+  "version": "1.5 eTSI S&S Style Special Edition DSG 110 kW (150 CV)"
  },
  "seat-leon-209662020": {
   "baja": "2026-11-19",

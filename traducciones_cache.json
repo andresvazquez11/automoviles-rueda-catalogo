@@ -63,6 +63,22 @@
     ],
     "version_en": "1.0 MPI S&S Style 59 kW (80 HP)"
   },
+  "04ea0bd4d0a32c3c": {
+    "color_en": "",
+    "equipamiento_en": [
+      "Front Assist with emergency braking function for High ACC",
+      "Lane Assist and Traffic Jam Assist",
+      "Lane Change Assist",
+      "Park Assist Package",
+      "Keyless entry system without SAFE lock",
+      "Front and rear parking sensors with rear-view camera",
+      "Top speed: 195 km/h",
+      "16\" Machined Design alloy wheels",
+      "Leather multi-function sports steering wheel",
+      "Keyless-Entry central locking"
+    ],
+    "version_en": "1.0 TSI S&S FR 85 kW (115 HP)"
+  },
   "065e1f8341a88c6e": {
     "color_en": "White",
     "equipamiento_en": [
@@ -5411,6 +5427,76 @@
     ],
     "version_en": "1.0 TSI Xperience Special Edition 85 kW (115 HP)"
   },
+  "e7d3e2eedd60c1b7": {
+    "color_en": "Dark Grey",
+    "equipamiento_en": [
+      "2 front USB Type-C ports (charging + connectivity) + 2 rear USB Type-C ports (charging only)",
+      "7-speaker audio system",
+      "15W wireless charger",
+      "Voice control",
+      "10.25\" Digital Cockpit",
+      "Wireless Full Link (Apple CarPlay & Android Auto)",
+      "12.9\" central infotainment display",
+      "72GB data plan (3-year subscription)",
+      "DAB digital radio receiver",
+      "Anti-theft alarm system with interior monitoring and tow-away protection",
+      "Driver fatigue and distraction detection system",
+      "12-speaker 475W Sennheiser AMBEO Immersive Sound System",
+      "Android-based operating system",
+      "1 physical key and 5 digital keys",
+      "Central locking",
+      "Dual-zone climate control",
+      "Front and rear electric windows",
+      "Auto-dimming rear-view mirror",
+      "Interior reading lights",
+      "Heat-reflective windshield",
+      "Front door panel interior projections",
+      "Front center armrest",
+      "Heated, power-folding side mirrors",
+      "Rain and light sensors",
+      "Kessy keyless entry and start system",
+      "Smartlight Next Gen with Ambient Lighting Plus",
+      "Sport Pulse upholstery",
+      "Black headliner",
+      "Sports multifunction steering wheel with satellite buttons and paddles",
+      "Mode 3 charging cable (32A)",
+      "Geolocated emergency beacon",
+      "CUPRA Connect",
+      "CUPRA Drive Profile",
+      "Towbar",
+      "Front and rear seatbelt reminder",
+      "Sports exterior bumpers",
+      "Fiord Blue paint",
+      "Illuminated flush door handles",
+      "18\" Defier alloy wheels",
+      "ABS, ESP, Traction Control",
+      "Front Assist automatic emergency braking with pedestrian and cyclist protection",
+      "Lane Assist (lane keeping system)",
+      "Intelligent Speed Assist",
+      "Intelligent Park Assist (IPA) + Remote Park Assist (RPA)",
+      "360º Top View Camera (4 cameras: 2 front/rear + 2 side)",
+      "Adaptive Cruise Control with \"follow-to-stop\" function",
+      "Blind spot detection and safe exit assist",
+      "ESC Sport & CUPRA sports accelerator",
+      "Rear fog lights",
+      "Full LED headlights",
+      "3D LED rear light strip with light ceremony and illuminated central logo",
+      "Traffic sign recognition",
+      "Tyre pressure monitoring system",
+      "Front and rear parking sensors",
+      "Travel Assist 3.0: semi-autonomous driving, traffic jam assist, and emergency assist",
+      "Central airbag and curtain airbags",
+      "Driver and front passenger airbags, with passenger airbag deactivation switch",
+      "eCall private emergency call system",
+      "Progressive steering",
+      "Front and rear disc brakes",
+      "One-Pedal Driving",
+      "Sports suspension",
+      "Single-speed direct drive transmission",
+      "Variable dual-level boot floor"
+    ],
+    "version_en": "Endurance Urban 51.5kWh 155 kW (211 HP)"
+  },
   "e88d62262bb73396": {
     "color_en": "",
     "equipamiento_en": [
@@ -5522,6 +5608,22 @@
       "Speed-sensitive progressive electric power steering"
     ],
     "version_en": "1.0 TSI S&S Style 85 kW (115 HP)"
+  },
+  "edd7d53578d797c6": {
+    "color_en": "",
+    "equipamiento_en": [
+      "Front Assist including emergency braking function for ACC High",
+      "Lane Assist",
+      "Top speed: 195 km/h",
+      "Multifunction leather sports steering wheel",
+      "Dual-zone Climatronic",
+      "Rear view camera system",
+      "Climatronic",
+      "Multifunction camera",
+      "Traffic sign recognition",
+      "16-inch light alloy wheels"
+    ],
+    "version_en": "1.0 TSI S&S Style 85 kW (115 hp)"
   },
   "f0567f1dcf4d6d86": {
     "color_en": "Grey",
@@ -5834,5 +5936,10 @@
       "Wired and wireless app integration"
     ],
     "version_en": "1.0 TSI S&S FR 85 kW (115 HP)"
+  },
+  "ffc6e191c4854efa": {
+    "color_en": "",
+    "equipamiento_en": [],
+    "version_en": "1.0 TSI S&S Xperience XM Edition 81 kW (110 hp)"
   }
 }
