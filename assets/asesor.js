@@ -573,6 +573,28 @@ window.RDUBIC = (function () {
   var esFicha = function () { return /\/coches\/[^/]+\.html$/.test(location.pathname); };
   var buscarPag = function (J, ruta) { return (J.paginas || []).filter(function (x) { return x.p === ruta || x.p === ruta.replace(/\/$/, '') || x.p === ruta + 'index.html'; })[0]; };
   var nombreRef = function (r) { var n = r.name || ''; if (!n) return 'Directo o sin origen (WhatsApp, apps, marcadores…)'; if (/^automovilesruedaocasion\.com/i.test(n)) return '🏠 Dentro de la web' + (n.replace(/^automovilesruedaocasion\.com/i, '') ? ': ' + n.replace(/^automovilesruedaocasion\.com/i, '') : ' (portada)'); if (r.ref_scheme === 'g') return '🔎 ' + n; return n; };
+  // Agrupa la procedencia: buscadores, redes sociales, WhatsApp, asistentes de IA, campañas (enlaces con utm_source), otras webs y directo; la navegación interna (tú mismo moviéndote por la web) se aparta.
+  var GRP = [['dir', '🔗 Directo o sin origen', 'Enlaces abiertos desde apps (WhatsApp, Instagram…), dirección escrita, marcadores, QR'], ['bus', '🔎 Buscadores', 'Google, Bing, Yahoo…'], ['red', '📱 Redes sociales', 'Facebook, Instagram, TikTok…'], ['wha', '💬 WhatsApp', 'Mensajes y estados con enlace a la web'], ['ia', '🤖 Asistentes de IA', 'ChatGPT, Gemini, Perplexity…'], ['cam', '📣 Campañas y enlaces etiquetados', 'Anuncios o enlaces con ?utm_source=…'], ['otr', '🌐 Otras webs', 'Páginas que enlazan a la tuya']];
+  var grupoRef = function (r) { var n = String(r.name || '').toLowerCase();
+    if (!n) return 'dir'; if (/^automovilesruedaocasion\.com/.test(n)) return 'int';
+    if (/google|bing|yahoo|duckduckgo|ecosia|brave\.com|yandex|qwant|baidu|startpage/.test(n)) return 'bus';
+    if (/wa\.me|whatsapp|(^|\.)wl\.co$/.test(n)) return 'wha';
+    if (/chatgpt|openai|perplexity|gemini|copilot|claude\.ai|bard/.test(n)) return 'ia';
+    if (/facebook|instagram|tiktok|twitter|^t\.co$|(^|\.)x\.com|linkedin|youtube|pinterest|threads|reddit/.test(n)) return 'red';
+    if (r.ref_scheme === 'c') return 'cam'; return 'otr'; };
+  var limpiaRef = function (n) { return String(n || '').replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/^(l|lm|m)\.facebook\.com/, 'facebook.com'); };
+  function htmlFuentes(refs, fila) {
+    var g = {}, interna = 0, ext = 0; GRP.forEach(function (x) { g[x[0]] = { n: 0, items: [] }; });
+    (refs || []).forEach(function (r) { var k = grupoRef(r); if (k === 'int') { interna += r.count; return; } g[k].n += r.count; ext += r.count; g[k].items.push({ t: r.name ? limpiaRef(r.name) : 'Sin origen', c: r.count }); });
+    if (!ext) return '<div class="sub">Sin datos de procedencia en este periodo.</div>';
+    var h = '<div class="sub">' + ext + ' visitas llegan de fuera · ' + interna + ' son navegación interna por tu propia web (no cuentan).</div>';
+    GRP.slice().sort(function (a, b) { return g[b[0]].n - g[a[0]].n; }).forEach(function (x) {
+      var o = g[x[0]]; if (!o.n) return; var pc = Math.round(o.n / ext * 100);
+      h += fila('<b>' + esc(x[1]) + '</b> <span class="sub">· ' + pc + ' %</span><div class="sub">' + esc(x[2]) + '</div>', '<b>' + o.n + '</b>', 1);
+      if (x[0] !== 'dir') o.items.sort(function (a, b) { return b.c - a.c; }).slice(0, 5).forEach(function (it) { h += fila('<span style="padding-left:14px">' + esc(it.t) + '</span>', it.c, 0); });
+    });
+    return h;
+  }
   var limpiaTitulo = function (t, p) { t = String(t || '').replace(/\s+de ocasi[óo]n\b.*$/i, '').replace(/\s*[—|·-]\s*Autom[óo]viles Rueda.*$/i, '').trim(); if (p === '/') return '🏠 Portada'; return t || p; };
 
   var iniciado = false, J = null, pill = null;
@@ -633,7 +655,7 @@ window.RDUBIC = (function () {
       '<h4>Páginas y coches más vistos (' + nomP + ')</h4>' + (top.length ? top.slice(0, 15).map(function (x) { return '<div class="fila"><a href="' + esc(x.p.p) + '">' + esc(limpiaTitulo(x.p.t, x.p.p)) + '</a><b>' + x.n + '</b></div>'; }).join('') : '<div class="sub">Sin visitas en este periodo.</div>') +
       '<h4>Acciones de los visitantes (30 días)</h4>' + evH + '<div class="sub">WhatsApp, teléfono y correo se empiezan a contar desde hoy; el resto ya se contaba.</div>' +
       '<h4>Horas con más visitas (30 días)</h4><div class="bars">' + horas.map(function (n, i) { return '<i class="h" title="' + i + ':00 · ' + n + '" style="height:' + Math.max(3, Math.round(n / mh * 100)) + '%"></i>'; }).join('') + '</div><div class="sub">0 h ← → 23 h (hora de España)</div>' +
-      '<h4>De dónde llegan (30 días)</h4><div id="rd-vis-r"><button class="btn" type="button" data-ref="1">' + (esFicha() ? 'Ver de dónde llegan a esta ficha' : 'Ver de dónde llegan a la portada') + '</button></div>' +
+      '<h4>De dónde llegan (30 días)</h4><div id="rd-vis-r"><button class="btn" type="button" data-ref="web">🌐 De dónde llegan a toda la web</button>' + (esFicha() ? ' <button class="btn" type="button" data-ref="pag">Solo a esta ficha</button>' : '') + '</div>' +
       '<p style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" data-act="1">🔄 Actualizar</button><button class="btn" type="button" data-pdf="1">📄 Informe PDF</button><button class="btn" type="button" data-csv="1">⬇️ Excel (CSV)</button></p><div class="sub">El PDF sale por el cuadro de imprimir: elige «Guardar como PDF» (en el móvil: Compartir → Guardar en Archivos). Lleva el periodo seleccionado arriba.</div>';
     c.innerHTML = h;
     c.onclick = function (e) {
@@ -643,11 +665,10 @@ window.RDUBIC = (function () {
       else if (b.dataset.pdf) { b.disabled = true; b.textContent = 'Preparando…'; informe().then(function () { b.disabled = false; b.textContent = '📄 Informe PDF'; }, function (er) { b.disabled = false; b.textContent = '📄 Informe PDF'; alert(er.message); }); }
       else if (b.dataset.csv) { descargarCsv(); }
       else if (b.dataset.ref) {
-        var pg = esFicha() ? buscarPag(J, rutaActual()) : (ps.filter(function (x) { return x.p === '/'; })[0]), box = document.getElementById('rd-vis-r');
-        if (!pg) { box.innerHTML = '<div class="sub">Esta página aún no tiene visitas registradas.</div>'; return; }
-        box.textContent = 'Cargando…';
-        pedir('/gc/refs/' + pg.i + '?' + rango()).then(function (r) { var l = (r.refs || []).slice(0, 10); box.innerHTML = l.length ? l.map(function (x) { return '<div class="fila"><span>' + esc(nombreRef(x)) + '</span><b>' + x.count + '</b></div>'; }).join('') : '<div class="sub">Sin datos.</div>'; })
-          .catch(function (er) { box.innerHTML = '<p class="err">' + esc(er.message) + '</p>'; });
+        var box = document.getElementById('rd-vis-r'), fp = function (x, y, cab) { return '<div class="fila"' + (cab ? ' style="align-items:flex-start"' : '') + '><span>' + x + '</span>' + (cab ? y : '<b>' + y + '</b>') + '</div>'; }, pintaR = function (r) { box.innerHTML = htmlFuentes(r.refs || [], fp); }, errR = function (er) { box.innerHTML = '<p class="err">' + esc(er.message) + '</p>'; };
+        box.textContent = 'Cargando (unos segundos)…';
+        if (b.dataset.ref === 'web') pedir('/gc/fuentes?' + rango()).then(pintaR).catch(errR);
+        else { var pg = buscarPag(J, rutaActual()); if (!pg) { box.innerHTML = '<div class="sub">Esta página aún no tiene visitas registradas.</div>'; return; } pedir('/gc/refs/' + pg.i + '?' + rango()).then(pintaR).catch(errR); }
       }
     };
   }
@@ -665,8 +686,8 @@ window.RDUBIC = (function () {
     var porDia = ultimos(30).map(function (k) { return ps.reduce(function (a, p) { return a + ((p.d && p.d[k]) || 0); }, 0); }), mx = Math.max.apply(null, porDia.concat([1]));
     var horas = new Array(24).fill(0); ps.forEach(function (p) { (p.h || []).forEach(function (n, i) { horas[i] += n; }); }); var mh = Math.max.apply(null, horas.concat([1]));
     var fila = function (a, b) { return '<div class="pr-f"><span>' + esc(a) + '</span><b>' + esc(b) + '</b></div>'; };
-    var pg = esFicha() ? buscarPag(j, rutaActual()) : ps.filter(function (x) { return x.p === '/'; })[0], refsHtml = '';
-    if (pg) { try { var r = await pedir('/gc/refs/' + pg.i + '?' + rango()); refsHtml = (r.refs || []).slice(0, 12).map(function (x) { return fila(nombreRef(x).replace(/^[^\wÁ-ú]+/, ''), x.count); }).join(''); } catch (e) {} }
+    var pg = esFicha() ? buscarPag(j, rutaActual()) : null, refsHtml = '';
+    try { var r = await pedir('/gc/fuentes?' + rango()); refsHtml = htmlFuentes(r.refs || [], function (x, y, cab) { return '<div class="pr-f"><span>' + x + '</span><span style="flex:none">' + (cab ? y : '<b>' + y + '</b>') + '</span></div>'; }); } catch (e) {}
     var evs = {}; Object.keys(NOMEV).forEach(function (k) { evs[k] = { n: NOMEV[k], c: 0 }; }); (j.eventos || []).forEach(function (e) { evs[e.p] = evs[e.p] || { n: nomEv(e), c: 0 }; evs[e.p].c += e.c; });
     var ficha = esFicha() && pg ? '<h2>Esta ficha: ' + esc(rotulo(pg)) + '</h2>' + fila('Hoy', suma(pg, ultimos(1))) + fila('Últimos 7 días', suma(pg, ultimos(7))) + fila('Últimos 30 días', suma(pg, ultimos(30))) : '';
     var h = '<h1>Visitas · Automóviles Rueda (web de coches)</h1><p class="pr-sub">' + esc(nomPer(periodo)) + ' · generado el ' + esc(new Date().toLocaleString('es-ES')) + ' · fuente: GoatCounter. No incluye las visitas de dispositivos en modo asesor ni las del club de natación.</p>' +
@@ -676,7 +697,7 @@ window.RDUBIC = (function () {
       '<h2>Páginas y coches más vistos</h2>' + (top.length ? top.slice(0, 20).map(function (x) { return fila(rotulo(x.p), x.n); }).join('') : fila('Sin visitas en este periodo', '')) +
       '<h2>Acciones de los visitantes (30 días)</h2>' + Object.keys(evs).sort(function (a, b) { return evs[b].c - evs[a].c; }).slice(0, 10).map(function (k) { return fila(evs[k].n, evs[k].c); }).join('') +
       '<h2>Horas con más visitas (30 días, hora de España)</h2><div class="pr-bars">' + horas.map(function (n) { return '<i class="h" style="height:' + Math.max(3, Math.round(n / mh * 100)) + '%"></i>'; }).join('') + '</div><div class="pr-p">0 h ← → 23 h</div>' +
-      (refsHtml ? '<h2>De dónde llegan (' + (esFicha() ? 'esta ficha' : 'portada') + ', 30 días)</h2>' + refsHtml : '');
+      (refsHtml ? '<h2>De dónde llegan a toda la web (30 días)</h2>' + refsHtml : '');
     var old = document.getElementById('rd-vis-print'); if (old) old.remove();
     var d = document.createElement('div'); d.id = 'rd-vis-print'; d.innerHTML = h; document.body.appendChild(d); document.documentElement.classList.add('rd-vis-imp');
     var fin = function () { document.documentElement.classList.remove('rd-vis-imp'); var x = document.getElementById('rd-vis-print'); if (x) x.remove(); window.removeEventListener('afterprint', fin); };
