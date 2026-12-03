@@ -181,23 +181,38 @@ window.RD_LEADS = (function () {
     (l ? [l] : listar()).forEach(function (x) {
       (x.b || []).forEach(function (al) {
         if (al.act === false) return;
-        coincidencias(al).forEach(function (m) { if ((al.av || []).indexOf(m.coche.id) < 0) out.push({ lead: x, alerta: al, coche: m.coche, cerca: m.cerca, dudas: m.dudas }); });
+        coincidencias(al).forEach(function (m) {
+          var c = m.coche, base = c.precio != null && !c.est ? (al.pv || {})[c.id] : null;
+          if ((al.av || []).indexOf(c.id) < 0) out.push({ tipo: 'nuevo', lead: x, alerta: al, coche: c, cerca: m.cerca, dudas: m.dudas });
+          else if (base != null && c.precio < base) out.push({ tipo: 'baja', antes: base, lead: x, alerta: al, coche: c, cerca: m.cerca, dudas: m.dudas });   // ya visto, pero ha BAJADO de precio desde entonces
+        });
       });
     });
     return out;
   }
+  // Precio «de referencia» de un coche para detectar bajadas: solo si es real (no estimado)
+  function precioRef(c) { return c && c.precio != null && !c.est ? c.precio : null; }
   function crearAlerta(leadId, crit, alertaId) {
     poner(leadId, function (l) {
       l.b = l.b || [];
       var ex = alertaId ? l.b.filter(function (a) { return a.id === alertaId; })[0] : null;
-      if (ex) { var av = ex.av || []; Object.keys(ex).forEach(function (k) { delete ex[k]; }); Object.assign(ex, crit, { id: alertaId, av: av, act: true, c: ex.c || new Date().toISOString() }); return; }
+      if (ex) { var av = ex.av || [], pv = ex.pv || {}; Object.keys(ex).forEach(function (k) { delete ex[k]; }); Object.assign(ex, crit, { id: alertaId, av: av, pv: pv, act: true, c: ex.c || new Date().toISOString() }); return; }
       var a = Object.assign({}, crit, { id: 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), c: new Date().toISOString(), act: true });
-      a.av = coincidencias(a).map(function (m) { return m.coche.id; });   // lo que ya hay hoy NO cuenta como «ha entrado»
+      var hoy = coincidencias(a); a.av = hoy.map(function (m) { return m.coche.id; });   // lo que ya hay hoy NO cuenta como «ha entrado»…
+      a.pv = {}; hoy.forEach(function (m) { var p = precioRef(m.coche); if (p != null) a.pv[m.coche.id] = p; });   // …pero se anota su precio: si BAJA, se avisa
       l.b.push(a);
     });
   }
   function quitarAlerta(leadId, alertaId) { poner(leadId, function (l) { l.b = (l.b || []).filter(function (a) { return a.id !== alertaId; }); }); }
-  function descartar(leadId, alertaId, cocheId) { poner(leadId, function (l) { (l.b || []).forEach(function (a) { if (a.id === alertaId && (a.av || []).indexOf(cocheId) < 0) a.av = (a.av || []).concat([cocheId]); }); }); }
+  // «Hecho»: el coche queda visto y se anota su precio actual (la siguiente bajada volverá a avisar)
+  function descartar(leadId, alertaId, cocheId) {
+    var c = STOCK.coches.filter(function (x) { return x.id === cocheId; })[0], p = precioRef(c);
+    poner(leadId, function (l) { (l.b || []).forEach(function (a) {
+      if (a.id !== alertaId) return;
+      if ((a.av || []).indexOf(cocheId) < 0) a.av = (a.av || []).concat([cocheId]);
+      if (p != null) { a.pv = a.pv || {}; a.pv[cocheId] = p; }
+    }); });
+  }
   var eur = function (n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); };
   function resumen(al) {
     var p = [], m = (al.marca ? al.marca + ' ' : '') + ((al.mod || []).join(' / ') || (al.marca ? '' : 'Cualquier modelo'));
@@ -209,9 +224,11 @@ window.RD_LEADS = (function () {
   }
   function nombreCoche(c) { var v = c.v || c.modelo; return (c.marca && NN(v).indexOf(NN(c.marca)) !== 0 ? c.marca + ' ' : '') + v; }
   // WhatsApp para el cliente: corto, sin enlaces ni emojis. El precio solo se dice si es el real (no el estimado).
-  function mensajeCoincidencia(l, c, yo) {
-    var nom = String(l.n || '').split(' ')[0], pr = c.precio && !c.est ? ' de ' + eur(c.precio) + ' €' : '';
-    return 'Hola' + (nom ? ' ' + nom : '') + ', soy ' + (yo || 'tu asesor') + ', de Automóviles Rueda. Nos ha entrado el ' + nombreCoche(c) + pr + ' que estabas buscando. ¿Quieres que te cuente los detalles o prefieres verlo esta semana?';
+  // antes (opcional): precio anterior → mensaje de «ha bajado de precio» en vez de «nos ha entrado»
+  function mensajeCoincidencia(l, c, yo, antes) {
+    var nom = String(l.n || '').split(' ')[0], pr = c.precio && !c.est ? ' de ' + eur(c.precio) + ' €' : '', ini = 'Hola' + (nom ? ' ' + nom : '') + ', soy ' + (yo || 'tu asesor') + ', de Automóviles Rueda. ';
+    if (antes != null && c.precio != null && !c.est) return ini + 'El ' + nombreCoche(c) + ' que estabas buscando ha bajado de precio: ahora está en ' + eur(c.precio) + ' €. ¿Quieres que te cuente los detalles o prefieres verlo esta semana?';
+    return ini + 'Nos ha entrado el ' + nombreCoche(c) + pr + ' que estabas buscando. ¿Quieres que te cuente los detalles o prefieres verlo esta semana?';
   }
   // Enlaces INTERNOS (solo para ti): la fila del coche en /stock/ (con todos sus datos) y, si está publicado, su ficha pública
   function enlaceStock(c) { return '/stock/#f-' + encodeURIComponent(c.id); }
