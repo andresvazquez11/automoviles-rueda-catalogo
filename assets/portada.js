@@ -154,9 +154,11 @@
     if (d && window.RDUBIC) RDUBIC.cargar().then(function () { ubicCards(d); });
     var estado = d ? 'Datos de ' + esc(d.fuente) + ' del ' + d.generado.split('-').reverse().join('/') + ' · ' + d.stock.length + ' coches' : 'Sin datos de stock: carga el Excel o desbloquea los publicados';
     var ab = abierto();
-    // Nº de alertas: el que calculó /stock/ en este dispositivo (en vivo, si es de hoy); si no, el del dato publicado
-    var live = null; try { live = JSON.parse(localStorage.getItem('rd_alertas_live') || 'null'); } catch (e) {}
-    var nAl = live && Date.now() - live.t < 432e5 ? live.n : (d && d.alertas_n) || 0;
+    // Nº de alertas NO LEÍDAS: las graves del dato publicado o, si has abierto /stock/ en este dispositivo, las que calculó en vivo; se descuentan las ya vistas
+    var live = null, vis = []; try { live = JSON.parse(localStorage.getItem('rd_alertas_live') || 'null'); vis = JSON.parse(localStorage.getItem('rd_alertas_vistas') || '[]') || []; } catch (e) {}
+    var noVistas = function (ks) { return ks.filter(function (k) { return vis.indexOf(k) < 0; }).length; };
+    var fLive = live ? new Date(live.t).toISOString().slice(0, 10) : '', pubK = d && d.alertas_k;
+    var nAl = (pubK && (!live || (d.generado || '') > fLive)) ? noVistas(pubK) : (live && live.k ? noVistas(live.k) : (d && d.alertas_n) || 0);
     barra.innerHTML = '<div class="rd-ab-cab" id="rd-ab-cab"><b>' + IC.llave + 'Herramientas del asesor</b><span class="rd-ab-insignia" id="rd-ab-insignia">' + esc(badge) + '</span>' + (nAl ? '<a class="rd-ab-alerta" href="/stock/" target="_blank" rel="noopener" onclick="event.stopPropagation()">' + IC.alerta + nAl + ' alerta(s) de publicación</a>' : '') + '<button type="button" class="rd-ab-bell" id="rd-ab-bell" aria-label="Avisos" onclick="event.stopPropagation()">' + IC.campana + '<span class="rd-ab-bellnum" id="rd-ab-bellnum" hidden></span></button><span class="rd-ab-flecha" id="rd-ab-flecha">' + (ab ? '▾' : '▸') + '</span></div>' +
       '<div class="rd-ab-notis" id="rd-ab-notis" hidden></div><div class="rd-ab-cuerpo" id="rd-ab-cuerpo"' + (ab ? '' : ' hidden') + '>' + '<div class="rd-ab-sec">Consultar</div><div class="rd-ab-grid">' + T('/nuevos/','coche','Vehículos nuevos') + T('/stock/','stock','Stock completo') + T('/comparativa/','comp','Comparativa ocasión/nuevo') + T('/historial/','seg','Seguimiento') + T('/estadisticas/','est','Estadísticas') + '</div><div class="rd-ab-sec">Cargar datos</div><div class="rd-ab-grid">' +
       '<button type="button" class="rd-ab-t" id="rd-ab-excel">' + IC.excel + '<span>Cargar Excel<small>stock, entregas y cartera</small></span></button><input type="file" id="rd-ab-file" accept=".xlsx" multiple hidden>' +
