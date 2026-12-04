@@ -250,6 +250,22 @@
     ],
     "version_en": "1.5 eTSI DSG 110 kW (150 HP)"
   },
+  "09b8dbb1a779ca27": {
+    "color_en": "",
+    "equipamiento_en": [
+      "Front parking distance system with sensor and camera, rear parking distance system with sensor and camera, side parking distance system with camera",
+      "Brake lights, front fog lights, low beam, side indicators, daytime running lights, tail lights, and high beam with LED technology",
+      "Top speed: 160 km/h",
+      "18-inch front and rear alloy wheels, 7.0 inches wide (45.7 cm and 17.8 cm)",
+      "Headlights with complex surface lens, LED bulb, and high beam with LED bulb",
+      "Cloth seats (primary material) and cloth (secondary material)",
+      "Driver and front passenger sports seats with manual fore/aft, height, and backrest adjustment",
+      "Three-seat forward-facing rear bench with fixed cushion and asymmetrical folding backrest",
+      "Multifunction synthetic leather steering wheel, height and reach adjustable",
+      "Auto-dimming interior rear-view mirror / camera"
+    ],
+    "version_en": "Endurance Urban 51.5kWh 155 kW (211 HP)"
+  },
   "0a0f009f7047c163": {
     "color_en": "",
     "equipamiento_en": [
@@ -3498,6 +3514,54 @@
     ],
     "version_en": "1.0 TSI FR Special Edition 85 kW (115 HP)"
   },
+  "8d5a6d6ac1e1cc67": {
+    "color_en": "",
+    "equipamiento_en": [
+      "Sports suspension",
+      "Navigation system",
+      "Daytime running lights",
+      "Cruise control",
+      "Multifunction steering wheel",
+      "Bluetooth",
+      "Sports seats",
+      "Alloy wheels",
+      "19\" alloy wheels",
+      "Trip computer",
+      "Alarm",
+      "Air conditioning",
+      "Climate control",
+      "Airbag",
+      "Passenger airbag",
+      "Driver airbag",
+      "Side airbags",
+      "ABS brakes",
+      "ESP",
+      "Power steering",
+      "Electric windows",
+      "Central locking",
+      "Center armrest",
+      "Power steering",
+      "Adaptive Cruise Control",
+      "Lane Change Assist",
+      "Lane Keep Assist",
+      "Park Assist",
+      "High-Beam Assist",
+      "Radio with navigation system",
+      "Hill Start Assist",
+      "LED headlights",
+      "LED tail lights",
+      "ISOFIX",
+      "Rain sensor",
+      "Automatic headlights",
+      "Push-button start",
+      "Tyre pressure monitoring system",
+      "Electric parking brake",
+      "Traffic sign recognition",
+      "Apple CarPlay",
+      "Speed limiter"
+    ],
+    "version_en": "59kWh E-Boost Pack 170 kW (231 hp)"
+  },
   "8e99f5f8d0f2d75d": {
     "color_en": "Grey",
     "equipamiento_en": [
@@ -5890,6 +5954,22 @@
       "Front and rear light alloy wheels (18-inch diameter, 7.0-inch width)"
     ],
     "version_en": "1.5 TSI S&S X-Perience DSG 110 kW (150 hp)"
+  },
+  "f677c0b022025f47": {
+    "color_en": "",
+    "equipamiento_en": [
+      "Front radar parking sensors, rear radar parking sensors with camera, and side radar parking sensors",
+      "Lane Keeping Assist",
+      "Digital dual-zone climate control for driver and passenger",
+      "Top speed: 190 km/h",
+      "Leather multifunction sports steering wheel",
+      "Keyless-Entry central locking",
+      "Cruise control plus speed limiter",
+      "Dual-zone Climatronic",
+      "Multifunction camera",
+      "6.5J x 17\" light alloy wheels"
+    ],
+    "version_en": "1.0 TSI S&S Xperience 81 kW (110 HP)"
   },
   "f71fd7605adf6653": {
     "color_en": "White",
