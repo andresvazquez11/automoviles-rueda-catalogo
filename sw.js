@@ -6,6 +6,12 @@ function clave() { return new Promise(function (ok) { try { var q = indexedDB.op
   q.onsuccess = function () { try { var g = q.result.transaction('k').objectStore('k').get('acceso'); g.onsuccess = function () { ok(g.result || ''); }; g.onerror = function () { ok(''); }; } catch (e) { ok(''); } }; } catch (e) { ok(''); } }); }
 self.addEventListener('install', function () { self.skipWaiting(); });
 self.addEventListener('activate', function (e) { e.waitUntil(self.clients.claim()); });
+// Lector de matrículas (assets/ocr): son varios MB y casi nunca cambian; se guardan en el móvil para que funcione rápido y sin cobertura en el parking.
+self.addEventListener('fetch', function (e) {
+  var u; try { u = new URL(e.request.url); } catch (x) { return; }
+  if (e.request.method !== 'GET' || u.origin !== location.origin || u.pathname.indexOf('/assets/ocr/') !== 0) return;
+  e.respondWith(caches.open('rd-ocr-1').then(function (c) { return c.match(e.request).then(function (r) { return r || fetch(e.request).then(function (n) { if (n && n.ok) c.put(e.request, n.clone()); return n; }); }); }));
+});
 self.addEventListener('push', function (e) {
   e.waitUntil((async function () {
     var a = { titulo: 'Rueda', cuerpo: 'Hay novedades en el catálogo.', url: '/' };
