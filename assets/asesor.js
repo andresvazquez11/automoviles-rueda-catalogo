@@ -612,7 +612,7 @@ window.RDUBIC = (function () {
       '#rd-vis-p{position:fixed;inset:0;z-index:99999;background:rgba(20,17,15,.55);display:flex;align-items:flex-end;justify-content:center;overflow:auto}#rd-vis-p .v{background:#fff;color:#14110f;width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px;font:14px/1.45 system-ui,sans-serif}' +
       '@media(min-width:700px){#rd-vis-p{align-items:center}#rd-vis-p .v{border-radius:18px}}' +
       '#rd-vis-p h3{margin:0;font:700 18px system-ui}#rd-vis-p .cab{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}#rd-vis-p .x{border:0;background:#eee;border-radius:10px;padding:6px 12px;font:600 14px system-ui;cursor:pointer}' +
-      '#rd-vis-p .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}#rd-vis-p .tabs button{border:1.5px solid #ddd;background:#fff;border-radius:999px;padding:6px 12px;font:600 13px system-ui;cursor:pointer}#rd-vis-p .tabs button.on{background:#14110f;color:#fff;border-color:#14110f}' +
+      '#rd-vis-p .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}#rd-vis-p .tabs button{border:1.5px solid #ddd;background:#fff;border-radius:999px;padding:6px 12px;font:600 13px system-ui;cursor:pointer}#rd-vis-p .tabs button.on{background:#14110f;color:#fff;border-color:#14110f}#rd-vis-p .tabs select{border:1.5px solid #ddd;background:#fff;border-radius:999px;padding:6px 10px;font:600 13px system-ui;cursor:pointer;color:#14110f}#rd-vis-p .tabs select.on{background:#14110f;color:#fff;border-color:#14110f}' +
       '#rd-vis-p .grande{font:700 34px system-ui;margin:4px 0}#rd-vis-p .sub{color:#777;font-size:12.5px}#rd-vis-p h4{margin:16px 0 6px;font:700 13px system-ui;text-transform:uppercase;letter-spacing:.5px;color:#55524c}' +
       '#rd-vis-p .bars{display:flex;align-items:flex-end;gap:2px;height:70px}#rd-vis-p .bars i{flex:1;background:#c8232b;border-radius:3px 3px 0 0;min-height:2px;opacity:.85}#rd-vis-p .bars i.h{background:#1d5f8a}' +
       '#rd-vis-p .fila{display:flex;justify-content:space-between;gap:10px;border-top:1px dashed #e6e3dc;padding:5px 0}#rd-vis-p .fila a{color:#14110f;text-decoration:none;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#rd-vis-p .fila b{white-space:nowrap}' +
@@ -640,11 +640,60 @@ window.RDUBIC = (function () {
     p.addEventListener('click', function (e) { if (e.target === p || (e.target.classList && e.target.classList.contains('x'))) p.remove(); });
     cargar(true).then(function (j) { J = j; pintaPanel(); pintaPill(); }).catch(function (e) { document.getElementById('rd-vis-c').innerHTML = '<p class="err">' + esc(e.message) + '</p>'; });
   }
+  var MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+  var cap = function (s) { return s.charAt(0).toUpperCase() + s.slice(1); };
+  var esMes = function (per) { return /^m:\d{4}-\d{2}$/.test(per); };
+  // Días de un periodo: hoy, ayer, 7, 30 o un mes natural entero («m:2026-11»; el mes en curso, hasta hoy).
+  var diasPer = function (per) {
+    if (esMes(per)) { var y = +per.slice(2, 6), m = +per.slice(7, 9), n = new Date(Date.UTC(y, m, 0)).getUTCDate(), hk = ultimos(1)[0], o = [];
+      for (var i = 1; i <= n; i++) { var k = per.slice(2) + '-' + (i < 10 ? '0' : '') + i; if (k <= hk) o.push(k); } return o; }
+    return { hoy: ultimos(1), ayer: [ultimos(2)[0]], '7': ultimos(7), '30': ultimos(30) }[per];
+  };
+  var rangoDias = function (d) { return 'start=' + d[0] + 'T00:00:00Z&end=' + d[d.length - 1] + 'T23:59:59Z'; };
+  var nomPerL = function (per) { return esMes(per) ? MESES[+per.slice(7, 9) - 1] + ' de ' + per.slice(2, 6) : { hoy: 'hoy', ayer: 'ayer', '7': 'los últimos 7 días', '30': 'los últimos 30 días' }[per]; };
+  var nomPer = function (per) { return cap(nomPerL(per)); };
+  var CACHE = {};   // datos de los periodos distintos de «30 días» (que ya viene en J), 5 minutos
+  async function datosPer(per, forzar) {
+    if (per === '30' && J && !forzar) return J;
+    var c = CACHE[per]; if (!forzar && c && Date.now() - c.t < 300000) return c.j;
+    var j = await pedir('/gc/resumen?' + rangoDias(diasPer(per))); CACHE[per] = { t: Date.now(), j: j }; return j;
+  }
+  var NOMEV = { 'accion/whatsapp': '💬 Clic en WhatsApp', 'accion/llamada': '📞 Clic en teléfono', 'accion/correo': '✉️ Clic en correo',
+    'fin-menos-al-mes': '💶 Financiación · «Pagar menos al mes»', 'fin-sin-cuota-final': '💶 Financiación · «Sin cuota final»', 'fin-mas-entrada': '💶 Financiación · «Con más entrada»', 'fin-whatsapp': '💶 Financiación · «Escríbeme por WhatsApp»' };
+  var nomEv = function (e) { var tt = String(e.t || ''), pr = String(e.p).replace(/[-_\/]+/g, ' ').trim(); return NOMEV[e.p] || (!tt || /</.test(tt) ? pr.charAt(0).toUpperCase() + pr.slice(1) : tt); };
+  var NOTA_FIN = 'Los botones de «💶 Financiación» son los de cada ficha (pagar menos al mes, sin cuota final, con más entrada, escríbeme por WhatsApp): cada clic abre WhatsApp con el mensaje ya escrito, así que también suman en «Clic en WhatsApp».';
+  function cabPer() {
+    var ms = [], hk = ultimos(1)[0], y = +hk.slice(0, 4), m = +hk.slice(5, 7);
+    for (var i = 0; i < 12; i++) { ms.push(y + '-' + (m < 10 ? '0' : '') + m); m--; if (m < 1) { m = 12; y--; } }
+    return '<div class="tabs">' + [['hoy', 'Hoy'], ['ayer', 'Ayer'], ['7', '7 días'], ['30', '30 días']].map(function (t) { return '<button type="button" data-per="' + t[0] + '"' + (periodo === t[0] ? ' class="on"' : '') + '>' + t[1] + '</button>'; }).join('') +
+      '<select data-mes="1"' + (esMes(periodo) ? ' class="on"' : '') + '><option value="">📅 Un mes…</option>' + ms.map(function (k) { return '<option value="m:' + k + '"' + (periodo === 'm:' + k ? ' selected' : '') + '>' + cap(nomPerL('m:' + k)) + (k === hk.slice(0, 7) ? ' (hasta hoy)' : '') + '</option>'; }).join('') + '</select></div>';
+  }
   function pintaPanel() {
     var c = document.getElementById('rd-vis-c'); if (!c || !J) return;
-    var ps = J.paginas || [], dd = { hoy: ultimos(1), ayer: [ultimos(2)[0]], '7': ultimos(7), '30': ultimos(30) }[periodo], nomP = { hoy: 'hoy', ayer: 'ayer', '7': 'los últimos 7 días', '30': 'los últimos 30 días' }[periodo];
+    c.onclick = function (e) {
+      var b = e.target.closest && e.target.closest('button'); if (!b) return;
+      if (b.dataset.per) { periodo = b.dataset.per; pintaPanel(); }
+      else if (b.dataset.act) { CACHE = {}; cargar(true).then(function (j) { J = j; pintaPanel(); pintaPill(); }); }
+      else if (b.dataset.pdf) { b.disabled = true; b.textContent = 'Preparando…'; informe().then(function () { b.disabled = false; b.textContent = '📄 Informe PDF'; }, function (er) { b.disabled = false; b.textContent = '📄 Informe PDF'; alert(er.message); }); }
+      else if (b.dataset.csv) { descargarCsv(); }
+      else if (b.dataset.ref) {
+        var box = document.getElementById('rd-vis-r'), dd2 = diasPer(periodo), fp = function (x, y, cab) { return '<div class="fila"' + (cab ? ' style="align-items:flex-start"' : '') + '><span>' + x + '</span>' + (cab ? y : '<b>' + y + '</b>') + '</div>'; }, pintaR = function (r) { box.innerHTML = htmlFuentes(r.refs || [], fp); }, errR = function (er) { box.innerHTML = '<p class="err">' + esc(er.message) + '</p>'; };
+        box.textContent = 'Cargando (unos segundos)…';
+        if (b.dataset.ref === 'web') pedir('/gc/fuentes?' + rangoDias(dd2)).then(pintaR).catch(errR);
+        else { var DD = periodo === '30' ? J : ((CACHE[periodo] || {}).j || J), pg = buscarPag(DD, rutaActual()) || buscarPag(J, rutaActual()); if (!pg) { box.innerHTML = '<div class="sub">Esta página aún no tiene visitas registradas.</div>'; return; } pedir('/gc/refs/' + pg.i + '?' + rangoDias(dd2)).then(pintaR).catch(errR); }
+      }
+    };
+    c.onchange = function (e) { var s = e.target; if (s && s.dataset && s.dataset.mes && s.value) { periodo = s.value; pintaPanel(); } };
+    var D = periodo === '30' ? J : (CACHE[periodo] && Date.now() - CACHE[periodo].t < 300000 ? CACHE[periodo].j : null);
+    if (!D) {
+      c.innerHTML = cabPer() + '<div class="sub" style="margin-top:14px">Cargando ' + esc(nomPerL(periodo)) + '… (unos segundos)</div>';
+      var pe = periodo; datosPer(pe).then(function () { if (periodo === pe) pintaPanel(); }).catch(function (er) { if (periodo === pe) c.innerHTML = cabPer() + '<p class="err">' + esc(er.message) + '</p>'; });
+      return;
+    }
+    var ps = D.paginas || [], dd = diasPer(periodo), nomP = nomPerL(periodo), mes = esMes(periodo);
     var tot = ps.reduce(function (a, p) { return a + suma(p, dd); }, 0);
-    var porDia = ultimos(30).map(function (k) { return { k: k, n: ps.reduce(function (a, p) { return a + ((p.d && p.d[k]) || 0); }, 0) }; });
+    var gDias = mes ? dd : ultimos(30), gPs = mes ? ps : (J.paginas || []);
+    var porDia = gDias.map(function (k) { return { k: k, n: gPs.reduce(function (a, p) { return a + ((p.d && p.d[k]) || 0); }, 0) }; });
     var mx = Math.max.apply(null, porDia.map(function (x) { return x.n; }).concat([1]));
     var horas = new Array(24).fill(0); ps.forEach(function (p) { (p.h || []).forEach(function (n, i) { horas[i] += n; }); });
     var mh = Math.max.apply(null, horas.concat([1]));
@@ -652,70 +701,64 @@ window.RDUBIC = (function () {
     var portada = top.filter(function (x) { return x.p.p === '/' || /^\/(alejandro|eva)\/?$/.test(x.p.p); }).reduce(function (a, x) { return a + x.n; }, 0);
     var fichas = top.filter(function (x) { return /\/coches\//.test(x.p.p); }).reduce(function (a, x) { return a + x.n; }, 0);
     var otras = tot - portada - fichas;
-    var NOM = { 'accion/whatsapp': '💬 Clic en WhatsApp', 'accion/llamada': '📞 Clic en teléfono', 'accion/correo': '✉️ Clic en correo' }, evs = {}; Object.keys(NOM).forEach(function (k) { evs[k] = 0; });
-    (J.eventos || []).forEach(function (e) { var tt = String(e.t || ''), pr = String(e.p).replace(/[-_\/]+/g, ' ').trim(), n = NOM[e.p] || ('🖱️ ' + (!tt || /</.test(tt) ? pr.charAt(0).toUpperCase() + pr.slice(1) : tt)); if (!NOM[e.p]) NOM[e.p] = n; evs[e.p] = (evs[e.p] || 0) + e.c; });
-    var evH = Object.keys(evs).sort(function (a, b) { return evs[b] - evs[a]; }).slice(0, 10).map(function (k) { return '<div class="fila"><span>' + esc(NOM[k]) + '</span><b>' + evs[k] + '</b></div>'; }).join('');
-    var h = '<div class="tabs">' + [['hoy', 'Hoy'], ['ayer', 'Ayer'], ['7', '7 días'], ['30', '30 días']].map(function (t) { return '<button type="button" data-per="' + t[0] + '"' + (periodo === t[0] ? ' class="on"' : '') + '>' + t[1] + '</button>'; }).join('') + '</div>' +
-      '<div class="grande">' + tot + ' <span class="sub">visitas a páginas · ' + nomP + '</span></div><div class="sub">No incluye las visitas de los dispositivos en modo asesor (desde que se activó este filtro) ni las del club de natación.</div>' +
-      '<h4>Últimos 30 días (por día)</h4><div class="bars">' + porDia.map(function (x) { return '<i title="' + esc(x.k.split('-').reverse().join('/')) + ': ' + x.n + '" style="height:' + Math.max(3, Math.round(x.n / mx * 100)) + '%"></i>'; }).join('') + '</div>' +
-      '<h4>Qué miran (' + nomP + ')</h4><div class="fila"><span>🏠 Portada / listado</span><b>' + portada + '</b></div><div class="fila"><span>🚗 Fichas de coches</span><b>' + fichas + '</b></div><div class="fila"><span>📄 Otras páginas</span><b>' + Math.max(0, otras) + '</b></div>' +
-      '<h4>Páginas y coches más vistos (' + nomP + ')</h4>' + (top.length ? top.slice(0, 15).map(function (x) { return '<div class="fila"><a href="' + esc(x.p.p) + '">' + esc(limpiaTitulo(x.p.t, x.p.p)) + '</a><b>' + x.n + '</b></div>'; }).join('') : '<div class="sub">Sin visitas en este periodo.</div>') +
-      '<h4>Acciones de los visitantes (30 días)</h4>' + evH + '<div class="sub">WhatsApp, teléfono y correo se empiezan a contar desde hoy; el resto ya se contaba.</div>' +
-      '<h4>Horas con más visitas (30 días)</h4><div class="bars">' + horas.map(function (n, i) { return '<i class="h" title="' + i + ':00 · ' + n + '" style="height:' + Math.max(3, Math.round(n / mh * 100)) + '%"></i>'; }).join('') + '</div><div class="sub">0 h ← → 23 h (hora de España)</div>' +
-      '<h4>De dónde llegan (30 días)</h4><div id="rd-vis-r"><button class="btn" type="button" data-ref="web">🌐 De dónde llegan a toda la web</button>' + (esFicha() ? ' <button class="btn" type="button" data-ref="pag">Solo a esta ficha</button>' : '') + '</div>' +
-      '<p style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" data-act="1">🔄 Actualizar</button><button class="btn" type="button" data-pdf="1">📄 Informe PDF</button><button class="btn" type="button" data-csv="1">⬇️ Excel (CSV)</button></p><div class="sub">El PDF sale por el cuadro de imprimir: elige «Guardar como PDF» (en el móvil: Compartir → Guardar en Archivos). Lleva el periodo seleccionado arriba.</div>';
+    var NOM = Object.assign({}, NOMEV), evs = {}; Object.keys(NOMEV).slice(0, 3).forEach(function (k) { evs[k] = 0; });
+    (D.eventos || []).forEach(function (e) { if (!NOM[e.p]) NOM[e.p] = '🖱️ ' + nomEv(e); evs[e.p] = (evs[e.p] || 0) + e.c; });
+    var evH = Object.keys(evs).sort(function (a, b) { return evs[b] - evs[a]; }).slice(0, 12).map(function (k) { return '<div class="fila"><span>' + esc(NOM[k]) + '</span><b>' + evs[k] + '</b></div>'; }).join('');
+    var h = cabPer() +
+      '<div class="grande">' + tot + ' <span class="sub">visitas a páginas · ' + esc(nomP) + '</span></div><div class="sub">No incluye las visitas de los dispositivos en modo asesor (desde que se activó este filtro) ni las del club de natación. Todo lo de abajo corresponde al periodo elegido arriba.</div>' +
+      '<h4>' + (mes ? 'Por día (' + esc(nomP) + ')' : 'Últimos 30 días (por día)') + '</h4><div class="bars">' + porDia.map(function (x) { return '<i title="' + esc(x.k.split('-').reverse().join('/')) + ': ' + x.n + '" style="height:' + Math.max(3, Math.round(x.n / mx * 100)) + '%"></i>'; }).join('') + '</div>' +
+      '<h4>Qué miran (' + esc(nomP) + ')</h4><div class="fila"><span>🏠 Portada / listado</span><b>' + portada + '</b></div><div class="fila"><span>🚗 Fichas de coches</span><b>' + fichas + '</b></div><div class="fila"><span>📄 Otras páginas</span><b>' + Math.max(0, otras) + '</b></div>' +
+      '<h4>Páginas y coches más vistos (' + esc(nomP) + ')</h4>' + (top.length ? top.slice(0, 15).map(function (x) { return '<div class="fila"><a href="' + esc(x.p.p) + '">' + esc(limpiaTitulo(x.p.t, x.p.p)) + '</a><b>' + x.n + '</b></div>'; }).join('') : '<div class="sub">Sin visitas en este periodo.</div>') +
+      '<h4>Acciones de los visitantes (' + esc(nomP) + ')</h4>' + evH + '<div class="sub">' + esc(NOTA_FIN) + '</div>' +
+      '<h4>Horas con más visitas (' + esc(nomP) + ')</h4><div class="bars">' + horas.map(function (n, i) { return '<i class="h" title="' + i + ':00 · ' + n + '" style="height:' + Math.max(3, Math.round(n / mh * 100)) + '%"></i>'; }).join('') + '</div><div class="sub">0 h ← → 23 h (hora de España)</div>' +
+      '<h4>De dónde llegan (' + esc(nomP) + ')</h4><div id="rd-vis-r"><button class="btn" type="button" data-ref="web">🌐 De dónde llegan a toda la web</button>' + (esFicha() ? ' <button class="btn" type="button" data-ref="pag">Solo a esta ficha</button>' : '') + '</div>' +
+      '<p style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" data-act="1">🔄 Actualizar</button><button class="btn" type="button" data-pdf="1">📄 Informe PDF</button><button class="btn" type="button" data-csv="1">⬇️ Excel (CSV)</button></p><div class="sub">El PDF sale por el cuadro de imprimir: elige «Guardar como PDF» (en el móvil: Compartir → Guardar en Archivos). Lleva el periodo seleccionado arriba (para un mes completo, elige el mes en «📅 Un mes…»).</div>';
     c.innerHTML = h;
-    c.onclick = function (e) {
-      var b = e.target.closest && e.target.closest('button'); if (!b) return;
-      if (b.dataset.per) { periodo = b.dataset.per; pintaPanel(); }
-      else if (b.dataset.act) { cargar(true).then(function (j) { J = j; pintaPanel(); pintaPill(); }); }
-      else if (b.dataset.pdf) { b.disabled = true; b.textContent = 'Preparando…'; informe().then(function () { b.disabled = false; b.textContent = '📄 Informe PDF'; }, function (er) { b.disabled = false; b.textContent = '📄 Informe PDF'; alert(er.message); }); }
-      else if (b.dataset.csv) { descargarCsv(); }
-      else if (b.dataset.ref) {
-        var box = document.getElementById('rd-vis-r'), fp = function (x, y, cab) { return '<div class="fila"' + (cab ? ' style="align-items:flex-start"' : '') + '><span>' + x + '</span>' + (cab ? y : '<b>' + y + '</b>') + '</div>'; }, pintaR = function (r) { box.innerHTML = htmlFuentes(r.refs || [], fp); }, errR = function (er) { box.innerHTML = '<p class="err">' + esc(er.message) + '</p>'; };
-        box.textContent = 'Cargando (unos segundos)…';
-        if (b.dataset.ref === 'web') pedir('/gc/fuentes?' + rango()).then(pintaR).catch(errR);
-        else { var pg = buscarPag(J, rutaActual()); if (!pg) { box.innerHTML = '<div class="sub">Esta página aún no tiene visitas registradas.</div>'; return; } pedir('/gc/refs/' + pg.i + '?' + rango()).then(pintaR).catch(errR); }
-      }
-    };
   }
   // ---- exportar: informe PDF (por el cuadro de imprimir) y CSV
-  var diasDe = function (per) { return { hoy: ultimos(1), ayer: [ultimos(2)[0]], '7': ultimos(7), '30': ultimos(30) }[per]; };
-  var nomPer = function (per) { return { hoy: 'Hoy', ayer: 'Ayer', '7': 'Últimos 7 días', '30': 'Últimos 30 días' }[per]; };
   var fe = function (k) { return String(k).split('-').reverse().join('/'); };
   var rotulo = function (x) { var n = limpiaTitulo(x.t, x.p); return n || x.p; };
-  var NOMEV = { 'accion/whatsapp': '💬 Clic en WhatsApp', 'accion/llamada': '📞 Clic en teléfono', 'accion/correo': '✉️ Clic en correo' };
-  var nomEv = function (e) { var tt = String(e.t || ''), pr = String(e.p).replace(/[-_\/]+/g, ' ').trim(); return NOMEV[e.p] || (!tt || /</.test(tt) ? pr.charAt(0).toUpperCase() + pr.slice(1) : tt); };
   async function informe() {
-    var j = await cargar(true); J = j; var ps = j.paginas || [], dd = diasDe(periodo), tot = ps.reduce(function (a, p) { return a + suma(p, dd); }, 0);
+    var j = await cargar(true); J = j; CACHE = {}; var D = periodo === '30' ? j : await datosPer(periodo, true), mes = esMes(periodo), dd = diasPer(periodo), nomP = nomPer(periodo);
+    var ps = D.paginas || [], tot = ps.reduce(function (a, p) { return a + suma(p, dd); }, 0);
     var top = ps.map(function (p) { return { p: p, n: suma(p, dd) }; }).filter(function (x) { return x.n > 0; }).sort(function (a, b) { return b.n - a.n; });
     var portada = top.filter(function (x) { return x.p.p === '/' || /^\/(alejandro|eva)\/?$/.test(x.p.p); }).reduce(function (a, x) { return a + x.n; }, 0), fichas = top.filter(function (x) { return /\/coches\//.test(x.p.p); }).reduce(function (a, x) { return a + x.n; }, 0);
-    var porDia = ultimos(30).map(function (k) { return ps.reduce(function (a, p) { return a + ((p.d && p.d[k]) || 0); }, 0); }), mx = Math.max.apply(null, porDia.concat([1]));
+    var gDias = mes ? dd : ultimos(30), gPs = mes ? ps : (j.paginas || []);
+    var porDia = gDias.map(function (k) { return gPs.reduce(function (a, p) { return a + ((p.d && p.d[k]) || 0); }, 0); }), mx = Math.max.apply(null, porDia.concat([1]));
     var horas = new Array(24).fill(0); ps.forEach(function (p) { (p.h || []).forEach(function (n, i) { horas[i] += n; }); }); var mh = Math.max.apply(null, horas.concat([1]));
     var fila = function (a, b) { return '<div class="pr-f"><span>' + esc(a) + '</span><b>' + esc(b) + '</b></div>'; };
     var pg = esFicha() ? buscarPag(j, rutaActual()) : null, refsHtml = '';
-    try { var r = await pedir('/gc/fuentes?' + rango()); refsHtml = htmlFuentes(r.refs || [], function (x, y, cab) { return '<div class="pr-f"><span>' + x + '</span><span style="flex:none">' + (cab ? y : '<b>' + y + '</b>') + '</span></div>'; }); } catch (e) {}
-    var evs = {}; Object.keys(NOMEV).forEach(function (k) { evs[k] = { n: NOMEV[k], c: 0 }; }); (j.eventos || []).forEach(function (e) { evs[e.p] = evs[e.p] || { n: nomEv(e), c: 0 }; evs[e.p].c += e.c; });
-    var ficha = esFicha() && pg ? '<h2>Esta ficha: ' + esc(rotulo(pg)) + '</h2>' + fila('Hoy', suma(pg, ultimos(1))) + fila('Últimos 7 días', suma(pg, ultimos(7))) + fila('Últimos 30 días', suma(pg, ultimos(30))) : '';
-    var h = '<h1>Visitas · Automóviles Rueda (web de coches)</h1><p class="pr-sub">' + esc(nomPer(periodo)) + ' · generado el ' + esc(new Date().toLocaleString('es-ES')) + ' · fuente: GoatCounter. No incluye las visitas de dispositivos en modo asesor ni las del club de natación.</p>' +
+    try { var r = await pedir('/gc/fuentes?' + rangoDias(dd)); refsHtml = htmlFuentes(r.refs || [], function (x, y, cab) { return '<div class="pr-f"><span>' + x + '</span><span style="flex:none">' + (cab ? y : '<b>' + y + '</b>') + '</span></div>'; }); } catch (e) {}
+    var evs = {}; Object.keys(NOMEV).slice(0, 3).forEach(function (k) { evs[k] = { n: NOMEV[k], c: 0 }; }); (D.eventos || []).forEach(function (e) { evs[e.p] = evs[e.p] || { n: nomEv(e), c: 0 }; evs[e.p].c += e.c; });
+    var pgP = esFicha() ? buscarPag(D, rutaActual()) : null;
+    var ficha = esFicha() && (pg || pgP) ? '<h2>Esta ficha: ' + esc(rotulo(pg || pgP)) + '</h2>' + (mes ? fila(nomP, pgP ? suma(pgP, dd) : 0) : fila('Hoy', suma(pg, ultimos(1))) + fila('Últimos 7 días', suma(pg, ultimos(7))) + fila('Últimos 30 días', suma(pg, ultimos(30)))) : '';
+    var h = '<h1>Visitas · Automóviles Rueda (web de coches)</h1><p class="pr-sub">' + esc(nomP) + ' · generado el ' + esc(new Date().toLocaleString('es-ES')) + ' · fuente: GoatCounter. No incluye las visitas de dispositivos en modo asesor ni las del club de natación.</p>' +
       '<div class="pr-gr">' + tot + ' <span style="font:500 13px system-ui;color:#666">visitas a páginas</span></div>' + ficha +
-      '<h2>Últimos 30 días (por día)</h2><div class="pr-bars">' + porDia.map(function (n, i) { return '<i title="' + n + '" style="height:' + Math.max(3, Math.round(n / mx * 100)) + '%"></i>'; }).join('') + '</div><div class="pr-p">' + fe(ultimos(30)[0]) + ' → ' + fe(ultimos(30)[29]) + ' · máximo ' + mx + ' visitas en un día</div>' +
-      '<h2>Qué miran (' + esc(nomPer(periodo).toLowerCase()) + ')</h2>' + fila('Portada / listado', portada) + fila('Fichas de coches', fichas) + fila('Otras páginas', Math.max(0, tot - portada - fichas)) +
+      '<h2>' + (mes ? 'Por día' : 'Últimos 30 días (por día)') + '</h2><div class="pr-bars">' + porDia.map(function (n, i) { return '<i title="' + n + '" style="height:' + Math.max(3, Math.round(n / mx * 100)) + '%"></i>'; }).join('') + '</div><div class="pr-p">' + fe(gDias[0]) + ' → ' + fe(gDias[gDias.length - 1]) + ' · máximo ' + mx + ' visitas en un día</div>' +
+      '<h2>Qué miran (' + esc(nomP.toLowerCase()) + ')</h2>' + fila('Portada / listado', portada) + fila('Fichas de coches', fichas) + fila('Otras páginas', Math.max(0, tot - portada - fichas)) +
       '<h2>Páginas y coches más vistos</h2>' + (top.length ? top.slice(0, 20).map(function (x) { return fila(rotulo(x.p), x.n); }).join('') : fila('Sin visitas en este periodo', '')) +
-      '<h2>Acciones de los visitantes (30 días)</h2>' + Object.keys(evs).sort(function (a, b) { return evs[b].c - evs[a].c; }).slice(0, 10).map(function (k) { return fila(evs[k].n, evs[k].c); }).join('') +
-      '<h2>Horas con más visitas (30 días, hora de España)</h2><div class="pr-bars">' + horas.map(function (n) { return '<i class="h" style="height:' + Math.max(3, Math.round(n / mh * 100)) + '%"></i>'; }).join('') + '</div><div class="pr-p">0 h ← → 23 h</div>' +
-      (refsHtml ? '<h2>De dónde llegan a toda la web (30 días)</h2>' + refsHtml : '');
+      '<h2>Acciones de los visitantes (' + esc(nomP.toLowerCase()) + ')</h2>' + Object.keys(evs).sort(function (a, b) { return evs[b].c - evs[a].c; }).slice(0, 12).map(function (k) { return fila(evs[k].n, evs[k].c); }).join('') + '<div class="pr-p" style="margin-top:4px">' + esc(NOTA_FIN) + '</div>' +
+      '<h2>Horas con más visitas (' + esc(nomP.toLowerCase()) + ', hora de España)</h2><div class="pr-bars">' + horas.map(function (n) { return '<i class="h" style="height:' + Math.max(3, Math.round(n / mh * 100)) + '%"></i>'; }).join('') + '</div><div class="pr-p">0 h ← → 23 h</div>' +
+      (refsHtml ? '<h2>De dónde llegan a toda la web (' + esc(nomP.toLowerCase()) + ')</h2>' + refsHtml : '');
     var old = document.getElementById('rd-vis-print'); if (old) old.remove();
     var d = document.createElement('div'); d.id = 'rd-vis-print'; d.innerHTML = h; document.body.appendChild(d); document.documentElement.classList.add('rd-vis-imp');
     var fin = function () { document.documentElement.classList.remove('rd-vis-imp'); var x = document.getElementById('rd-vis-print'); if (x) x.remove(); window.removeEventListener('afterprint', fin); };
     window.addEventListener('afterprint', fin); setTimeout(function () { window.print(); }, 150);
   }
   function descargarCsv() {
-    if (!J) return; var q = function (t) { return '"' + String(t == null ? '' : t).replace(/"/g, '""') + '"'; }, ps = J.paginas || [], hoyK = ultimos(1), ayK = [ultimos(2)[0]], s7 = ultimos(7), s30 = ultimos(30);
-    var filas = ps.map(function (p) { return ['Página', p.p, rotulo(p), suma(p, hoyK), suma(p, ayK), suma(p, s7), suma(p, s30)]; }).sort(function (a, b) { return b[6] - a[6]; });
-    (J.eventos || []).forEach(function (e) { filas.push(['Acción', e.p, nomEv(e), '', '', '', e.c]); });
-    var csv = '\ufeff' + ['tipo', 'ruta', 'nombre', 'hoy', 'ayer', '7 días', '30 días'].map(q).join(';') + '\n' + filas.map(function (f) { return f.map(q).join(';'); }).join('\n');
-    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = 'visitas_' + dia(new Date()) + '.csv'; document.body.appendChild(a); a.click(); setTimeout(function () { a.remove(); }, 500);
+    if (!J) return; var q = function (t) { return '"' + String(t == null ? '' : t).replace(/"/g, '""') + '"'; }, csv, nombre;
+    var C = CACHE[periodo], dd = diasPer(periodo);
+    if (periodo !== '30' && C) {   // periodo concreto (hoy, ayer, 7 días o un mes): una sola columna con ese periodo
+      var psP = C.j.paginas || [], fP = psP.map(function (p) { return ['Página', p.p, rotulo(p), suma(p, dd)]; }).sort(function (a, b) { return b[3] - a[3]; });
+      (C.j.eventos || []).forEach(function (e) { fP.push(['Acción', e.p, nomEv(e), e.c]); });
+      csv = '\ufeff' + ['tipo', 'ruta', 'nombre', nomPer(periodo)].map(q).join(';') + '\n' + fP.map(function (f) { return f.map(q).join(';'); }).join('\n'); nombre = 'visitas_' + (esMes(periodo) ? periodo.slice(2) : periodo) + '_' + dia(new Date()) + '.csv';
+    } else {
+      var ps = J.paginas || [], hoyK = ultimos(1), ayK = [ultimos(2)[0]], s7 = ultimos(7), s30 = ultimos(30);
+      var filas = ps.map(function (p) { return ['Página', p.p, rotulo(p), suma(p, hoyK), suma(p, ayK), suma(p, s7), suma(p, s30)]; }).sort(function (a, b) { return b[6] - a[6]; });
+      (J.eventos || []).forEach(function (e) { filas.push(['Acción', e.p, nomEv(e), '', '', '', e.c]); });
+      csv = '\ufeff' + ['tipo', 'ruta', 'nombre', 'hoy', 'ayer', '7 días', '30 días'].map(q).join(';') + '\n' + filas.map(function (f) { return f.map(q).join(';'); }).join('\n'); nombre = 'visitas_' + dia(new Date()) + '.csv';
+    }
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = nombre; document.body.appendChild(a); a.click(); setTimeout(function () { a.remove(); }, 500);
   }
   function iniciar() {
     if (iniciado || !esAs()) return; iniciado = true;
