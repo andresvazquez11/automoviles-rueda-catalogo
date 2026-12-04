@@ -1818,3 +1818,10 @@ body.rd-dark #rd-dock { background: rgba(34,29,27,.94); }
 @media (max-width: 640px) { .rd-sticky-mobile { background: rgba(255,255,255,.95); } body.rd-dark .rd-sticky-mobile { background: rgba(34,29,27,.95); } }
 #rd-vis-p .v { background: rgba(255,255,255,.97) !important; }
 body.rd-dark #rd-vis-p .v { background: rgba(34,29,27,.97) !important; }
+
+/* Destacados en ordenador: 3 tarjetas grandes que ocupan todo el ancho (más grandes que las de la parrilla) */
+@media (min-width: 900px) {
+  .rd-featured-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
+  .rd-card-featured .rd-card-modelo { font-size: 24px; }
+  .rd-card-featured .rd-card-precio { font-size: 30px; }
+}
