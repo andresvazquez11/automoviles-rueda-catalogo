@@ -259,6 +259,16 @@
   "precio": "34.500",
   "version": "51,5kWh Endurance Dynamic Plus Launch Edition 155 kW (210 CV)"
  },
+ "cupra-raval-mf220826275": {
+  "baja": "2026-12-04",
+  "cambio": "Automatico",
+  "combustible": "Eléctrico",
+  "fecha": "2026",
+  "km": "1.800 km",
+  "modelo": "CUPRA Raval",
+  "precio": "32.900",
+  "version": "Endurance Urban 51,5kWh 155 kW (211 CV)"
+ },
  "cupra-terramar-178079683": {
   "baja": "2026-11-17",
   "cambio": "Automático",
@@ -578,6 +588,16 @@
   "modelo": "SEAT Arona",
   "precio": "21.900",
   "version": "1.0 TSI FR Ecomotive+Sound & Hook 85 kW (115 CV)"
+ },
+ "seat-arona-mf220826623": {
+  "baja": "2026-12-04",
+  "cambio": "Manual",
+  "combustible": "Gasolina",
+  "fecha": "2022",
+  "km": "55.074 km",
+  "modelo": "SEAT Arona",
+  "precio": "16.500",
+  "version": "1.0 TSI S&S Xperience 81 kW (110 CV)"
  },
  "seat-ateca-171720715": {
   "baja": "2026-09-26",

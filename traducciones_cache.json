@@ -388,6 +388,11 @@
     ],
     "version_en": "1.0 TSI S&S FR 85 kW (115 HP)"
   },
+  "0ffa04edc4b0d89f": {
+    "color_en": "",
+    "equipamiento_en": [],
+    "version_en": "1.0 TSI Xperience Special Edition 85 kW (115 HP)"
+  },
   "100acff9f898273d": {
     "color_en": "",
     "equipamiento_en": [
@@ -851,6 +856,11 @@
     "color_en": "",
     "equipamiento_en": [],
     "version_en": "1.0 TSI FR Ecomotive+Sound & Hook 85 kW (115 HP)"
+  },
+  "263d5dcffb75381c": {
+    "color_en": "",
+    "equipamiento_en": [],
+    "version_en": "59kWh E-Boost Pack 170 kW (231 hp)"
   },
   "273a4590c482a193": {
     "color_en": "",
@@ -2422,6 +2432,22 @@
       "Plasma (Mica) with Black Roof"
     ],
     "version_en": "51.5kWh Endurance Dynamic Plus Launch Edition 155 kW (210 HP)"
+  },
+  "68e35168e46e734f": {
+    "color_en": "Dark Grey",
+    "equipamiento_en": [
+      "Front, rear, and side parking distance system with sensors and cameras",
+      "Full LED lighting system: brake lights, front fog lights, low beams, side indicators, daytime running lights, tail lights, and high beams",
+      "Top speed: 160 km/h",
+      "18-inch front and rear alloy wheels, 7.0 inches wide (45.7 cm and 17.8 cm)",
+      "Headlights with complex surface lens, LED bulbs, and LED high beams",
+      "Cloth seat upholstery (main material) and cloth trim (secondary material)",
+      "Driver and passenger sport front seats with manual fore/aft, height, and backrest recline adjustment",
+      "Three-passenger forward-facing rear bench seat with fixed cushion and asymmetric split-folding backrest",
+      "Multifunction synthetic leather steering wheel with height and reach adjustment",
+      "Auto-dimming interior rear-view mirror / camera system"
+    ],
+    "version_en": "Endurance Urban 51.5kWh 155 kW (211 hp)"
   },
   "68f92cbc0a5d1ce6": {
     "color_en": "",
@@ -5017,6 +5043,22 @@
       "Separate climate controls for driver, front passenger, and rear seats"
     ],
     "version_en": "1.5 eTSI Beyond DSG 110 kW (150 HP)"
+  },
+  "c8377c48ac70b069": {
+    "color_en": "Red",
+    "equipamiento_en": [
+      "Front parking sensors with radar, rear parking sensors with radar and camera, side parking sensors with radar",
+      "Lane Keeping Assist",
+      "Digital dual-zone climate control for driver and passenger",
+      "Top speed: 190 km/h",
+      "Leather multifunction sports steering wheel",
+      "Keyless-Entry central locking",
+      "Cruise control with speed limiter",
+      "Dual-zone Climatronic",
+      "With multifunction camera",
+      "6.5J x 17\" light alloy wheels"
+    ],
+    "version_en": "1.0 TSI S&S Xperience 81 kW (110 HP)"
   },
   "c8d091d70a251835": {
     "color_en": "Black",
