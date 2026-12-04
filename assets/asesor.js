@@ -44,7 +44,7 @@
     cache = (async function () {
       var l = local(), r = null, g = pw; if (!g) { try { g = localStorage.getItem(KEY); } catch (e) {} }
       if (g) { try { r = await descifrar(g); r.fuente = 'publicado (cifrado)'; if (pw) { try { localStorage.setItem(KEY, pw); } catch (e) {} } } catch (e) { if (pw) throw e; try { localStorage.removeItem(KEY); } catch (x) {} } }
-      if (l && (!r || (l.generado || '') >= (r.generado || ''))) { l.fuente = 'cargado en este dispositivo'; if (r && r.costes) aplicarCostes(l, r.costes); return l; }
+      if (l && (!r || (l.generado || '') >= (r.generado || ''))) { l.fuente = 'cargado en este dispositivo'; if (r && r.costes) aplicarCostes(l, r.costes); if (r && l.alertas_n == null) l.alertas_n = r.alertas_n; return l; }
       return r;
     })();
     return cache;
