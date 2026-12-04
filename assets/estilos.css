@@ -1811,3 +1811,10 @@ html.rd-asesor .rde-btn-descargar { background: linear-gradient(135deg,rgba(224,
   .rd-asesor-barra .rd-ab-bell { margin-left: auto; }
 }
 @media (min-width: 1700px) { .rd-grid { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); } }
+
+/* ── Barras y paneles flotantes: cristal casi opaco (si no, el contenido de detrás se transparenta y no se lee) ── */
+html body #rd-dock { background: rgba(255,255,255,.94); }
+body.rd-dark #rd-dock { background: rgba(34,29,27,.94); }
+@media (max-width: 640px) { .rd-sticky-mobile { background: rgba(255,255,255,.95); } body.rd-dark .rd-sticky-mobile { background: rgba(34,29,27,.95); } }
+#rd-vis-p .v { background: rgba(255,255,255,.97) !important; }
+body.rd-dark #rd-vis-p .v { background: rgba(34,29,27,.97) !important; }
