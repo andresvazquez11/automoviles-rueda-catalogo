@@ -1598,3 +1598,179 @@ html:not(.rd-asesor) .rd-ubic, html:not(.rd-asesor) #rd-ubic-ficha, html:not(.rd
 .rd-nt-l, .rd-nt-c { display: block; margin-top: 4px; color: #1a1a1a; text-decoration: none; }
 a.rd-nt-l { color: #1d5f8a; text-decoration: underline; }
 @media (prefers-color-scheme: dark) { .rd-ab-notis { background: #1f1f1f; color: #eee; border-color: #444; } .rd-nt-cab { background: #2a2a2a; } .rd-nt { border-color: #333; } .rd-nt.nuevo { background: #3a3000; } .rd-nt-l, .rd-nt-c { color: #eee; } a.rd-nt-l { color: #8fc7ff; } }
+
+/* ═════════════════════════════════════════════════════════════════
+   ESTILO AURORA FUSIONADO (5-dic-2026)
+   Mismos colores de siempre (beige, rojo, cobre, titulares condensados)
+   + luz de colores que se mueve despacio detrás, superficies de cristal,
+   degradados rojo→naranja y efectos de abrir/volver (assets/efectos.js).
+   Punto de retorno: etiqueta git «antes-aurora-2026-12-04».
+   ═════════════════════════════════════════════════════════════════ */
+:root {
+  --au-surf: rgba(255,255,255,.74); --au-surf-2: rgba(255,255,255,.55); --au-bd: rgba(255,255,255,.92);
+  --au-glow: 0 10px 28px rgba(120,60,30,.12), inset 0 1px 0 #fff;
+  --au-on: linear-gradient(135deg,#c9323a,#e0782a); --au-onglow: 0 8px 22px rgba(190,60,40,.34);
+  --au-chip: rgba(255,255,255,.7); --au-lab: #a8641f;
+}
+body.rd-dark {
+  --au-surf: rgba(34,29,27,.68); --au-surf-2: rgba(255,255,255,.07); --au-bd: rgba(255,200,170,.22);
+  --au-glow: 0 0 24px rgba(220,90,60,.14), inset 0 1px 0 rgba(255,255,255,.08);
+  --au-chip: rgba(255,255,255,.08); --au-lab: #f0a35a;
+}
+html::before {
+  content: ""; position: fixed; inset: -15%; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(50% 26% at 8% 14%, rgba(224,120,42,.42), transparent 72%),
+    radial-gradient(46% 26% at 96% 34%, rgba(200,35,43,.34), transparent 72%),
+    radial-gradient(50% 28% at 6% 66%, rgba(168,100,31,.36), transparent 72%),
+    radial-gradient(46% 26% at 94% 90%, rgba(240,110,130,.34), transparent 72%);
+  animation: au-luz 22s ease-in-out infinite alternate;
+}
+html:has(body.rd-dark)::before { opacity: .8; }
+@keyframes au-luz { from { transform: translate(0,0) scale(1); } to { transform: translate(-4%,3%) scale(1.08); } }
+@media (prefers-reduced-motion: reduce) { html::before { animation: none; } }
+@media print { html::before { display: none; } }
+
+/* Cabecera de cristal oscuro (conserva el negro cálido y el filo rojo) */
+.rd-header { background: rgba(20,17,15,.86); backdrop-filter: blur(16px) saturate(1.4); -webkit-backdrop-filter: blur(16px) saturate(1.4); }
+body.rd-dark .rd-header { background: rgba(20,17,15,.82); }
+.rd-nav-btn { border-radius: 99px; border-color: rgba(255,255,255,.28); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.rd-nav-btn.activo, .rd-nav-btn:hover { background: var(--au-on); border-color: transparent; box-shadow: var(--au-onglow); }
+
+/* Tarjetas, secciones y paneles: cristal con borde brillante */
+.rd-card, .rd-section, .rd-banner, .rd-price-panel, .rd-hist-card, .rd-fin-ejemplo, .rd-clave, .rd-sim, .rd-resenas {
+  background: var(--au-surf); border: 1px solid var(--au-bd); box-shadow: var(--au-glow);
+  backdrop-filter: blur(10px) saturate(1.3); -webkit-backdrop-filter: blur(10px) saturate(1.3);
+}
+.rd-card { border-top: 3px solid var(--rd-red); border-radius: 18px; }
+.rd-section { border-radius: 20px; }
+.rd-card:hover { box-shadow: 0 16px 38px rgba(160,60,30,.22), inset 0 1px 0 #fff; }
+body.rd-dark .rd-card:hover { box-shadow: 0 0 30px rgba(220,90,60,.25), inset 0 1px 0 rgba(255,255,255,.1); }
+.rd-card-precio, .rd-pf-precio, .rd-cx-precio, .rd-fe-cuota strong {
+  background: linear-gradient(90deg,#c9323a,#e0782a 75%,#f0a35a); -webkit-background-clip: text; background-clip: text;
+  color: transparent; -webkit-text-fill-color: transparent; width: fit-content;
+}
+
+/* Botones, filtros y etiquetas */
+.rd-btn-primary, .rd-hero-cta, .rd-banner-cta, .rd-btn-wa, .rd-filtros-ver {
+  background: var(--au-on); color: #fff; border-color: transparent; box-shadow: var(--au-onglow);
+  transition: transform .12s ease, box-shadow .15s ease, filter .15s ease;
+}
+.rd-btn-primary:hover, .rd-hero-cta:hover, .rd-banner-cta:hover, .rd-btn-wa:hover, .rd-filtros-ver:hover { background: var(--au-on); filter: brightness(1.07); }
+.rd-btn-primary:active, .rd-hero-cta:active, .rd-banner-cta:active, .rd-btn-wa:active, .rd-filtros-ver:active, .rd-filter-btn:active { transform: scale(.97); }
+.rd-btn-secondary, .rd-filter-btn, .rd-sort-select, .rd-search-input, .rd-lang-btn, .rd-aplicado {
+  background-color: var(--au-surf); border: 1px solid var(--au-bd); box-shadow: var(--au-glow);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+}
+.rd-filter-btn.activo, .rd-filter-btn.active, .rd-filter-btn[aria-pressed="true"] { background: var(--au-on); color: #fff; border-color: transparent; box-shadow: var(--au-onglow); }
+.rd-filtros-btn { background: rgba(20,17,15,.88); color: #fff; border-color: transparent; backdrop-filter: blur(10px); }
+.rd-pill, .rd-spec-badge, .rd-dwa-chip, .rd-f-chip { background: var(--au-chip); border: 1px solid var(--au-bd); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.rd-search-input:focus { border-color: var(--rd-red); box-shadow: 0 0 0 3px rgba(200,35,43,.18); }
+.rd-badge-oferta, .rd-rebaja-badge, .rd-oferta-pill { background: var(--au-on); border-radius: 99px; box-shadow: var(--au-onglow); }
+
+/* Barra inferior de las fichas en móvil y WhatsApp flotante */
+@media (max-width: 640px) {
+  .rd-sticky-mobile { background: var(--au-surf); backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4); border-top: 1px solid var(--au-bd); }
+}
+.rd-whatsapp-float { background: linear-gradient(135deg,#25d366,#1fae55); box-shadow: 0 8px 24px rgba(37,211,102,.45), inset 0 1px 0 rgba(255,255,255,.35); }
+.rd-footer { border-top-color: var(--au-bd); }
+
+/* ── Efectos al cambiar de página (efectos.js): zoom desde el toque y entrada desde la izquierda al volver ── */
+html.au-zoom::view-transition-new(root) { animation: au-zoom-in .34s cubic-bezier(.2,.8,.2,1) both; transform-origin: var(--au-x, 50%) var(--au-y, 40%); }
+html.au-zoom::view-transition-old(root) { animation: au-fade-out .2s ease both; }
+html.au-atras::view-transition-new(root) { animation: au-atras-in .3s cubic-bezier(.2,.8,.2,1) both; }
+html.au-atras::view-transition-old(root) { animation: au-fade-out .18s ease both; }
+@keyframes au-zoom-in { from { opacity: 0; transform: scale(.88); } to { opacity: 1; transform: none; } }
+@keyframes au-atras-in { from { opacity: .5; transform: translateX(-22%); } to { opacity: 1; transform: none; } }
+@keyframes au-fade-out { to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { html.au-zoom::view-transition-new(root), html.au-atras::view-transition-new(root) { animation: none; } }
+
+/* ── Modo asesor, rediseño Aurora (5-dic-2026): panel de herramientas, dock de botones flotantes, marco y paneles ── */
+html.rd-asesor .rd-asesor-barra {
+  display: block; margin: 12px 14px 16px; padding: 0; border: 1px solid var(--au-bd); border-radius: 20px;
+  background: var(--au-surf); box-shadow: var(--au-glow); backdrop-filter: blur(14px) saturate(1.3); -webkit-backdrop-filter: blur(14px) saturate(1.3);
+}
+@media (min-width: 900px) { html.rd-asesor .rd-asesor-barra { max-width: 1100px; margin-left: auto; margin-right: auto; } }
+.rd-ab-cab { padding: 13px 14px; flex-wrap: wrap; row-gap: 6px; }
+.rd-ab-cab > b { display: flex; align-items: center; gap: 9px; font: 700 15px/1 var(--rd-display); text-transform: uppercase; letter-spacing: .05em; }
+.rd-ab-cab > b svg { width: 22px; height: 22px; padding: 4px; border-radius: 8px; background: var(--au-on); stroke: #fff; box-shadow: var(--au-onglow); }
+.rd-ab-cab svg, .rd-ab-t svg, #rd-dock svg { fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.rd-ab-insignia { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 99px; background: var(--au-chip); border: 1px solid var(--au-bd); opacity: 1; }
+.rd-ab-alerta { display: inline-flex; align-items: center; gap: 5px; border-radius: 99px; padding: 3px 10px; background: rgba(200,35,43,.12); color: var(--rd-red); border: 1px solid rgba(200,35,43,.3); }
+.rd-ab-alerta svg { width: 14px; height: 14px; stroke: currentColor; }
+.rd-ab-bell { width: 38px; height: 38px; border-radius: 50%; padding: 0; display: grid; place-items: center; background: var(--au-surf); border: 1px solid var(--au-bd); box-shadow: var(--au-glow); color: var(--rd-ink); position: relative; }
+.rd-ab-bell svg { width: 18px; height: 18px; stroke: currentColor; }
+.rd-ab-flecha { font-size: 12px; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: var(--au-chip); border: 1px solid var(--au-bd); opacity: 1; }
+.rd-ab-cuerpo { display: block; padding: 0 14px 14px; }
+.rd-ab-sec { font: 800 10.5px/1 var(--rd-font); letter-spacing: .09em; text-transform: uppercase; color: var(--au-lab); margin: 12px 2px 8px; }
+.rd-ab-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.rd-ab-t {
+  display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 9px 12px; border-radius: 16px; text-align: left; cursor: pointer;
+  font: 700 13px/1.2 var(--rd-font); color: var(--rd-ink); background: var(--au-surf-2); border: 1px solid var(--au-bd);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.5); transition: transform .12s ease, box-shadow .15s ease; text-decoration: none;
+}
+.rd-ab-t:hover { border-color: var(--rd-red); }
+.rd-ab-t:active { transform: scale(.97); }
+.rd-ab-t svg { flex: none; width: 34px; height: 34px; padding: 8px; border-radius: 11px; background: var(--au-on); stroke: #fff; box-shadow: 0 4px 12px rgba(190,60,40,.3); }
+.rd-ab-t span { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.rd-ab-t small { font-weight: 500; font-size: 11px; color: var(--rd-ink-soft); }
+.rd-ab-t-suave { background: transparent; border-style: dashed; }
+.rd-ab-t-suave svg { background: var(--rd-ink-soft); box-shadow: none; }
+@media (max-width: 380px) { .rd-ab-grid { grid-template-columns: 1fr; } }
+.rd-ab-estado { display: block; margin: 8px 2px 0; font-size: 12.5px; line-height: 1.45; color: var(--rd-ink-soft); opacity: 1; }
+.rd-ab-estado button { font: inherit; }
+.rd-ab-notis { border-radius: 14px; margin: 0 14px 10px; }
+
+/* Dock: escanear · folleto · visitas en una sola barra de cristal, abajo y centrada */
+#rd-dock {
+  display: none; position: fixed; left: 50%; transform: translateX(-50%); bottom: max(14px, env(safe-area-inset-bottom)); z-index: 9000;
+  gap: 2px; padding: 5px; border-radius: 99px; background: var(--au-surf); border: 1px solid var(--au-bd);
+  box-shadow: 0 12px 34px rgba(60,30,10,.22), var(--au-glow); backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4);
+}
+html.rd-asesor #rd-dock { display: flex; }
+@media (max-width: 640px) { body.rd-has-sticky #rd-dock { bottom: 78px; } }
+html body #rd-dock #rd-scan, html body #rd-dock .rd-folleto-btn, html body #rd-dock #rd-vis {
+  position: static; width: auto; height: auto; min-height: 44px; margin: 0; padding: 0 15px 0 12px; border: 0; border-radius: 99px; background: transparent;
+  box-shadow: none; color: var(--rd-ink); font: 700 13px/1 var(--rd-font); letter-spacing: 0; display: flex; align-items: center; gap: 7px; cursor: pointer; white-space: nowrap;
+  transition: background .15s ease, transform .12s ease;
+}
+html body #rd-dock #rd-scan:active, html body #rd-dock .rd-folleto-btn:active, html body #rd-dock #rd-vis:active { transform: scale(.95); }
+html body #rd-dock #rd-scan:hover, html body #rd-dock .rd-folleto-btn:hover, html body #rd-dock #rd-vis:hover { background: var(--au-chip); }
+#rd-dock svg { width: 20px; height: 20px; stroke: var(--rd-red); flex: none; }
+#rd-dock #rd-scan { background: var(--au-on) !important; color: #fff !important; box-shadow: var(--au-onglow) !important; }
+#rd-dock #rd-scan svg { stroke: #fff; }
+#rd-vis b { min-width: 22px; padding: 3px 7px; border-radius: 99px; background: var(--au-on); color: #fff; font-size: 11px; font-weight: 800; text-align: center; }
+#rd-vis small { display: none; }
+@media (max-width: 400px) { html body #rd-dock #rd-scan, html body #rd-dock .rd-folleto-btn, html body #rd-dock #rd-vis { padding: 0 11px 0 9px; gap: 5px; font-size: 12px; } }
+
+/* Marco «MODO ASESOR» más discreto, con la misma letra que la web */
+#rde-marco { border-width: 3px !important; border-color: rgba(224,120,42,.85) !important; }
+#rde-marco span { background: var(--au-on) !important; color: #fff !important; font-family: var(--rd-display) !important; font-weight: 600 !important; letter-spacing: .14em !important; padding: 3px 16px 5px !important; border-radius: 0 0 12px 12px !important; box-shadow: var(--au-onglow); }
+.rde-toast { background: rgba(20,17,15,.86) !important; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid rgba(255,200,170,.25); border-radius: 14px !important; font-family: var(--rd-font) !important; }
+
+/* Panel de visitas del asesor */
+#rd-vis-p { background: rgba(20,17,15,.5) !important; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+#rd-vis-p .v { background: var(--au-surf) !important; border: 1px solid var(--au-bd); box-shadow: 0 -10px 40px rgba(60,30,10,.25), var(--au-glow); backdrop-filter: blur(20px) saturate(1.4); -webkit-backdrop-filter: blur(20px) saturate(1.4); color: var(--rd-ink) !important; font-family: var(--rd-font) !important; border-radius: 22px 22px 0 0 !important; }
+#rd-vis-p .v *, #rd-vis-p h3, #rd-vis-p .tabs button, #rd-vis-p .tabs select, #rd-vis-p .x, #rd-vis-p .btn { font-family: var(--rd-font) !important; }
+#rd-vis-p h3 { font-family: var(--rd-display) !important; text-transform: uppercase; letter-spacing: .05em; font-weight: 600 !important; }
+#rd-vis-p .tabs button, #rd-vis-p .tabs select, #rd-vis-p .x, #rd-vis-p .btn { background: var(--au-chip) !important; border: 1px solid var(--au-bd) !important; color: var(--rd-ink) !important; border-radius: 99px !important; }
+#rd-vis-p .tabs button.on, #rd-vis-p .tabs select.on { background: var(--au-on) !important; color: #fff !important; border-color: transparent !important; box-shadow: var(--au-onglow); }
+#rd-vis-p .grande { background: var(--au-on); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; width: fit-content; font-family: var(--rd-display) !important; font-weight: 700 !important; }
+#rd-vis-p .bars i { background: var(--au-on) !important; }
+#rd-vis-p h4 { color: var(--au-lab) !important; }
+#rd-vis-p .fila a { color: var(--rd-ink) !important; }
+
+.rd-search-wrap svg { z-index: 2; pointer-events: none; }   /* la lupa por encima del campo de cristal */
+.rd-asesor-barra .rd-ab-t { border-radius: 16px; padding: 9px 12px; border: 1px solid var(--au-bd); background: var(--au-surf-2); font: 700 13px/1.2 var(--rd-font); color: var(--rd-ink); }
+.rd-asesor-barra .rd-ab-t-suave { background: transparent; border-style: dashed; }
+.rd-asesor-barra .rd-ab-t:hover { border-color: var(--rd-red); }
+.rd-ab-cab { flex-wrap: nowrap; }
+.rd-ab-cab > b { flex: 1; min-width: 0; }
+.rd-ab-insignia:empty { display: none; }
+.rd-asesor-barra .rd-ab-bell, .rd-asesor-barra .rd-ab-flecha { flex: none; }
+
+/* Botones del asesor dentro de la ficha: mismo lenguaje (cristal, esquinas redondeadas, letra de la web) */
+html.rd-asesor .rde-btn-enviar, html.rd-asesor .rde-btn-descargar, html.rd-asesor .rd-btn-imprimir-ficha { border-radius: 16px !important; border-style: solid !important; font-family: var(--rd-font) !important; letter-spacing: .06em !important; min-height: 52px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: var(--au-glow); }
+html.rd-asesor .rd-btn-imprimir-ficha { background: var(--au-surf) !important; border: 1px solid var(--au-bd) !important; color: var(--rd-ink) !important; }
+html.rd-asesor .rde-btn-enviar { background: linear-gradient(135deg,rgba(37,211,102,.18),rgba(37,211,102,.08)) !important; border: 1px solid rgba(37,211,102,.55) !important; color: #138a45 !important; }
+html.rd-asesor .rde-btn-descargar { background: linear-gradient(135deg,rgba(224,120,42,.18),rgba(224,120,42,.07)) !important; border: 1px solid rgba(224,120,42,.55) !important; color: #b9610f !important; }

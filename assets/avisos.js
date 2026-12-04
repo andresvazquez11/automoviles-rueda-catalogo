@@ -41,7 +41,7 @@
   async function pintar(el) {
     if (!el) return;
     var S = soporte(), esc = function (t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;'); };
-    var linea = function (h) { el.innerHTML = '🔔 <b>Avisos de coches nuevos y vendidos:</b> ' + h; };
+    var linea = function (h) { el.innerHTML = '<b>Avisos de coches nuevos y vendidos:</b> ' + h; };
     if (!S.ok || (S.ios && !S.app)) { linea(S.ios && !S.app ? 'para recibirlos en iPhone, <b>instala la app</b>: botón Compartir → «Añadir a pantalla de inicio» y ábrela desde el icono.' : 'este navegador no admite avisos.'); return; }
     if (!clave()) { linea('en esta app falta la contraseña: entra en <a href="/nuevos/" style="color:inherit">/nuevos/</a> y marca «Recordar».'); return; }
     if (Notification.permission === 'denied') { linea('están bloqueados en los ajustes del móvil (Ajustes → Notificaciones).'); return; }
@@ -50,7 +50,7 @@
     if (sub && Notification.permission === 'granted') {
       linea('<b>activados</b> en este dispositivo. <button type="button" id="rd-av-probar">Probar aviso</button> <button type="button" id="rd-av-off">Desactivar</button> <span id="rd-av-msg"></span>');
     } else {
-      linea('<button type="button" id="rd-av-on">🔔 Activar avisos en este móvil</button> <span id="rd-av-msg"></span>');
+      linea('<button type="button" id="rd-av-on">Activar avisos en este móvil</button> <span id="rd-av-msg"></span>');
     }
     var msg = function (t, ok) { var m = el.querySelector('#rd-av-msg'); if (m) { m.textContent = t; m.style.color = ok ? '#1c7a4a' : '#c8232b'; } };
     var on = el.querySelector('#rd-av-on'), off = el.querySelector('#rd-av-off'), pr = el.querySelector('#rd-av-probar');

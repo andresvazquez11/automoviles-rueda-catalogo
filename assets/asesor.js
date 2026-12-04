@@ -601,6 +601,7 @@ window.RDUBIC = (function () {
   }
   var limpiaTitulo = function (t, p) { t = String(t || '').replace(/\s+de ocasi[óo]n\b.*$/i, '').replace(/\s*[—|·-]\s*Autom[óo]viles Rueda.*$/i, '').trim(); if (p === '/') return '🏠 Portada'; return t || p; };
 
+  var ICO_OJO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>', ICO_CAM = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.6-2.4h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/></svg>';
   var iniciado = false, J = null, pill = null;
   function css() {
     var s = document.createElement('style');
@@ -624,18 +625,18 @@ window.RDUBIC = (function () {
   }
   function texto(J) {
     var hoy = ultimos(1), s7 = ultimos(7), s30 = ultimos(30), ps = J.paginas || [];
-    if (esFicha()) { var f = buscarPag(J, rutaActual()) || { d: {} }; return '👁 ' + suma(f, hoy) + ' hoy <small>· ' + suma(f, s7) + ' en 7 d · ' + suma(f, s30) + ' en 30 d</small>'; }
+    if (esFicha()) { var f = buscarPag(J, rutaActual()) || { d: {} }; return ICO_OJO + '<span>Visitas</span><b>' + suma(f, hoy) + '</b><small> hoy · ' + suma(f, s7) + ' en 7 d · ' + suma(f, s30) + ' en 30 d</small>'; }
     var tot = function (dias) { return ps.reduce(function (a, p) { return a + suma(p, dias); }, 0); };
-    return '👁 ' + tot(hoy) + ' hoy <small>· ' + tot(s7) + ' en 7 d</small>';
+    return ICO_OJO + '<span>Visitas</span><b>' + tot(hoy) + '</b><small> hoy · ' + tot(s7) + ' en 7 d</small>';
   }
   async function pintaPill() {
     if (!pill) return;
-    try { J = await cargar(); pill.innerHTML = texto(J); } catch (e) { pill.innerHTML = '👁 Visitas <small>(' + esc(e.message).slice(0, 60) + ')</small>'; }
+    try { J = await cargar(); pill.innerHTML = texto(J); pill.title = pill.textContent.replace(/\s+/g, ' ').trim(); } catch (e) { pill.innerHTML = ICO_OJO + '<span>Visitas</span>'; pill.title = e.message; }
   }
   var periodo = '7';
   function panel() {
     var p = document.getElementById('rd-vis-p'); if (p) p.remove();
-    p = document.createElement('div'); p.id = 'rd-vis-p'; p.innerHTML = '<div class="v"><div class="cab"><h3>👁 Visitas · web de coches</h3><button class="x" type="button">✕ Cerrar</button></div><div id="rd-vis-c">Cargando…</div></div>';
+    p = document.createElement('div'); p.id = 'rd-vis-p'; p.innerHTML = '<div class="v"><div class="cab"><h3>Visitas · web de coches</h3><button class="x" type="button">✕ Cerrar</button></div><div id="rd-vis-c">Cargando…</div></div>';
     document.body.appendChild(p);
     p.addEventListener('click', function (e) { if (e.target === p || (e.target.classList && e.target.classList.contains('x'))) p.remove(); });
     cargar(true).then(function (j) { J = j; pintaPanel(); pintaPill(); }).catch(function (e) { document.getElementById('rd-vis-c').innerHTML = '<p class="err">' + esc(e.message) + '</p>'; });
@@ -762,9 +763,9 @@ window.RDUBIC = (function () {
   }
   function iniciar() {
     if (iniciado || !esAs()) return; iniciado = true;
-    css(); pill = document.createElement('button'); pill.id = 'rd-vis'; pill.type = 'button'; pill.innerHTML = '👁 Visitas…'; pill.onclick = panel; document.body.appendChild(pill);
+    css(); pill = document.createElement('button'); pill.id = 'rd-vis'; pill.type = 'button'; pill.innerHTML = ICO_OJO + '<span>Visitas</span>'; pill.onclick = panel; document.body.appendChild(pill);
     // En modo asesor el botón de WhatsApp se sustituye por la cámara: escanear matrícula o bastidor desde cualquier página (abre el escáner en /stock/).
-    if (!document.getElementById('rd-scan')) { var sc = document.createElement('button'); sc.id = 'rd-scan'; sc.type = 'button'; sc.setAttribute('aria-label', 'Escanear matrícula o bastidor'); sc.title = 'Escanear matrícula o bastidor'; sc.innerHTML = '📷'; sc.onclick = function () { location.href = '/stock/#camara'; }; document.body.appendChild(sc); }
+    if (!document.getElementById('rd-scan')) { var sc = document.createElement('button'); sc.id = 'rd-scan'; sc.type = 'button'; sc.setAttribute('aria-label', 'Escanear matrícula o bastidor'); sc.title = 'Escanear matrícula o bastidor'; sc.innerHTML = ICO_CAM + '<span>Escanear</span>'; sc.onclick = function () { location.href = '/stock/#camara'; }; document.body.appendChild(sc); }
     pintaPill();
   }
   var arranca = function () { iniciar(); try { new MutationObserver(function () { sincSkip(); iniciar(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] }); } catch (e) {} };

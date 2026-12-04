@@ -364,7 +364,7 @@ body.rd-cx-abierto .rd-folleto-btn { display: none !important; }   /* comparador
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'rd-folleto-btn';
-    btn.innerHTML = '🖨 Imprimir folleto <small>· solo asesor</small>';
+    btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3h10v6M7 18H5a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2"/><rect x="7" y="14" width="10" height="7" rx="1"/></svg><span>Folleto</span>'; btn.title = 'Imprimir folleto (solo asesor)';
     btn.addEventListener('click', () => imprimir(btn));
     document.body.appendChild(btn);
     window.rdImprimirFolleto = () => imprimir(btn);

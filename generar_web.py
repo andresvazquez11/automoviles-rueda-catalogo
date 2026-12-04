@@ -852,6 +852,7 @@ ASSET_REBAJAS     = asset("rebajas.js")
 ASSET_COMPARADOR  = asset("comparador.js")
 ASSET_CONFIANZA   = asset("confianza.js")
 ASSET_MOVIMIENTO  = asset("movimiento.js")   # cabecera compacta + foto tarjeta→ficha (todas las páginas con cabecera)
+ASSET_EFECTOS     = asset("efectos.js")      # estilo Aurora: zoom al abrir, arrastrar para volver y dock del asesor
 ASSET_PERSONAJE   = asset("personaje.js")    # muñeco de palitos (solo catálogo)
 COMPARADOR_JSON   = BASE_DIR / "comparador.json"   # lo escribe main(); lo lee assets/comparador.js
 
@@ -2197,6 +2198,7 @@ def build_coche_html(car: dict, fotos_urls: list[str], perfil: dict, trad: dict,
 <link rel="stylesheet" href="{ASSET_ESTILOS}">
 <script src="{ASSET_IDIOMA}"></script>
 <script src="{ASSET_MOVIMIENTO}"></script>
+<script src="{ASSET_EFECTOS}"></script>
 <script>try{{if(localStorage.getItem('rd_asesor')==='1')document.documentElement.classList.add('rd-asesor')}}catch(e){{}}</script>
 <style>
 {CALCULADORA_CSS}
@@ -2846,6 +2848,7 @@ def build_index_html(cars: list[dict], rutas: dict[int, list[str]], perfil: dict
 <link rel="stylesheet" href="{ASSET_ESTILOS}">
 <script src="{ASSET_IDIOMA}"></script>
 <script src="{ASSET_MOVIMIENTO}"></script>
+<script src="{ASSET_EFECTOS}"></script>
 </head>
 <body>
 <header class="rd-header">
@@ -3379,6 +3382,7 @@ def build_quienes_somos_html(perfil: dict, total_coches: int) -> str:
 <link rel="stylesheet" href="{ASSET_ESTILOS}">
 <script src="{ASSET_IDIOMA}"></script>
 <script src="{ASSET_MOVIMIENTO}"></script>
+<script src="{ASSET_EFECTOS}"></script>
 </head>
 <body>
 
@@ -3485,6 +3489,7 @@ def build_historial_precios_html(historial: list[dict], perfil: dict, fichas_por
 <link rel="stylesheet" href="{ASSET_ESTILOS}">
 <script src="{ASSET_IDIOMA}"></script>
 <script src="{ASSET_MOVIMIENTO}"></script>
+<script src="{ASSET_EFECTOS}"></script>
 </head>
 <body class="rd-has-sticky">
 
