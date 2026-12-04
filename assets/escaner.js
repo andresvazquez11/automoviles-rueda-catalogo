@@ -144,12 +144,12 @@
     '#rd-esc .man{display:flex;gap:6px;margin-top:14px}#rd-esc .man input{flex:1;border:1.5px solid #ccc;border-radius:10px;padding:9px 10px;font:15px system-ui;text-transform:uppercase}' +
     '#rd-esc .man button{border:0;background:#14110f;color:#fff;border-radius:10px;padding:0 14px;font:600 14px system-ui;cursor:pointer}';
 
-  function abrir(cfg) {
+  function abrirModal(cfg, aviso) {
     var coches = (cfg && cfg.coches) || [], alElegir = (cfg && cfg.alElegir) || function () {};
     if (document.getElementById('rd-esc')) return;
     if (!document.getElementById('rd-esc-css')) { var st = document.createElement('style'); st.id = 'rd-esc-css'; st.textContent = ESTILO; document.head.appendChild(st); }
     var f = document.createElement('div'); f.id = 'rd-esc';
-    f.innerHTML = '<div class="v"><div class="cab"><h3>📷 Buscar coche por foto</h3><button type="button" class="x" data-x="1">✕ Cerrar</button></div>' +
+    f.innerHTML = '<div class="v"><div class="cab"><h3>📷 Escanear matrícula o bastidor</h3><button type="button" class="x" data-x="1">✕ Cerrar</button></div>' +
       '<p class="sub">Haz una foto de la <b>matrícula</b> o del <b>número de bastidor</b> (4 cifras + 3 letras, o las 17 letras y cifras). Se lee en tu móvil y se abre el coche en el stock. Acerca la cámara hasta que se lea bien y evita reflejos.</p>' +
       '<label class="gr">📷 Hacer foto<input type="file" accept="image/*" capture="environment" id="rd-esc-f1"></label>' +
       '<label class="pe">🖼 Elegir una foto de la galería<input type="file" accept="image/*" id="rd-esc-f2"></label>' +
@@ -157,6 +157,7 @@
       '<div class="man"><input id="rd-esc-t" placeholder="O escribe matrícula / bastidor (o los últimos caracteres)" autocapitalize="characters"><button type="button" id="rd-esc-b">Buscar</button></div></div>';
     document.body.appendChild(f);
     var $ = function (id) { return document.getElementById(id); }, cerrar = function () { if (f.parentNode) f.parentNode.removeChild(f); };
+    if (aviso) $('rd-esc-est').textContent = aviso;
     var elegir = function (c) { cerrar(); alElegir(c); };
     var pintaLista = function (lista, titulo) {
       var h = titulo ? '<p class="sub" style="margin:12px 0 0">' + titulo + '</p>' : '';
@@ -190,6 +191,75 @@
     return { procesar: procesar };
   }
 
-  var api = { abrir: abrir, buscar: buscar, buscarManual: buscarManual, distancia: distancia, limpia: limpia, matriculasEnTexto: matriculasEnTexto, nucleoMatricula: nucleoMatricula, _leerArchivo: leerArchivo };
+
+  /* ---------- Escáner en vivo (cámara con recuadro, como los lectores de DNI) ---------- */
+  var ESTILO_VIVO = '#rd-live{position:fixed;inset:0;z-index:100001;background:#000;font-family:system-ui,sans-serif;color:#fff;overflow:hidden}' +
+    '#rd-live video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}' +
+    '#rd-live .gu{position:absolute;left:50%;top:34%;transform:translateX(-50%);width:min(92vw,680px);height:calc(min(92vw,680px)*.27);border:3px solid #fff;border-radius:14px;box-shadow:0 0 0 200vmax rgba(0,0,0,.62);overflow:hidden}' +
+    '#rd-live .gu i{position:absolute;left:0;right:0;height:2px;background:#ff4b55;box-shadow:0 0 8px #ff4b55;animation:rdscan 1.6s ease-in-out infinite alternate}' +
+    '@keyframes rdscan{from{top:6%}to{top:94%}}' +
+    '#rd-live .tx{position:absolute;left:0;right:0;top:calc(34% - 64px);text-align:center;padding:0 16px;font:600 15px system-ui;text-shadow:0 1px 4px #000}' +
+    '#rd-live .lec{position:absolute;left:0;right:0;top:calc(34% + min(92vw,680px)*.27 + 16px);text-align:center;padding:0 16px;font:14px system-ui;color:#e6e6e6;min-height:20px;text-shadow:0 1px 4px #000}' +
+    '#rd-live .bt{position:absolute;left:0;right:0;bottom:0;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:14px 12px calc(16px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.75))}' +
+    '#rd-live .bt button{border:0;border-radius:999px;background:rgba(255,255,255,.18);color:#fff;padding:11px 16px;font:600 14px system-ui;backdrop-filter:blur(6px);cursor:pointer}#rd-live .bt button.on{background:#ffd23f;color:#14110f}';
+  // [variante, modo de lectura, parte de la altura del recuadro que se lee (solo el centro: deja fuera bordes y rótulos de debajo)]. Probado con una matrícula real: la binarizada lee peor las matrículas grises.
+  var PASADAS_VIVO = [['normal', '6', 0.62], ['invertida', '6', 0.62], ['normal', '7', 0.55], ['normal', '6', 0.78], ['invertida', '7', 0.55], ['binaria', '7', 0.62]];
+  var esperar = function (ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); };
+
+  async function abrirVivo(cfg) {
+    var coches = (cfg && cfg.coches) || [], alElegir = (cfg && cfg.alElegir) || function () {};
+    if (document.getElementById('rd-live')) return;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('este navegador no permite abrir la cámara aquí');
+    var stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
+    if (!document.getElementById('rd-live-css')) { var st = document.createElement('style'); st.id = 'rd-live-css'; st.textContent = ESTILO_VIVO; document.head.appendChild(st); }
+    var f = document.createElement('div'); f.id = 'rd-live';
+    f.innerHTML = '<video playsinline muted autoplay></video><div class="tx">Encaja la <b>matrícula</b> o el <b>bastidor</b> dentro del recuadro</div><div class="gu"><i></i></div><div class="lec" id="rd-live-lec">Cargando el lector…</div>' +
+      '<div class="bt"><button type="button" data-a="x">✕ Cerrar</button><button type="button" data-a="luz" hidden>🔦 Luz</button><button type="button" data-a="otro">📷 Foto / ⌨ Escribir</button></div>';
+    document.body.appendChild(f);
+    var video = f.querySelector('video'), lec = f.querySelector('#rd-live-lec'), guia = f.querySelector('.gu'), activo = true, track = stream.getVideoTracks()[0];
+    video.srcObject = stream; video.muted = true; try { video.play(); } catch (e) {}
+    try { await track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }); } catch (e) {}
+    try { var caps = track.getCapabilities ? track.getCapabilities() : {}; if (caps && caps.torch) f.querySelector('[data-a=luz]').hidden = false; } catch (e) {}
+    var cerrar = function () { activo = false; try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} if (f.parentNode) f.parentNode.removeChild(f); };
+    var luz = false;
+    f.addEventListener('click', function (e) {
+      var a = e.target.dataset && e.target.dataset.a; if (!a) return;
+      if (a === 'x') cerrar();
+      else if (a === 'otro') { cerrar(); abrirModal(cfg); }
+      else if (a === 'luz') { luz = !luz; e.target.classList.toggle('on', luz); track.applyConstraints({ advanced: [{ torch: luz }] }).catch(function () {}); }
+    });
+    // Recorta del vídeo justo lo que queda dentro del recuadro (el vídeo se muestra «cubriendo» la pantalla).
+    var recorteGuia = function (fh) {
+      var VW = video.videoWidth, VH = video.videoHeight, CW = f.clientWidth, CH = f.clientHeight, k = Math.max(CW / VW, CH / VH), ox = (VW * k - CW) / 2, oy = (VH * k - CH) / 2;
+      var r = guia.getBoundingClientRect(), m = r.width * 0.02, hh = r.height * (fh || 1), top = r.top + (r.height - hh) / 2;
+      var sx = Math.max(0, (r.left - m + ox) / k), sy = Math.max(0, (top + oy) / k), sw = Math.min(VW - sx, (r.width + 2 * m) / k), sh = Math.min(VH - sy, hh / k);
+      var e = Math.min(2, 1200 / sw), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(sw * e)); c.height = Math.max(1, Math.round(sh * e));
+      var g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(video, sx, sy, sw, sh, 0, 0, c.width, c.height);
+      return c;
+    };
+    (async function () {
+      var w; try { w = await obtenerWorker(function (s2, p) { if (/loading|initializ/.test(s2)) lec.textContent = 'Cargando el lector… ' + (p != null ? Math.round(p * 100) + ' %' : ''); }); }
+      catch (er) { if (activo) { lec.textContent = '⚠️ ' + (er && er.message || er); } return; }
+      var textos = [], n = 0, ultimo = null;
+      while (activo) {
+        if (!video.videoWidth || video.readyState < 2) { await esperar(150); continue; }
+        var p = PASADAS_VIVO[n++ % PASADAS_VIVO.length], t = '';
+        try { await w.setParameters({ tessedit_pageseg_mode: p[1] }); var r = await w.recognize(variante(recorteGuia(p[2]), p[0], 0)); t = ((r && r.data && r.data.text) || '').replace(/\s+/g, ' ').trim(); }
+        catch (er) { await esperar(300); continue; }
+        if (!activo) return;
+        textos.push(t); if (textos.length > 6) textos.shift();
+        lec.textContent = t ? 'Leyendo: ' + t.slice(0, 36) : 'Buscando texto…';
+        var res = buscar(textos.join(' '), coches);
+        if (res.seguro && (ultimo === res.seguro || res.candidatos[0].d === 0)) { lec.textContent = '✅ ' + (res.seguro.nombre || res.seguro.matricula); await esperar(350); cerrar(); alElegir(res.seguro); return; }
+        ultimo = res.seguro || null;
+        await esperar(60);
+      }
+    })();
+    return { cerrar: cerrar };
+  }
+  // Abre el escáner en vivo; si la cámara no se puede usar (permiso denegado, navegador antiguo…), se ofrece la ventana de foto / escribir.
+  function abrir(cfg) { return abrirVivo(cfg).catch(function (er) { abrirModal(cfg, 'No se pudo abrir la cámara en vivo (' + (er && (er.message || er.name) || er) + '). Puedes hacer una foto o escribir la matrícula.'); }); }
+
+  var api = { abrir: abrir, abrirVivo: abrirVivo, abrirModal: abrirModal, buscar: buscar, buscarManual: buscarManual, distancia: distancia, limpia: limpia, matriculasEnTexto: matriculasEnTexto, nucleoMatricula: nucleoMatricula, _leerArchivo: leerArchivo, _cargaImagen: cargaImagen, _variante: variante, _worker: obtenerWorker };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.RDEscaner = api;
 })(typeof window !== 'undefined' ? window : globalThis);
