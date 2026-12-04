@@ -1791,11 +1791,22 @@ html.rd-asesor .rde-btn-descargar { background: linear-gradient(135deg,rgba(224,
   .rd-grid { grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 26px; padding-left: 28px; padding-right: 28px; }
   .rd-controls, .rd-featured-strip { padding-left: 28px; padding-right: 28px; }
   html.rd-asesor .rd-asesor-barra, html.rd-asesor .rd-gest-banner:not([hidden]) { max-width: min(1760px, 95vw); margin-left: auto; margin-right: auto; }
-  .rd-ab-cuerpo { padding: 4px 20px 18px; }
-  .rd-ab-cab { padding: 16px 22px; gap: 14px; }
-  .rd-ab-grid { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
-  .rd-asesor-barra .rd-ab-t { padding: 14px 18px; min-height: 68px; }
-  .rd-ab-sec { margin: 18px 4px 10px; }
+  /* Panel del asesor compacto: tres columnas (Consultar | Cargar datos | Clientes) y botones bien separados */
+  .rd-ab-cuerpo { display: grid; grid-template-columns: 1.7fr 1.1fr 1fr; column-gap: 26px; row-gap: 2px; align-items: start; padding: 0 20px 14px; }
+  .rd-ab-cuerpo > :nth-child(1), .rd-ab-cuerpo > :nth-child(2) { grid-column: 1; }
+  .rd-ab-cuerpo > :nth-child(n+3):nth-child(-n+6) { grid-column: 2; }
+  .rd-ab-cuerpo > :nth-child(7), .rd-ab-cuerpo > :nth-child(8) { grid-column: 3; }
+  .rd-ab-cuerpo > :nth-child(1), .rd-ab-cuerpo > :nth-child(3), .rd-ab-cuerpo > :nth-child(7) { grid-row: 1; }
+  .rd-ab-cuerpo > :nth-child(2), .rd-ab-cuerpo > :nth-child(4), .rd-ab-cuerpo > :nth-child(8) { grid-row: 2; }
+  .rd-ab-cuerpo > :nth-child(5) { grid-row: 3; } .rd-ab-cuerpo > :nth-child(6) { grid-row: 4; }
+  .rd-ab-cuerpo > :nth-child(n+9) { grid-column: 1 / -1; }
+  .rd-ab-cab { padding: 10px 20px; gap: 12px; }
+  .rd-ab-grid { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+  .rd-ab-cuerpo > :nth-child(2) { grid-template-columns: repeat(3, 1fr); }
+  .rd-asesor-barra .rd-ab-t { padding: 8px 12px; min-height: 52px; background: rgba(255,255,255,.92); border: 1px solid rgba(168,100,31,.32); box-shadow: 0 2px 6px rgba(120,60,30,.14); }
+  .rd-asesor-barra .rd-ab-t:hover { border-color: var(--rd-red); box-shadow: 0 5px 14px rgba(160,60,30,.22); transform: translateY(-1px); }
+  .rd-asesor-barra .rd-ab-t-suave { background: transparent; box-shadow: none; }
+  .rd-ab-sec { margin: 10px 2px 6px; }
   .rd-ab-cab > b { flex: 0 1 auto; margin-right: 6px; }
   .rd-asesor-barra .rd-ab-bell { margin-left: auto; }
 }
