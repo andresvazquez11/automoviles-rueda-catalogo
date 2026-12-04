@@ -23,10 +23,14 @@ window.RD_LEADS = (function () {
     return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(D.i) }, k, unb64(D.c))));
   }
   async function api(m, ruta, cuerpo, p) {
+    var CA = { get: function (r) { try { var o = JSON.parse(sessionStorage.getItem('rd_alm|' + r)); if (o && Date.now() - o.t < (/\/otros$/.test(r) ? 60000 : 180000)) return o.d; } catch (e) {} return null; },
+          set: function (r, d) { try { sessionStorage.setItem('rd_alm|' + r, JSON.stringify({ t: Date.now(), d: d })); } catch (e) {} },
+          del: function (r) { try { sessionStorage.removeItem('rd_alm|' + r.replace(/^\/lote\/([\w-]+).*$/, '/lotes/$1')); } catch (e) {} } };
+    var __g = m === 'GET' && /^\/lotes\//.test(ruta); if (__g) { var __c = CA.get(ruta); if (__c) return __c; } if (m === 'PUT' || m === 'DELETE') CA.del(ruta);
     var r = await fetch(ALM + ruta, { method: m, headers: { 'X-Acceso': await token(p), 'Content-Type': 'application/json' }, body: cuerpo ? JSON.stringify(cuerpo) : undefined });
     if (r.status === 401) throw new Error('el almacén no acepta la contraseña de este dispositivo');
     if (!r.ok) throw new Error('almacén: error ' + r.status);
-    return r.json();
+    var __d = await r.json(); if (__g) CA.set(ruta, __d); return __d;
   }
   function leerLocal() { try { return JSON.parse(localStorage.getItem(LS) || '{}') || {}; } catch (e) { return {}; } }
   var mapa = leerLocal();
@@ -122,7 +126,7 @@ window.RD_LEADS = (function () {
     var p = clave();
     if (!p) { estado = { ok: false, texto: 'Guardado solo en este dispositivo (falta la contraseña: entra en /nuevos/ y marca «Recordar»).' }; avisar(); return estado; }
     sincronizando = true;
-    try { mapa = fusion(mapa, await remoto(p)); guardarLocal(); await api('PUT', '/lote/otros/leads', await cifrar({ tipo: 'leads', mapa: mapa, actualizado: new Date().toISOString() }, p), p);
+    try { try { sessionStorage.removeItem('rd_alm|/lotes/otros'); } catch (e) {} mapa = fusion(mapa, await remoto(p)); guardarLocal(); await api('PUT', '/lote/otros/leads', await cifrar({ tipo: 'leads', mapa: mapa, actualizado: new Date().toISOString() }, p), p);
       estado = { ok: true, texto: '✔ Guardado cifrado en el almacén' }; }
     catch (e) { estado = { ok: false, texto: 'Guardado solo en este dispositivo: ' + e.message }; }
     sincronizando = false; avisar(); return estado;

@@ -140,10 +140,14 @@
     return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(D.i) }, key, unb64(D.c))));
   }
   async function almacen(metodo, ruta, cuerpo, pwd) {
+    var CA = { get: function (r) { try { var o = JSON.parse(sessionStorage.getItem('rd_alm|' + r)); if (o && Date.now() - o.t < (/\/otros$/.test(r) ? 60000 : 180000)) return o.d; } catch (e) {} return null; },
+          set: function (r, d) { try { sessionStorage.setItem('rd_alm|' + r, JSON.stringify({ t: Date.now(), d: d })); } catch (e) {} },
+          del: function (r) { try { sessionStorage.removeItem('rd_alm|' + r.replace(/^\/lote\/([\w-]+).*$/, '/lotes/$1')); } catch (e) {} } };
+    var __g = metodo === 'GET' && /^\/lotes\//.test(ruta); if (__g) { var __c = CA.get(ruta); if (__c) return __c; } if (metodo === 'PUT' || metodo === 'DELETE') CA.del(ruta);
     var r = await fetch(ALM + ruta, { method: metodo, headers: { 'X-Acceso': await token(pwd), 'Content-Type': 'application/json' }, body: cuerpo ? JSON.stringify(cuerpo) : undefined });
     if (r.status === 401) throw new Error('El almacén no acepta la contraseña de este dispositivo. Entra en /nuevos/ y márcala como «Recordar».');
     if (!r.ok) throw new Error('Almacén: error ' + r.status);
-    return r.json();
+    var __d = await r.json(); if (__g) CA.set(ruta, __d); return __d;
   }
   // ---- PDF de campañas (VWFS, SEAT, CUPRA, bonificaciones…): se guardan CIFRADOS y troceados en el almacén común; Claude los descarga en el Mac (importar_campanas.py), los lee y marca «leído».
   var CHUNK = 1500000;
@@ -381,7 +385,7 @@ var det = function (x) { return x[1] + ' ' + x[0] + (x[2] ? ' · ' + x[2] : '') 
   // Registro cifrado de novedades (lote «novedades»): cada carga de Excel añade lo que cambió, para verlo en Seguimiento aunque el aviso del móvil se pierda
   async function guardarNovedades(ev, pwd) {
     if (!ev || !ev.length) return;
-    var lotes = await almacen('GET', '/lotes/otros', null, pwd), prev = [];
+    try { sessionStorage.removeItem('rd_alm|/lotes/otros'); } catch (e) {} var lotes = await almacen('GET', '/lotes/otros', null, pwd), prev = [];
     for (var i = 0; i < lotes.length; i++) if (lotes[i].id === 'novedades') { try { prev = (await descifrarObj(lotes[i].d, pwd)).eventos || []; } catch (e) {} }
     var ahora = new Date().toISOString();
     var nuevos = ev.map(function (e) { return { f: ahora, k: e.k || '', t: e.t, q: e.q || '' }; });
@@ -488,10 +492,14 @@ window.RDUBIC = (function () {
       return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(D.i) }, key, unb64(D.c))));
     }
     async function api(metodo, ruta, cuerpo, pwd) {
+      var CA = { get: function (r) { try { var o = JSON.parse(sessionStorage.getItem('rd_alm|' + r)); if (o && Date.now() - o.t < (/\/otros$/.test(r) ? 60000 : 180000)) return o.d; } catch (e) {} return null; },
+            set: function (r, d) { try { sessionStorage.setItem('rd_alm|' + r, JSON.stringify({ t: Date.now(), d: d })); } catch (e) {} },
+            del: function (r) { try { sessionStorage.removeItem('rd_alm|' + r.replace(/^\/lote\/([\w-]+).*$/, '/lotes/$1')); } catch (e) {} } };
+      var __g = metodo === 'GET' && /^\/lotes\//.test(ruta); if (__g) { var __c = CA.get(ruta); if (__c) return __c; } if (metodo === 'PUT' || metodo === 'DELETE') CA.del(ruta);
       var r = await fetch(ALM + ruta, { method: metodo, headers: { 'X-Acceso': await token(pwd), 'Content-Type': 'application/json' }, body: cuerpo ? JSON.stringify(cuerpo) : undefined });
       if (r.status === 401) throw new Error('El almacén no acepta la contraseña de este dispositivo.');
       if (!r.ok) throw new Error('Almacén: error ' + r.status);
-      return r.json();
+      var __d = await r.json(); if (__g) CA.set(ruta, __d); return __d;
     }
     function fusion(a, b) {   // por coche gana el cambio más reciente
       var o = {}; [a, b].forEach(function (m) { Object.keys(m || {}).forEach(function (k) { if (!o[k] || String(m[k].t) > String(o[k].t)) o[k] = m[k]; }); }); return o;
@@ -499,6 +507,7 @@ window.RDUBIC = (function () {
     function guardarLocal() { try { localStorage.setItem(LS, JSON.stringify(mapa)); } catch (e) {} }
     function leerLocal() { try { return JSON.parse(localStorage.getItem(LS) || '{}') || {}; } catch (e) { return {}; } }
     async function remoto(pwd) {
+      try { sessionStorage.removeItem('rd_alm|/lotes/otros'); } catch (e) {} 
       var lotes = await api('GET', '/lotes/otros', null, pwd), l = lotes.filter(function (x) { return x.id === 'ubicaciones'; })[0];
       if (!l) return {};
       var d = await descifrar(l.d, pwd); return d && d.mapa ? d.mapa : {};
