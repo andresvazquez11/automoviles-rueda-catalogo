@@ -54,6 +54,26 @@
   }
   // Lo que parece una matrícula española dentro del texto leído (solo para enseñarlo).
   function matriculasEnTexto(texto) { var m = limpia(texto).match(/\d{4}[BCDFGHJKLMNPRSTVWXYZ]{3}/g); return m ? m.filter(function (x, i) { return m.indexOf(x) === i; }) : []; }
+  // Bastidores completos (17 caracteres, sin I, O ni Q) que aparecen en el texto leído; las confusiones O/Q→0 e I→1 se corrigen.
+  function vinsEnTexto(texto) {
+    var forma = /^[A-HJ-NPR-Z]{2}[A-HJ-NPR-Z0-9]{11}\d{4}$/, out = [], ok = function (w) { return forma.test(w) && (w.match(/\d/g) || []).length >= 4 && (w.match(/[A-Z]/g) || []).length >= 4 && out.indexOf(w) < 0; }, norm = function (x) { return x.replace(/[OQ]/g, '0').replace(/I/g, '1'); };
+    String(texto == null ? '' : texto).toUpperCase().split(/[^A-Z0-9]+/).forEach(function (tk) { tk = norm(tk); if (tk.length === 17 && ok(tk)) out.push(tk); });   // una «palabra» de 17 caracteres
+    var t = norm(limpia(texto)); for (var i = 0; i + 17 <= t.length; i++) { var w = t.substr(i, 17); if (WMI[w.slice(0, 3)] && ok(w)) out.push(w); }   // o un bastidor que empieza por una marca conocida, aunque venga partido por espacios
+    return out;
+  }
+  // Para avisar «este coche no está en el stock»: matrícula o bastidor que se repite en varias lecturas seguidas (así no se avisa por una lectura suelta mal hecha).
+  function detectar(textos, pasadas) {
+    var cp = {}, cv = {}, minP = pasadas >= 10 ? 2 : 3, mejor = null;
+    textos.forEach(function (t) { matriculasEnTexto(t).forEach(function (m) { cp[m] = (cp[m] || 0) + 1; }); vinsEnTexto(t).forEach(function (v) { cv[v] = (cv[v] || 0) + 1; }); });
+    Object.keys(cv).forEach(function (k) { if (cv[k] >= 2 && (!mejor || cv[k] > mejor.n)) mejor = { tipo: 'bastidor', valor: k, n: cv[k] }; });
+    if (mejor) return mejor;
+    Object.keys(cp).forEach(function (k) { if (cp[k] >= minP && (!mejor || cp[k] > mejor.n)) mejor = { tipo: 'matrícula', valor: k, n: cp[k] }; });
+    return mejor;
+  }
+  // Lo único que se puede saber de un bastidor sin la base de datos del fabricante: la marca por su prefijo (WMI) y el año de modelo (carácter 10).
+  var WMI = { VSS: 'SEAT / CUPRA', VWV: 'Volkswagen (España)', WVW: 'Volkswagen', WV1: 'Volkswagen Comerciales', WV2: 'Volkswagen Comerciales', WVG: 'Volkswagen (SUV)', WAU: 'Audi', WUA: 'Audi Sport', TRU: 'Audi', TMB: 'Škoda', VF1: 'Renault', VF3: 'Peugeot', VF7: 'Citroën', VR1: 'DS', ZFA: 'Fiat', ZAR: 'Alfa Romeo', WBA: 'BMW', WBS: 'BMW M', WMW: 'MINI', WDD: 'Mercedes-Benz', WDB: 'Mercedes-Benz', WDC: 'Mercedes-Benz', W0L: 'Opel', VXK: 'Opel', VSK: 'Nissan', SJN: 'Nissan', KNA: 'Kia', KND: 'Kia', U5Y: 'Kia', TMA: 'Hyundai', NLH: 'Hyundai', JTD: 'Toyota', SB1: 'Toyota', YV1: 'Volvo', WP0: 'Porsche', WF0: 'Ford', VS6: 'Ford', UU1: 'Dacia', SAJ: 'Jaguar', SAL: 'Land Rover', JMZ: 'Mazda', VSG: 'Mitsubishi / Smart' };
+  var ANIO_VIN = 'ABCDEFGHJKLMNPRSTVWXY';
+  function decodificaVin(v) { var o = {}, w = WMI[v.slice(0, 3)], c = v.charAt(9), i = ANIO_VIN.indexOf(c); if (w) o.marca = w; if (i >= 0) o.anio = 2010 + i; else if (/[1-9]/.test(c)) o.anio = 2000 + (+c); return o; }
 
   /* ---------- Lectura de la foto (solo navegador) ---------- */
   var worker = null, trabajador = null;
@@ -125,7 +145,7 @@
       res = buscar(texto, coches);
       if (res.seguro) break;
     }
-    return { texto: texto, res: res };
+    return { texto: texto, res: res, det: res.seguro || res.candidatos.length ? null : detectar([texto, texto], 10) };
   }
 
   /* ---------- Ventana ---------- */
@@ -174,6 +194,7 @@
         var mats = matriculasEnTexto(r.texto);
         if (r.res.seguro) { $('rd-esc-est').textContent = '✅ Encontrado'; elegir(r.res.seguro); return; }
         if (r.res.candidatos.length) { $('rd-esc-est').textContent = 'No estoy del todo seguro. ¿Es alguno de estos?'; pintaLista(r.res.candidatos.map(function (x) { return x.coche; })); }
+        else if (r.det) { cerrar(); pintaNoStock(cfg, r.det); return; }
         else $('rd-esc-est').innerHTML = '❌ No he encontrado ningún coche del stock.' + (mats.length ? ' He leído: <b>' + esc(mats.slice(0, 3).join(', ')) + '</b>.' : ' No he reconocido ninguna matrícula en la foto.') + ' Prueba otra foto más cerca y de frente, o escribe la matrícula abajo.';
       } catch (er) { $('rd-esc-est').textContent = '⚠️ ' + (er && er.message || er); }
     };
@@ -182,6 +203,8 @@
     var manual = function () {
       var l = buscarManual($('rd-esc-t').value, coches);
       if (l.length === 1) { elegir(l[0]); return; }
+      var q = limpia($('rd-esc-t').value), dm = !l.length && (matriculasEnTexto(q)[0] === q ? { tipo: 'matrícula', valor: q } : vinsEnTexto(q)[0] === q ? { tipo: 'bastidor', valor: q } : null);
+      if (dm) { cerrar(); pintaNoStock(cfg, dm); return; }
       $('rd-esc-est').textContent = l.length ? 'Coincide con varios:' : 'Sin resultados (escribe al menos 3 caracteres).';
       pintaLista(l);
     };
@@ -191,6 +214,35 @@
     return { procesar: procesar };
   }
 
+  /* ---------- Aviso «este coche no está en el stock» ---------- */
+  var ESTILO_NS = '#rd-ns{position:fixed;inset:0;z-index:100003;background:rgba(20,17,15,.72);display:flex;align-items:center;justify-content:center;padding:14px;font-family:system-ui,sans-serif}' +
+    '#rd-ns .v{background:#fff;color:#14110f;width:100%;max-width:460px;border-radius:18px;overflow:hidden;max-height:94vh;overflow-y:auto;box-shadow:0 10px 40px rgba(0,0,0,.4)}' +
+    '#rd-ns .al{background:#c8232b;color:#fff;text-align:center;padding:18px 14px}#rd-ns .al b{display:block;font:800 21px/1.2 system-ui;letter-spacing:.3px}#rd-ns .al span{display:block;margin-top:6px;font:500 14px system-ui;opacity:.92}' +
+    '#rd-ns .cu{padding:16px}#rd-ns .et{font:700 12px system-ui;text-transform:uppercase;letter-spacing:.5px;color:#6b675f;text-align:center}' +
+    '#rd-ns .lei{margin:6px 0 4px;text-align:center;font:800 30px ui-monospace,Menlo,monospace;letter-spacing:1.5px;word-break:break-all}#rd-ns .lei.vin{font-size:21px}' +
+    '#rd-ns .inf{margin-top:12px;background:#f4f2ec;border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.45;color:#3d3a34}#rd-ns .inf b{color:#14110f}' +
+    '#rd-ns .bt{display:flex;flex-direction:column;gap:8px;margin-top:14px}#rd-ns .bt button{border:0;border-radius:12px;padding:13px;font:700 15px system-ui;cursor:pointer}' +
+    '#rd-ns .bt .p{background:#14110f;color:#fff}#rd-ns .bt .s{background:#e9e6df;color:#14110f}';
+  function pintaNoStock(cfg, det) {
+    var viejo = document.getElementById('rd-ns'); if (viejo) viejo.remove();
+    if (!document.getElementById('rd-ns-css')) { var st = document.createElement('style'); st.id = 'rd-ns-css'; st.textContent = ESTILO_NS; document.head.appendChild(st); }
+    var vin = det.tipo === 'bastidor', v = det.valor, mostrado = vin ? v : v.slice(0, 4) + ' ' + v.slice(4), info;
+    if (vin) {
+      var d = decodificaVin(v), partes = [];
+      if (d.marca) partes.push('Marca (por el prefijo del bastidor): <b>' + esc(d.marca) + '</b>'); if (d.anio) partes.push('Año de modelo aproximado: <b>' + d.anio + '</b>');
+      info = (partes.length ? partes.join('<br>') + '<br><br>' : '') + 'El modelo exacto no se puede sacar solo del bastidor sin la base de datos del fabricante.';
+    } else info = 'Con solo la matrícula no se puede saber qué coche es: en España no hay ninguna consulta pública y gratuita (la DGT da ese dato solo con informe de pago). Si escaneas el <b>bastidor</b> (en el parabrisas o en la ficha técnica) te digo la marca y el año aproximado.';
+    var f = document.createElement('div'); f.id = 'rd-ns';
+    f.innerHTML = '<div class="v"><div class="al"><b>⚠️ ESTE COCHE NO ESTÁ EN EL STOCK</b><span>No coincide con ninguna matrícula ni bastidor del stock de VO</span></div>' +
+      '<div class="cu"><div class="et">' + (vin ? 'Bastidor leído' : 'Matrícula leída') + '</div><div class="lei' + (vin ? ' vin' : '') + '">' + esc(mostrado) + '</div>' +
+      '<div class="sub" style="text-align:center;color:#6b675f;font-size:12.5px">Si no es lo que ves en el coche, vuelve a escanear.</div><div class="inf">' + info + '</div>' +
+      '<div class="bt"><button type="button" class="p" data-a="otro">📷 Escanear otro</button><button type="button" class="s" data-a="man">⌨ Escribir a mano</button><button type="button" class="s" data-a="x">✕ Cerrar</button></div></div></div>';
+    document.body.appendChild(f);
+    f.addEventListener('click', function (e) {
+      var a = e.target.dataset && e.target.dataset.a; if (!a && e.target !== f) return;
+      f.remove(); if (a === 'otro') abrir(cfg); else if (a === 'man') abrirModal(cfg);
+    });
+  }
 
   /* ---------- Escáner en vivo (cámara con recuadro, como los lectores de DNI) ---------- */
   var ESTILO_VIVO = '#rd-live{position:fixed;inset:0;z-index:100001;background:#000;font-family:system-ui,sans-serif;color:#fff;overflow:hidden}' +
@@ -251,6 +303,7 @@
         lec.textContent = t ? 'Leyendo: ' + t.slice(0, 36) : 'Buscando texto…';
         var res = buscar(textos.join(' '), coches);
         if (res.seguro && (ultimo === res.seguro || res.candidatos[0].d === 0)) { lec.textContent = '✅ ' + (res.seguro.nombre || res.seguro.matricula); await esperar(350); cerrar(); alElegir(res.seguro); return; }
+        if (!res.seguro && !res.candidatos.length) { var det = detectar(textos, n); if (det) { lec.textContent = '⚠️ ' + det.valor; await esperar(250); cerrar(); pintaNoStock(cfg, det); return; } }
         ultimo = res.seguro || null;
         await esperar(60);
       }
@@ -260,6 +313,6 @@
   // Abre el escáner en vivo; si la cámara no se puede usar (permiso denegado, navegador antiguo…), se ofrece la ventana de foto / escribir.
   function abrir(cfg) { return abrirVivo(cfg).catch(function (er) { abrirModal(cfg, 'No se pudo abrir la cámara en vivo (' + (er && (er.message || er.name) || er) + '). Puedes hacer una foto o escribir la matrícula.'); }); }
 
-  var api = { abrir: abrir, abrirVivo: abrirVivo, abrirModal: abrirModal, buscar: buscar, buscarManual: buscarManual, distancia: distancia, limpia: limpia, matriculasEnTexto: matriculasEnTexto, nucleoMatricula: nucleoMatricula, _leerArchivo: leerArchivo, _cargaImagen: cargaImagen, _variante: variante, _worker: obtenerWorker };
+  var api = { abrir: abrir, abrirVivo: abrirVivo, abrirModal: abrirModal, buscar: buscar, buscarManual: buscarManual, distancia: distancia, limpia: limpia, matriculasEnTexto: matriculasEnTexto, vinsEnTexto: vinsEnTexto, detectar: detectar, decodificaVin: decodificaVin, pintaNoStock: pintaNoStock, nucleoMatricula: nucleoMatricula, _leerArchivo: leerArchivo, _cargaImagen: cargaImagen, _variante: variante, _worker: obtenerWorker };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.RDEscaner = api;
 })(typeof window !== 'undefined' ? window : globalThis);
