@@ -604,7 +604,10 @@ window.RDUBIC = (function () {
   var iniciado = false, J = null, pill = null;
   function css() {
     var s = document.createElement('style');
-    s.textContent = 'html:not(.rd-asesor) #rd-vis,html:not(.rd-asesor) #rd-vis-p{display:none!important}' +
+    s.textContent = 'html:not(.rd-asesor) #rd-vis,html:not(.rd-asesor) #rd-vis-p,html:not(.rd-asesor) #rd-scan{display:none!important}' +
+      'html.rd-asesor .rd-whatsapp-float,html.rd-asesor #rd-wa-popup{display:none!important}' +
+      '#rd-scan{position:fixed;right:18px;bottom:20px;z-index:9000;width:46px;height:46px;border-radius:50%;background:#c8232b;color:#fff;border:0;font-size:21px;line-height:1;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;padding:0}' +
+      '@media(max-width:640px){body.rd-has-sticky #rd-scan{bottom:78px}}' +
       '#rd-vis{position:fixed;left:10px;bottom:92px;z-index:9000;background:#14110f;color:#fff;border:0;border-radius:999px;padding:9px 14px;font:600 13px/1.2 system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35);display:flex;gap:6px;align-items:center}#rd-vis small{font-weight:500;opacity:.8}' +
       '#rd-vis-p{position:fixed;inset:0;z-index:99999;background:rgba(20,17,15,.55);display:flex;align-items:flex-end;justify-content:center;overflow:auto}#rd-vis-p .v{background:#fff;color:#14110f;width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px;font:14px/1.45 system-ui,sans-serif}' +
       '@media(min-width:700px){#rd-vis-p{align-items:center}#rd-vis-p .v{border-radius:18px}}' +
@@ -717,6 +720,8 @@ window.RDUBIC = (function () {
   function iniciar() {
     if (iniciado || !esAs()) return; iniciado = true;
     css(); pill = document.createElement('button'); pill.id = 'rd-vis'; pill.type = 'button'; pill.innerHTML = '👁 Visitas…'; pill.onclick = panel; document.body.appendChild(pill);
+    // En modo asesor el botón de WhatsApp se sustituye por la cámara: escanear matrícula o bastidor desde cualquier página (abre el escáner en /stock/).
+    if (!document.getElementById('rd-scan')) { var sc = document.createElement('button'); sc.id = 'rd-scan'; sc.type = 'button'; sc.setAttribute('aria-label', 'Escanear matrícula o bastidor'); sc.title = 'Escanear matrícula o bastidor'; sc.innerHTML = '📷'; sc.onclick = function () { location.href = '/stock/#camara'; }; document.body.appendChild(sc); }
     pintaPill();
   }
   var arranca = function () { iniciar(); try { new MutationObserver(function () { sincSkip(); iniciar(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] }); } catch (e) {} };
