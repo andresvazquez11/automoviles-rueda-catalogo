@@ -76,11 +76,17 @@
     var buscar = function (q) { var i = document.getElementById('rd-search'); if (i) { i.value = q; i.dispatchEvent(new Event('input', { bubbles: true })); try { i.scrollIntoView({ block: 'center' }); } catch (e) {} } };
     if (/^\s*…/.test(txt)) return;
     var m = String(txt).match(/\b\d{4}\s?[A-Z]{3}\b/g);
-    if (m) { buscar(m[0].replace(/\s/g, '')); return; }
+    var enCat = function (q) { return tarjetas().some(function (t) { return nz(t.el.dataset.buscar).indexOf(nz(q)) >= 0; }); };
+    var aviso = function () {   // el coche ya no está en la web (entregado, vendido o fuera de stock): se avisa y NO se filtra (si no, queda el catálogo vacío)
+      var d = document.getElementById('rd-nt-aus') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'rd-nt-aus' }));
+      d.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99999;max-width:92vw;background:#14110f;color:#fff;padding:12px 18px;border-radius:14px;font:600 14px/1.35 "Work Sans",sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35);text-align:center';
+      d.textContent = 'Este coche ya no está en la web (entregado, vendido o fuera de stock).'; d.hidden = false; clearTimeout(d._t); d._t = setTimeout(function () { d.hidden = true; }, 4500);
+    };
+    if (m) { var pl = m[0].replace(/\s/g, ''); if (enCat(pl)) buscar(pl); else aviso(); return; }
     var nombre = nz(String(txt).replace(/^[^:]*:\s*/, '').split(/\s·\s|\s→\s/)[0]).replace(/\([^)]*\)/g, '').trim();
     if (!nombre) return;
     var hit = tarjetas().filter(function (t) { return nz(t.el.dataset.buscar0 != null ? t.el.dataset.buscar0 : t.el.dataset.buscar).indexOf(nombre) >= 0; });
-    if (hit.length === 1) location.href = hit[0].href; else buscar(nombre);
+    if (hit.length === 1) location.href = hit[0].href; else if (hit.length) buscar(nombre); else aviso();
   }
   // ⏰ Seguimientos de «Mis clientes» y leads (pendientes con fecha de hoy o vencidos, y los de mañana): se leen de los datos guardados en este dispositivo
   function seguimientos() {
