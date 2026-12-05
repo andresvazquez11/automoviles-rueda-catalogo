@@ -330,7 +330,7 @@
   "version": "DIG-T 160 N-Connecta 4x2 DCT 117 kW (160 CV)"
  },
  "renault-clio-159882925": {
-  "baja": "2026-11-20",
+  "baja": "2026-12-05",
   "cambio": "Automático",
   "combustible": "Híbrido",
   "fecha": "06/2025",
@@ -439,6 +439,16 @@
   "precio": "13.900",
   "version": "1.0 TSI Ecomotive S&S Xcellence 70 kW (95 CV)"
  },
+ "seat-arona-208158251": {
+  "baja": "2026-12-05",
+  "cambio": "Manual",
+  "combustible": "Gasolina",
+  "fecha": "01/2026",
+  "km": "21.374",
+  "modelo": "SEAT Arona",
+  "precio": "18.900",
+  "version": "1.0 TSI S&S Style 85 kW (115 CV)"
+ },
  "seat-arona-208158263": {
   "baja": "2026-11-26",
   "cambio": "Manual",
@@ -460,7 +470,7 @@
   "version": "1.0 TSI S&S FR 85 kW (115 CV)"
  },
  "seat-arona-208988378": {
-  "baja": "2026-11-21",
+  "baja": "2026-12-05",
   "cambio": "Manual",
   "combustible": "Gasolina",
   "fecha": "08/2026",
@@ -995,6 +1005,16 @@
   "combustible": "Mild Hybrid",
   "fecha": "02/2026",
   "km": "6.404",
+  "modelo": "SEAT León",
+  "precio": "22.900",
+  "version": "1.5 eTSI S&S Style Special Edition DSG 110 kW (150 CV)"
+ },
+ "seat-leon-209661993": {
+  "baja": "2026-12-05",
+  "cambio": "Automático",
+  "combustible": "Mild Hybrid",
+  "fecha": "02/2026",
+  "km": "10.831",
   "modelo": "SEAT León",
   "precio": "22.900",
   "version": "1.5 eTSI S&S Style Special Edition DSG 110 kW (150 CV)"
