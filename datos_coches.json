@@ -7,7 +7,7 @@
     "km": "11.213",
     "fecha": "05/2025",
     "cambio": "Automático",
-    "color": "Gris",
+    "color": "",
     "precio": "27.500",
     "ubicacion": "Málaga",
     "estado": "Disponible",
@@ -35,7 +35,6 @@
       "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/01 - CUPRA Born - 27.500€/foto_07.jpg",
       "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/01 - CUPRA Born - 27.500€/foto_08.jpg"
     ],
-    "carpeta": "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/01 - CUPRA Born - 27.500€",
     "financiacion": {
       "meses": "60",
       "cuota": "312.72",
@@ -2542,7 +2541,7 @@
     "km": "1.550",
     "fecha": "12/2025",
     "cambio": "Automático",
-    "color": "Blanco",
+    "color": "",
     "precio": "28.500",
     "ubicacion": "Málaga",
     "estado": "No disponible",
@@ -2570,7 +2569,6 @@
       "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/52 - SEAT León - 28.500€/foto_07.jpg",
       "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/52 - SEAT León - 28.500€/foto_08.jpg"
     ],
-    "carpeta": "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/52 - SEAT León - 28.500€",
     "financiacion": {
       "meses": "60",
       "cuota": "220.76",
@@ -2923,7 +2921,7 @@
       "tipo": "",
       "ejemplo": "* PVPR con campaña de 28.900,00 €. Bonificación de 1.200,00 € de Volkswagen Bank GmbH S.E. no incluida. Bonificación sobre PVP, IVA incluido. Precio financiando: 27.700,00 €. Precio al contado 28.900,00 €. Oferta para clientes particulares y autónomos que financien a través de Volkswagen Bank GmbH S.E. (según condiciones contractuales), sujeta a un capital mínimo de 16.500,00 €, y una duración y permanencia mínima de la financiación de 36 meses. TIN: 8,99%. TAE: 10,25%. La oferta incluye Seg. Protección Plus Ampliado por 1.347,02€, opcional/es y financiado/s que no está incluido como gasto en el cálculo de la TAE. Ejemplo de cuota a 60 meses: 228,29 €, y si lo deseas, al cabo de 5 años podrás cambiarlo por otro modelo, devolverlo o quedártelo pagando una cuota final en el mes 60 de 20.417,15 € (calculada con 15.000 km anuales). Entrada inicial: 5.000,00 €. Comisión de apertura al contado: 719,01 €. Importe total financiado 24.047,02 €. Importe total de los intereses: 10.067,53 €. Coste total del crédito: 10.786,54 €. Precio total a plazos 39.114,55 €. Importe total adeudado: 34.114,55 €. Sistema de amortización francés"
     },
-    "_intentos_desaparecido": 3,
+    "_intentos_desaparecido": 4,
     "fecha_reservado": "2026-12-05"
   },
   {
