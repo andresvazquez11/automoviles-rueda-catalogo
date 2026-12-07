@@ -883,6 +883,22 @@
     "equipamiento_en": [],
     "version_en": "1.0 TSI S&S Style + Sound 85 kW (115 hp)"
   },
+  "27964ffe331705ec": {
+    "color_en": "Grey",
+    "equipamiento_en": [
+      "Park Exit Assist, Lane Change Assist, and Safe Exit Warning System",
+      "\"Keyless Advanced\" keyless entry and start system without safelock",
+      "Lane Keeping System with Emergency Assist and Traffic Jam Assist",
+      "Front and rear camera system with two side cameras",
+      "Top speed: 160 km/h",
+      "Child seat anchor points for ISOFIX system",
+      "Rear bench seat with split-folding backrests",
+      "Evasion and turn assist obstacle avoidance system",
+      "High Beam Assist",
+      "LED headlights"
+    ],
+    "version_en": "59kWh E-Boost Pack 170 kW (231 HP)"
+  },
   "27b09a41723bff4d": {
     "color_en": "",
     "equipamiento_en": [
@@ -978,6 +994,22 @@
       "Plasma (Mica) with Black Roof"
     ],
     "version_en": "51.5kWh Endurance Dynamic Plus Launch Edition 155 kW (210 hp)"
+  },
+  "2c11eacc48f54a74": {
+    "color_en": "White",
+    "equipamiento_en": [
+      "Separate climate controls for driver/passenger and front/rear seats",
+      "Tri-zone automatic climate control with rear controls",
+      "Front parking sensors, rear parking sensors with camera, and side parking sensors",
+      "Full LED technology for brake lights, front fog lights, dipped beams, side indicators, daytime running lights, tail lights, and main beams",
+      "Top speed: 217 km/h",
+      "Lane Keep Assist system",
+      "Speed limiter system",
+      "Park Assist system",
+      "Matrix Beam",
+      "Wired and wireless app connectivity"
+    ],
+    "version_en": "1.5 eTSI S&S FR Special Edition DSG 110 kW (150 HP)"
   },
   "2e21e58a93494073": {
     "color_en": "",

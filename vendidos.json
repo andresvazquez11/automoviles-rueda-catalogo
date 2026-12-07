@@ -39,6 +39,16 @@
   "precio": "27.900",
   "version": "77kWh E-Boost Pack+Battery 170 kW (231 CV)"
  },
+ "cupra-born-mf220841797": {
+  "baja": "2026-12-07",
+  "cambio": "Automatico",
+  "combustible": "Eléctrico",
+  "fecha": "2025",
+  "km": "11.213 km",
+  "modelo": "CUPRA Born",
+  "precio": "27.500",
+  "version": "59kWh E-Boost Pack 170 kW (231 CV)"
+ },
  "cupra-formentor-151395159": {
   "baja": "2026-10-05",
   "cambio": "Automático",
