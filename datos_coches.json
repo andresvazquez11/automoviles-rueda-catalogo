@@ -2873,58 +2873,6 @@
     }
   },
   {
-    "n": 59,
-    "modelo": "CUPRA León",
-    "version": "1.5 eTSI DSG 110 kW (150 CV)",
-    "combustible": "Mild Hybrid",
-    "km": "26.680",
-    "fecha": "01/2026",
-    "cambio": "Automático",
-    "color": "",
-    "precio": "28.900",
-    "ubicacion": "Málaga",
-    "estado": "Retirado",
-    "url": "/esp/concesionario-seat-automoviles-rueda/cupra-leon-gasolina-150-cv-del-2026-en-malaga/212437809",
-    "equipamiento": [
-      "Asientos de tela (material principal) y de cuero sintético (material secundario)",
-      "Controles de climatización diferenciados para conductor/acompañante y asientos delanteros/traseros",
-      "Aire acondicionado trizona con mandos traseros para el climatizador de automático",
-      "Luces de freno, luces frontales antiniebla, luces de cruce, luces intermitentes laterales, Luces de día, Luces traseras y luces de carretera con tecnología LED",
-      "Velocidad máxima: 215 km/h",
-      "Paquete invierno: asientos delanteros calefactados",
-      "Llantas aleación 46cm (18\") - Garbi Copper",
-      "Edge Pack",
-      "Llantas delanteras y traseras en aluminio de 18 pulgadas de diámetro y 7,5 pulgadas de ancho bi-tono, 45,7 y 19,0",
-      "Faros con lente elipsoidal, bombilla LED y luz larga con bombilla LED"
-    ],
-    "_total": 58,
-    "fotos": [
-      "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/58 - CUPRA León - 28.900€ · RESERVADO/foto_01.jpg",
-      "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/58 - CUPRA León - 28.900€ · RESERVADO/foto_02.jpg",
-      "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/58 - CUPRA León - 28.900€ · RESERVADO/foto_03.jpg",
-      "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/58 - CUPRA León - 28.900€ · RESERVADO/foto_04.jpg",
-      "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/58 - CUPRA León - 28.900€ · RESERVADO/foto_05.jpg",
-      "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/58 - CUPRA León - 28.900€ · RESERVADO/foto_06.jpg",
-      "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/58 - CUPRA León - 28.900€ · RESERVADO/foto_07.jpg",
-      "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/58 - CUPRA León - 28.900€ · RESERVADO/foto_08.jpg"
-    ],
-    "financiacion": {
-      "meses": "60",
-      "cuota": "228.29",
-      "tin": "8.99",
-      "tae": "10.25",
-      "cuota_final": "20417.15",
-      "entrada": "5000.00",
-      "comision_tipo": "al contado",
-      "comision": "719.01",
-      "capital": "24047.02",
-      "tipo": "",
-      "ejemplo": "* PVPR con campaña de 28.900,00 €. Bonificación de 1.200,00 € de Volkswagen Bank GmbH S.E. no incluida. Bonificación sobre PVP, IVA incluido. Precio financiando: 27.700,00 €. Precio al contado 28.900,00 €. Oferta para clientes particulares y autónomos que financien a través de Volkswagen Bank GmbH S.E. (según condiciones contractuales), sujeta a un capital mínimo de 16.500,00 €, y una duración y permanencia mínima de la financiación de 36 meses. TIN: 8,99%. TAE: 10,25%. La oferta incluye Seg. Protección Plus Ampliado por 1.347,02€, opcional/es y financiado/s que no está incluido como gasto en el cálculo de la TAE. Ejemplo de cuota a 60 meses: 228,29 €, y si lo deseas, al cabo de 5 años podrás cambiarlo por otro modelo, devolverlo o quedártelo pagando una cuota final en el mes 60 de 20.417,15 € (calculada con 15.000 km anuales). Entrada inicial: 5.000,00 €. Comisión de apertura al contado: 719,01 €. Importe total financiado 24.047,02 €. Importe total de los intereses: 10.067,53 €. Coste total del crédito: 10.786,54 €. Precio total a plazos 39.114,55 €. Importe total adeudado: 34.114,55 €. Sistema de amortización francés"
-    },
-    "_intentos_desaparecido": 4,
-    "fecha_reservado": "2026-12-05"
-  },
-  {
     "fuente": "motorflash",
     "motorflash_id": "220765189",
     "tipo": "VO",
@@ -2988,6 +2936,6 @@
       "web_fotos/mf-220765189/foto_07.jpg",
       "web_fotos/mf-220765189/foto_08.jpg"
     ],
-    "n": 60
+    "n": 59
   }
 ]

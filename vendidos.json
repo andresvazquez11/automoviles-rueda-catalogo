@@ -189,6 +189,16 @@
   "precio": "18.900",
   "version": "1.5 eTSI DSG 110 kW (150 CV)"
  },
+ "cupra-leon-212437809": {
+  "baja": "2026-12-08",
+  "cambio": "Automático",
+  "combustible": "Mild Hybrid",
+  "fecha": "01/2026",
+  "km": "26.680",
+  "modelo": "CUPRA León",
+  "precio": "28.900",
+  "version": "1.5 eTSI DSG 110 kW (150 CV)"
+ },
  "cupra-leon-mf208354994": {
   "baja": "2026-10-28",
   "cambio": "Automatico",
