@@ -195,8 +195,13 @@ def extraer_mf(html_src: str) -> dict:
     if ini < 0:
         raise ValueError("no se encontró 'Características principales'")
     es = _idx(t, "Equipamiento de serie", ini)
+    # MotorFlash renombró secciones (2026-12): aceptar el nombre viejo y el nuevo
     ee = _idx(t, "Equipamiento extra", ini)
+    if ee < 0:
+        ee = _idx(t, "Resumen Equipamiento extra", ini)
     dt = _idx(t, "Datos técnicos", ini)
+    if dt < 0:
+        dt = _idx(t, "Dimensiones y características", ini)
 
     gen = _pares(t, ini, es if es > 0 else ini + 30, {
         "Matriculación": "matriculacion", "Kilómetros": "km", "Combustible": "combustible",
@@ -208,8 +213,11 @@ def extraer_mf(html_src: str) -> dict:
     extras: dict[str, list[str]] = {}
     if ee > 0:
         grupo = None
-        k = _idx(t, "Extras incluidos", ee) + 1
-        while 0 < k < len(t) and not t[k].startswith("PVP nuevo") and t[k] != "Datos técnicos":
+        ki = _idx(t, "Extras incluidos", ee)
+        # Diseño viejo: «Extras incluidos» abre la lista; nuevo: la lista va antes de ese rótulo
+        k = ki + 1 if ki == ee + 1 else ee + 1
+        while (0 < k < len(t) and not t[k].startswith("PVP nuevo")
+               and t[k] not in ("Datos técnicos", "Dimensiones y características", "Extras incluidos")):
             if t[k] in ("Seguridad", "Confort", "Extras"):
                 grupo = {"Seguridad": "Seguridad y asistentes", "Extras": "Otros extras"}.get(t[k], t[k])
                 extras.setdefault(grupo, [])
@@ -415,7 +423,11 @@ def main():
     pendientes = [c for c in coches
                   if c.get("estado") != "Retirado" and clave_ficha(c)
                   and (c.get("url_motorflash") if c.get("fuente") == "motorflash" else c.get("url"))
-                  and fichas.get(clave_ficha(c), {}).get("huella") != _huella(c)]
+                  and (fichas.get(clave_ficha(c), {}).get("huella") != _huella(c)
+                       # ficha de MotorFlash casi vacía (leída con un diseño antiguo de su web): releer
+                       or (c.get("fuente") == "motorflash"
+                           and not fichas[clave_ficha(c)].get("dims")
+                           and not fichas[clave_ficha(c)].get("serie")))]
     print(f"\n  📋 Fichas técnicas: {len(fichas)} guardadas, {len(pendientes)} por leer")
     if pendientes:
         fichas.update(asyncio.run(_descargar(pendientes)))
