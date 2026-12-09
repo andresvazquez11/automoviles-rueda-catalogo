@@ -126,13 +126,6 @@
     "antes_auto": 0
   },
   {
-    "id": "dwa-215243742",
-    "modelo": "SEAT Ateca",
-    "precio": "18.900",
-    "foto": "/web_fotos/20/foto_01.jpg?v=a790d8d4",
-    "antes_auto": 19900
-  },
-  {
     "id": "dwa-212437749",
     "modelo": "CUPRA León",
     "precio": "28.900",
@@ -320,6 +313,13 @@
     "precio": "22.500",
     "foto": "/web_fotos/51/foto_01.jpg?v=6895f6dc",
     "antes_auto": 22900
+  },
+  {
+    "id": "dwa-151393698",
+    "modelo": "SEAT León",
+    "precio": "28.500",
+    "foto": "/web_fotos/52/foto_01.jpg?v=e4696212",
+    "antes_auto": 0
   },
   {
     "id": "dwa-151394046",

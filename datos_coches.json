@@ -960,7 +960,7 @@
     "color": "Gris",
     "precio": "18.900",
     "ubicacion": "Málaga",
-    "estado": "Disponible",
+    "estado": "No disponible",
     "url": "/esp/concesionario-seat-automoviles-rueda/seat-ateca-gasolina-150-cv-del-2021-en-malaga/215243742",
     "equipamiento": [
       "Asistente de aparcamiento automático + sensores de parking delanteros",
@@ -2541,10 +2541,10 @@
     "km": "1.550",
     "fecha": "12/2025",
     "cambio": "Automático",
-    "color": "",
+    "color": "Blanco",
     "precio": "28.500",
     "ubicacion": "Málaga",
-    "estado": "No disponible",
+    "estado": "Disponible",
     "url": "/esp/concesionario-seat-automoviles-rueda/seat-leon-gasolina-150-cv-del-2025-en-malaga/151393698",
     "equipamiento": [
       "Controles de climatización diferenciados para conductor/acompañante y asientos delanteros/traseros",
@@ -2569,6 +2569,7 @@
       "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/52 - SEAT León - 28.500€/foto_07.jpg",
       "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/52 - SEAT León - 28.500€/foto_08.jpg"
     ],
+    "carpeta": "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/52 - SEAT León - 28.500€",
     "financiacion": {
       "meses": "60",
       "cuota": "220.76",
