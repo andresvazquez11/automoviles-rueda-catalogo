@@ -17,7 +17,7 @@ self.addEventListener('push', function (e) {
     var a = { titulo: 'Rueda', cuerpo: 'Hay novedades en el catálogo.', url: '/' };
     try { var k = await clave(), r = await fetch(AVISOS, { cache: 'no-store', headers: k ? { 'X-Acceso': k } : {} }); if (r.ok) a = await r.json(); } catch (err) {}
     await self.registration.showNotification(a.titulo || 'Rueda', {
-      body: a.cuerpo || '', icon: '/icons/icon-192.png', badge: '/icons/icon-192.png', tag: a.tag || 'rueda-novedades', renotify: true, data: { url: a.url || '/' }
+      body: a.cuerpo || '', icon: '/icons/icon-192.png', badge: '/icons/icon-192.png', tag: (a.tag || 'rueda-novedades') + '-' + (a.t || Date.now()), renotify: true, data: { url: a.url || '/' }
     });
   })());
 });
