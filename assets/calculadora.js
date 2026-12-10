@@ -155,7 +155,7 @@ function cv2GetRules() {
         if (producto === 'LINEAL') plazosDisp = plazosDisp.filter(p => p >= 60 && p <= 108);
       } else {
         // VS: bonificación 750€ (sin cambios). LINEAL 60-120 meses (antes 60-96)
-        bonificacion = 750; creditoMinimo = producto === 'LINEAL' ? 13000 : 10000;
+        bonificacion = producto === 'FLEX' ? 700 : 750; /* Gestor VO: AYKC Flex = 700 € */ creditoMinimo = producto === 'LINEAL' ? 13000 : 10000;
         campanaLabel = categoria ? 'GAMA · SEAT · VS' : 'GAMA · SEAT';
         if (producto === 'LINEAL' && categoria === 'VS') plazosDisp = plazosDisp.filter(p => p >= 60 && p <= 120);
       }
@@ -229,7 +229,7 @@ function cv2GetRules() {
   const demosActiva = CV2.demosRema && marca === 'SEAT' && (categoria === 'VS' || categoria === null);
   const salonesActiva = CV2.salones && marca === 'SEAT' && /arona/i.test(CV2.modelo || '');
   const ca0 = !!CV2.ca0 && marca !== 'OTRA' && !demosActiva && !salonesActiva;
-  if (ca0) { tin_auto = Math.round((tin_auto + CV2_CA0_RECARGO_TIN) * 100) / 100; campanaLabel += ' · Comisión 0%'; }
+  if (ca0) { tin_auto = Math.round((tin_auto + (marca === 'SEAT' ? 1.26 : CV2_CA0_RECARGO_TIN)) * 100) / 100; /* Gestor VO: SEAT CA0 = 9,25 / 10,25 */ campanaLabel += ' · Comisión 0%'; }
 
   const tinFinal = CV2.tinOverride !== null ? CV2.tinOverride : tin_auto;
   const codigo = cv2CodigoCampana(marca, campana, producto, categoria, importeNeto, ca0);
@@ -656,6 +656,28 @@ function cv2ChipsCodigos(txt) {
 }
 
 // ── Cálculo cuota ─────────────────────────────────────────────────────────────
+// Seguro de Protección Plus financiado en FLEX: % del importe a financiar (precio – bonificación – entrada) según el plazo.
+// Medido en Gestor VO (financiera Autocredit) el 10-dic-2026: 36 m → 1,3056 % · 48 m → 1,9187 % · 60 m → 2,7666 %. No depende de la entrada ni del coche.
+const CV2_SEG_FLEX = { 36: 0.013056, 48: 0.019187, 60: 0.027666 };
+// Valor futuro (cuota final) FLEX: la financiera lo fija coche a coche (vr_flex.json, sacado de Gestor VO) como % del precio según plazo
+// y km anuales; entre 10.000 y 30.000 km varía en línea recta. Si el coche no está en el fichero se usa la tabla genérica VR_TABLE (aproximada).
+var RD_VRFLEX = null;
+function cv2CargarVrFlex() {
+  if (RD_VRFLEX !== null || typeof fetch !== 'function') return;
+  RD_VRFLEX = {};
+  fetch('/vr_flex.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).catch(() => ({})).then(d => {
+    RD_VRFLEX = d || {};
+    if (typeof CV2 !== 'undefined' && CV2.tab === 'flex' && typeof cv2Render === 'function' && document.getElementById('cv2-disp-meses')) { try { cv2Render(); } catch (e) {} }
+  });
+}
+function cv2VrFlex(meses, km) {
+  if (!RD_VRFLEX || typeof COCHE === 'undefined' || !COCHE.id) return null;
+  const d = RD_VRFLEX[String(COCHE.id).replace(/^dwa-/, '')];
+  const e = d && d[meses];
+  if (!e || e.length < 2 || !isFinite(e[0]) || !isFinite(e[1])) return null;
+  const t = Math.max(0, Math.min(1, (km - 10000) / 20000));
+  return e[0] + (e[1] - e[0]) * t;   // coeficiente sobre el precio
+}
 function cv2Calc() {
   const { precio, entrada, meses, tab, km } = CV2;
   const rules = cv2GetRules();
@@ -665,23 +687,32 @@ function cv2Calc() {
   const rn = Math.pow(1 + r, meses);
   const precioEf = Math.max(0, precio - bonif);
   const neto     = Math.max(0, precioEf - entrada);
+  const flexSeg  = tab === 'flex' && CV2_SEG_FLEX[meses] !== undefined;
   const seg0     = precioEf * 0.061545;
-  const seg      = RD_SINSEG || !(precioEf > 0) ? 0 : Math.round(seg0 * Math.pow(neto / precioEf, 1.5) * 100) / 100;
+  const seg      = RD_SINSEG || !(precioEf > 0) ? 0
+                 : flexSeg ? Math.round(neto * CV2_SEG_FLEX[meses] * 100) / 100
+                 : Math.round(seg0 * Math.pow(neto / precioEf, 1.5) * 100) / 100;
   const base     = neto + seg;
-  const capital  = Math.round(base * (1 + (rules.ca0 ? 0 : CV2_COMISION)) * 100) / 100;
+  // La comisión de apertura (2,99 %) se financia y se calcula sobre el importe financiado final (la financiera la incluye en él)
+  const capital  = flexSeg ? Math.round(base / (rules.ca0 ? 1 : 1 - CV2_COMISION) * 100) / 100
+                           : Math.round(base * (1 + (rules.ca0 ? 0 : CV2_COMISION)) * 100) / 100;
   const comision = Math.round((capital - base) * 100) / 100;
-  let vr = 0, cuota = 0;
+  let vr = 0, cuota = 0, vrReal = false;
   if (tab === 'flex') {
-    const tbl = VR_TABLE[meses] || VR_TABLE[60];
-    const pct = tbl[km] !== undefined ? tbl[km] : 46;
-    vr = Math.round(precio * pct / 100);
+    const coef = cv2VrFlex(meses, km);
+    if (coef !== null) { vr = Math.round(precio * coef * 100) / 100; vrReal = true; }
+    else {
+      const tbl = VR_TABLE[meses] || VR_TABLE[60];
+      const pct = tbl[km] !== undefined ? tbl[km] : 46;
+      vr = Math.round(precio * pct / 100);
+    }
     cuota = (rn > 1 && r > 0) ? (capital * r * rn - vr * r) / (rn - 1) : capital / meses;
   } else {
     cuota = (rn > 1 && r > 0) ? capital * r / (1 - 1 / rn) : capital / meses;
   }
   cuota = Math.round(cuota * 100) / 100;
   const total = Math.round((cuota * meses + entrada + vr) * 100) / 100;
-  return { seg, comision, capital, cuota, total, vr, bonif, precioEf, rules };
+  return { seg, comision, capital, cuota, total, vr, vrReal, bonif, precioEf, rules };
 }
 
 // ── Actualizar UI de campaña ──────────────────────────────────────────────────
@@ -1009,7 +1040,7 @@ function cv2Render() {
     cfRow.classList.toggle('visible', tab === 'flex' && res.vr > 0);
     const cfLbl = document.getElementById('cv2-cf-lbl');
     const cfVal = document.getElementById('cv2-cf-val');
-    if (cfLbl) cfLbl.textContent = 'Cuota final mes ' + CV2.meses;
+    if (cfLbl) cfLbl.textContent = 'Cuota final mes ' + CV2.meses + (res.vrReal ? '' : ' (estimada)');
     if (cfVal) cfVal.textContent = cv2Fmt2(res.vr) + ' €';
   }
 
@@ -1264,6 +1295,7 @@ function cv2RestoreTin() {
 // ── Bootstrap por coche ───────────────────────────────────────────────────────
 
 function initCalc(c) {
+  cv2CargarVrFlex();
   const precio = typeof c.precio === 'number' ? c.precio : (parseInt(String(c.precio||'0').replace(/[^\d]/g,''))||0);
   CV2.precio   = precio;
   CV2.entrada  = 0;
