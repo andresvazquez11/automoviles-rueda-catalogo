@@ -1835,7 +1835,7 @@
     "km": "3.600",
     "fecha": "03/2026",
     "cambio": "Automático",
-    "color": "Negro",
+    "color": "",
     "precio": "38.500",
     "ubicacion": "Málaga",
     "estado": "No disponible",
@@ -1863,7 +1863,6 @@
       "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/38 - CUPRA Terramar - 38.500€/foto_07.jpg",
       "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/38 - CUPRA Terramar - 38.500€/foto_08.jpg"
     ],
-    "carpeta": "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/38 - CUPRA Terramar - 38.500€",
     "financiacion": {
       "meses": "60",
       "cuota": "210.48",
@@ -2831,7 +2830,7 @@
     "km": "8.819",
     "fecha": "04/2025",
     "cambio": "Automático",
-    "color": "Blanco",
+    "color": "",
     "precio": "32.900",
     "ubicacion": "Málaga",
     "estado": "No disponible",
@@ -2859,7 +2858,6 @@
       "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/58 - CUPRA Formentor - 32.900€/foto_07.jpg",
       "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/58 - CUPRA Formentor - 32.900€/foto_08.jpg"
     ],
-    "carpeta": "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/58 - CUPRA Formentor - 32.900€",
     "financiacion": {
       "meses": "60",
       "cuota": "261.83",
@@ -2882,9 +2880,9 @@
     "version": "Advance 1.0 TSI 81 kW (110 CV)",
     "combustible": "Gasolina",
     "km": "107.861 km",
-    "fecha": "04/2021",
+    "fecha": "2021",
     "cambio": "Manual",
-    "color": "Gris Plata",
+    "color": "",
     "precio": "16.500",
     "ubicacion": "Málaga",
     "estado": "Disponible",
