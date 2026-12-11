@@ -70,6 +70,11 @@
   var guardaLeidas = function (a) { try { localStorage.setItem(LSN, JSON.stringify(a.slice(-60))); } catch (e) {} };
   var hora = function (t) { var d = new Date(t); if (isNaN(d)) return ''; var h = d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }), hoy = new Date();
     return d.toDateString() === hoy.toDateString() ? 'hoy ' + h : (hoy - d < 864e5 * 1.5 && d.getDate() === new Date(hoy - 864e5).getDate()) ? 'ayer ' + h : d.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit' }) + ' ' + h; };
+  function avisoNoEsta() {   // el coche ya no está en la web (entregado, vendido o fuera de stock): se avisa y NO se filtra (si no, queda el catálogo vacío)
+      var d = document.getElementById('rd-nt-aus') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'rd-nt-aus' }));
+      d.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99999;max-width:92vw;background:#14110f;color:#fff;padding:12px 18px;border-radius:14px;font:600 14px/1.35 "Work Sans",sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35);text-align:center';
+      d.textContent = 'Este coche ya no está en la web (entregado, vendido o fuera de stock).'; d.hidden = false; clearTimeout(d._t); d._t = setTimeout(function () { d.hidden = true; }, 4500);
+  }
   // Avisos sin enlace guardado (los antiguos): se deduce el coche del texto. Matrícula → se busca; nombre → ficha si solo hay un coche así, o búsqueda
   function abrirLinea(txt) {
     var nz = function (x) { return String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim(); };
@@ -77,11 +82,7 @@
     if (/^\s*…/.test(txt)) return;
     var m = String(txt).match(/\b\d{4}\s?[A-Z]{3}\b/g);
     var enCat = function (q) { return tarjetas().some(function (t) { return nz(t.el.dataset.buscar).indexOf(nz(q)) >= 0; }); };
-    var aviso = function () {   // el coche ya no está en la web (entregado, vendido o fuera de stock): se avisa y NO se filtra (si no, queda el catálogo vacío)
-      var d = document.getElementById('rd-nt-aus') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'rd-nt-aus' }));
-      d.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99999;max-width:92vw;background:#14110f;color:#fff;padding:12px 18px;border-radius:14px;font:600 14px/1.35 "Work Sans",sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35);text-align:center';
-      d.textContent = 'Este coche ya no está en la web (entregado, vendido o fuera de stock).'; d.hidden = false; clearTimeout(d._t); d._t = setTimeout(function () { d.hidden = true; }, 4500);
-    };
+    var aviso = avisoNoEsta;
     if (m) { var pl = m[0].replace(/\s/g, ''); if (enCat(pl)) buscar(pl); else aviso(); return; }
     var nombre = nz(String(txt).replace(/^[^:]*:\s*/, '').split(/\s·\s|\s→\s/)[0]).replace(/\([^)]*\)/g, '').trim();
     if (!nombre) return;
@@ -132,7 +133,12 @@
     var q = location.search.match(/[?&]q=([^&]+)/);
     var sq = q && /^S:/i.exec(decodeURIComponent(q[1]));   // «S:<bastidor>»: coche de stock (puede no estar publicado) → se abre en el stock
     if (sq) { location.replace('/stock/#f-' + decodeURIComponent(q[1]).slice(2)); return true; }
-    if (q) { var i = document.getElementById('rd-search'); if (i) { i.value = decodeURIComponent(q[1]); i.dispatchEvent(new Event('input', { bubbles: true })); } }
+    if (q) {
+      var qv = decodeURIComponent(q[1]), nzq = function (x) { return String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim(); };
+      // el coche del aviso ya no está en la web (entregado, vendido o fuera de stock): se avisa y NO se filtra (si no, queda el catálogo vacío)
+      if (datosAs && !tarjetas().some(function (t) { return nzq(t.el.dataset.buscar).indexOf(nzq(qv)) >= 0; })) { avisoNoEsta(); return false; }
+      var i = document.getElementById('rd-search'); if (i) { i.value = qv; i.dispatchEvent(new Event('input', { bubbles: true })); }
+    }
     return false;
   }
   // Búsqueda por matrícula (solo asesor): la matrícula no está en la web pública; se añade al texto de búsqueda de cada tarjeta en este dispositivo
