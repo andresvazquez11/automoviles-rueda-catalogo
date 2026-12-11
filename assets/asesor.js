@@ -406,7 +406,7 @@ var det = function (x) { return x[1] + ' ' + x[0] + (x[2] ? ' · ' + x[2] : '') 
       if (/^precio/.test(p[0])) t += ubT(x[4], true); else if (/^estado_/.test(p[0])) t += ubT(x[5]);
       ev.push({ t: t, q: q, k: p[0] }); }); });
       await guardarNovedades(ev, pwd).catch(function () {});   // registro de novedades entre cargas (lo ve la página de Seguimiento en ordenador y móvil)
-      var rs = resumenAviso(cb), r = await almacen('POST', '/push/aviso', { titulo: 'Rueda · ' + rs.total + ' novedad' + (rs.total === 1 ? '' : 'es'), cuerpo: (rs.linea ? rs.linea + '\n' : '') + txt, eventos: ev.slice(0, 12) }, pwd); return { nombre: 'Avisos', ok: true, texto: 'Aviso enviado a ' + (r.ok || 0) + ' móvil(es):\n' + txt }; }
+      var rs = resumenAviso(cb), r = await almacen('POST', '/push/aviso', { titulo: 'Rueda · ' + rs.total + ' novedad' + (rs.total === 1 ? '' : 'es'), cuerpo: (rs.linea ? rs.linea + '\n' : '') + txt, eventos: ev.slice(0, 12).map(function (e) { return e.k === 'entregas' ? { t: e.t, q: 'E:' + e.q, k: e.k } : e; }) }, pwd); return { nombre: 'Avisos', ok: true, texto: 'Aviso enviado a ' + (r.ok || 0) + ' móvil(es):\n' + txt }; }
     catch (e) { return { nombre: 'Avisos', ok: false, texto: 'No se pudo enviar el aviso (' + e.message + '). Los datos sí se han guardado.' }; }
   }
   async function cargarTodo(files, tarjetas) {

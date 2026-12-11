@@ -83,7 +83,7 @@
     var m = String(txt).match(/\b\d{4}\s?[A-Z]{3}\b/g);
     var enCat = function (q) { return tarjetas().some(function (t) { return nz(t.el.dataset.buscar).indexOf(nz(q)) >= 0; }); };
     var aviso = avisoNoEsta;
-    if (m) { var pl = m[0].replace(/\s/g, ''); if (enCat(pl)) buscar(pl); else aviso(); return; }
+    if (m) { var pl = m[0].replace(/\s/g, ''); if (enCat(pl)) buscar(pl); else location.href = '/historial/#ent=' + encodeURIComponent(pl); return; }
     var nombre = nz(String(txt).replace(/^[^:]*:\s*/, '').split(/\s·\s|\s→\s/)[0]).replace(/\([^)]*\)/g, '').trim();
     if (!nombre) return;
     var hit = tarjetas().filter(function (t) { return nz(t.el.dataset.buscar0 != null ? t.el.dataset.buscar0 : t.el.dataset.buscar).indexOf(nombre) >= 0; });
@@ -132,11 +132,14 @@
     if (m) { var c = tarjetas().filter(function (t) { return t.href.indexOf(m[1] + '.html') >= 0 || t.id === m[1]; })[0]; if (c) { location.replace(c.href); return true; } }
     var q = location.search.match(/[?&]q=([^&]+)/);
     var sq = q && /^S:/i.exec(decodeURIComponent(q[1]));   // «S:<bastidor>»: coche de stock (puede no estar publicado) → se abre en el stock
+    var eq = q && /^E:/i.exec(decodeURIComponent(q[1]));   // «E:<matrícula>»: coche entregado → detalle de la entrega en Seguimiento (quién, cuándo, cuánto)
+    if (eq) { location.replace('/historial/#ent=' + encodeURIComponent(decodeURIComponent(q[1]).slice(2))); return true; }
     if (sq) { location.replace('/stock/#f-' + decodeURIComponent(q[1]).slice(2)); return true; }
     if (q) {
       var qv = decodeURIComponent(q[1]), nzq = function (x) { return String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim(); };
       // el coche del aviso ya no está en la web (entregado, vendido o fuera de stock): se avisa y NO se filtra (si no, queda el catálogo vacío)
-      if (datosAs && !tarjetas().some(function (t) { return nzq(t.el.dataset.buscar).indexOf(nzq(qv)) >= 0; })) { avisoNoEsta(); return false; }
+      // el coche ya no está en la web (vendido/entregado): se abre su detalle en Seguimiento en vez de dejar el catálogo vacío
+      if (datosAs && !tarjetas().some(function (t) { return nzq(t.el.dataset.buscar).indexOf(nzq(qv)) >= 0; })) { if (/^(\d{4}[A-Z]{3}|[A-Z]\d{4}[A-Z]{2,3})$/i.test(qv.replace(/\s/g, ''))) { location.replace('/historial/#ent=' + encodeURIComponent(qv.replace(/\s/g, ''))); return true; } avisoNoEsta(); return false; }
       var i = document.getElementById('rd-search'); if (i) { i.value = qv; i.dispatchEvent(new Event('input', { bubbles: true })); }
     }
     return false;
