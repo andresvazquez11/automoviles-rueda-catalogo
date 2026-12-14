@@ -352,7 +352,7 @@
     var lista = function (a, conV) { var s = a.slice(0, 6).map(function (x) { return x[1] + ' ' + x[0] + (conV && x[2] ? ' (' + x[2] + ')' : ''); }).join(', '); return s + (a.length > 6 ? ' y ' + (a.length - 6) + ' más' : ''); };
     var l = [], pe = function (n) { return Math.round(n).toLocaleString('es-ES') + ' €'; };
     // 📍 ubicación del coche (si la tienes marcada): los de Vélez son los tuyos, con cartel físico que cambiar
-    var ubT = function (bas, precio) { try { var u = bas && window.RDUBIC ? window.RDUBIC.get(bas) : ''; return u ? ' · 📍 ' + window.RDUBIC.etiqueta(u) + (precio && u === 'velez' ? ' (cambiar cartel)' : '') : ''; } catch (e) { return ''; } };
+    var ubT = function (bas, precio) { try { var u = bas && window.RDUBIC ? window.RDUBIC.get(bas) : ''; return u ? ' · 📍 ' + window.RDUBIC.etiqueta(u) + (precio && /^velez/.test(u) ? ' (cambiar cartel)' : '') : ''; } catch (e) { return ''; } };
     var listaP = function (a) { return a.slice(0, 6).map(function (x) { return x[1] + ' ' + x[0] + ' ' + pe(x[2]) + ' → ' + pe(x[3]) + ubT(x[4], true); }).join(', ') + (a.length > 6 ? ' y ' + (a.length - 6) + ' más' : ''); };
     if (cb.precio_baja.length) l.push('🔻 Bajada de precio (' + cb.precio_baja.length + '): ' + listaP(cb.precio_baja));
     if (cb.precio_sube.length) l.push('🔺 Subida de precio (' + cb.precio_sube.length + '): ' + listaP(cb.precio_sube));
@@ -392,7 +392,7 @@ var det = function (x) { return x[1] + ' ' + x[0] + (x[2] ? ' · ' + x[2] : '') 
     await almacen('PUT', '/lote/otros/novedades', await cifrarObj({ tipo: 'novedades', eventos: nuevos.concat(prev).slice(0, 600), actualizado: ahora }, pwd), pwd);
   }
   async function avisarCambios(cb, pwd) {
-    var ubT = function (bas, precio) { try { var u = bas && window.RDUBIC ? window.RDUBIC.get(bas) : ''; return u ? ' · 📍 ' + window.RDUBIC.etiqueta(u) + (precio && u === 'velez' ? ' (cambiar cartel)' : '') : ''; } catch (e) { return ''; } };
+    var ubT = function (bas, precio) { try { var u = bas && window.RDUBIC ? window.RDUBIC.get(bas) : ''; return u ? ' · 📍 ' + window.RDUBIC.etiqueta(u) + (precio && /^velez/.test(u) ? ' (cambiar cartel)' : '') : ''; } catch (e) { return ''; } };
     var txt = textoAviso(cb);
     if (!txt) return cb.sinBase.length ? { nombre: 'Avisos', ok: true, texto: 'Primera carga con avisos: guardada la foto de partida (' + cb.sinBase.join(', ') + '); desde la próxima carga avisará de lo que cambie.' } : { nombre: 'Avisos', ok: true, texto: 'Sin cambios respecto a la carga anterior: no se ha enviado ningún aviso.' };
     try { var ev = []; [['precio_baja', '🔻 Bajada de precio'], ['precio_sube', '🔺 Subida de precio'], ['precio_asig', '💶 Precio puesto'], ['estado_disp', '🟢 Disponible para la venta'], ['estado_nodisp', '⛔ Ya no disponible para la venta'], ['estado_otro', '🔄 Cambia de estado'], ['stock_entra', '📥 Ingreso en stock'], ['reservado_entra', '🟣 Reservado'], ['reservado_libre', '🟢 Vuelve a estar libre'], ['cartera_entra', '🤝 Pasa a cartera'], ['entregas', '✅ Entregado'], ['cartera_sale', '↩️ Sale de cartera'], ['stock_sale', '📤 Sale del stock']].forEach(function (p) { (cb[p[0]] || []).forEach(function (x) {
@@ -469,7 +469,7 @@ var det = function (x) { return x[1] + ' ' + x[0] + (x[2] ? ' · ' + x[2] : '') 
   // ---- Ubicación de cada coche (se marca a mano; guardada cifrada en el almacén común). Copia de calculadora-vn-rueda/ubicaciones.js
 window.RDUBIC = (function () {
     var ALM = 'https://rueda-historial.andrescovidelpi.workers.dev', LS = 'rd_ubic', KEY = 'vn_clave';
-    var LISTA = [['velez', 'Vélez-Málaga'], ['antequera', 'Antequera'], ['malaga', 'Málaga (exposición)'], ['guadalhorce', 'Guadalhorce (taller)']];
+    var LISTA = [['velez_vo', 'Vélez-Málaga VO'], ['velez_vn', 'Vélez-Málaga VN'], ['antequera', 'Antequera'], ['malaga_vo', 'Málaga VO (exposición)'], ['malaga_vn', 'Málaga VN (exposición)'], ['guadalhorce', 'Guadalhorce (taller)']];
     var mapa = {}, pwdMem = '', cargado = false, escuchas = [];
     var hex = function (buf) { return Array.prototype.map.call(new Uint8Array(buf), function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); };
     var unb64 = function (s) { return Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0); }); };
@@ -520,7 +520,7 @@ window.RDUBIC = (function () {
       cargado = true; avisar(); return mapa;
     }
     function etiqueta(u) { var x = LISTA.filter(function (l) { return l[0] === u; })[0]; return x ? x[1] : ''; }
-    function get(b) { return (mapa[b] && mapa[b].u) || ''; }
+    function get(b) { var u = (mapa[b] && mapa[b].u) || ''; return u === 'velez' ? 'velez_vo' : u === 'malaga' ? 'malaga_vo' : u; }   // valores antiguos: Vélez → VO, Málaga → VO
     async function poner(b, u) {
       if (!b) return;
       mapa[b] = { u: u || '', t: new Date().toISOString() }; guardarLocal(); avisar();
@@ -539,7 +539,7 @@ window.RDUBIC = (function () {
       var q = function (t) { return '"' + String(t == null ? '' : t).replace(/"/g, '""') + '"'; };
       return '﻿bastidor;matricula;coche;estado;ubicacion;cambiada\n' + filas.map(function (f) { var m = mapa[f.bastidor] || {}; return [f.bastidor, f.matricula, f.coche, f.estado, etiqueta(m.u || ''), m.t ? m.t.slice(0, 10) : ''].map(q).join(';'); }).join('\n');
     }
-    return { LISTA: LISTA, cargar: cargar, get: get, poner: poner, chip: chip, select: select, etiqueta: etiqueta, csv: csv, alCambiar: function (f) { escuchas.push(f); }, mapa: function () { return mapa; }, cargado: function () { return cargado; } };
+    return { esVelez: function (u) { return /^velez/.test(u || ''); }, LISTA: LISTA, cargar: cargar, get: get, poner: poner, chip: chip, select: select, etiqueta: etiqueta, csv: csv, alCambiar: function (f) { escuchas.push(f); }, mapa: function () { return mapa; }, cargado: function () { return cargado; } };
   })();
   
   window.RD_ASESOR = { cargarTodo: cargarTodo, estadoActual: estadoActual, importarVentas: importarVentas, ventasAlmacen: ventasAlmacen, quienDe: quienDe, conMarca: conMarca, obtener: obtener, importar: importar, local: local, borrarLocal: borrarLocal, familia: familia, buscar: buscar, eur: eur, num: num, subirCampanas: subirCampanas, estadoCampanas: estadoCampanas, margenNeto: margenNeto, TRANSF: TRANSF };
