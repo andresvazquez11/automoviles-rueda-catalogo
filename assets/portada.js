@@ -75,6 +75,12 @@
       d.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99999;max-width:92vw;background:#14110f;color:#fff;padding:12px 18px;border-radius:14px;font:600 14px/1.35 "Work Sans",sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35);text-align:center';
       d.textContent = 'Este coche ya no está en la web (entregado, vendido o fuera de stock).'; d.hidden = false; clearTimeout(d._t); d._t = setTimeout(function () { d.hidden = true; }, 4500);
   }
+  function avisoVivo(t) {   // banner dentro de la página: llega un aviso nuevo con la app abierta
+    var d = document.getElementById('rd-nt-vivo') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'rd-nt-vivo' }));
+    d.style.cssText = 'position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:99999;max-width:92vw;background:#c8232b;color:#fff;padding:12px 18px;border-radius:14px;font:600 14px/1.35 "Work Sans",sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35);text-align:center;cursor:pointer';
+    d.textContent = '🔔 ' + t + ' · toca la campanita'; d.hidden = false; d.onclick = function () { d.hidden = true; var b = document.getElementById('rd-ab-bell'); if (b) b.click(); };
+    clearTimeout(d._t); d._t = setTimeout(function () { d.hidden = true; }, 9000);
+  }
   // Avisos sin enlace guardado (los antiguos): se deduce el coche del texto. Matrícula → se busca; nombre → ficha si solo hay un coche así, o búsqueda
   function abrirLinea(txt) {
     var nz = function (x) { return String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim(); };
@@ -124,6 +130,16 @@
     b.onclick = function () { pan.hidden = !pan.hidden; if (!pan.hidden) cargaNotis(); };
     var cargaNotis = async function () { try { notis = (await AV.historial()).slice(0, 6); } catch (e) { notis = []; } pintaCampanita(); };
     await cargaNotis();
+    // Con la app abierta el sistema no enseña el banner del push (iPhone): la campanita se actualiza sola y sale un aviso dentro de la página
+    var refresca = async function () {
+      if (pan.hidden === false) return;
+      try { var antes = notis.map(function (n) { return n.t; }), nuevas = (await AV.historial()).slice(0, 6); notis = nuevas; pintaCampanita();
+        var nu = nuevas.filter(function (n) { return antes.indexOf(n.t) < 0 && leidas().indexOf(n.t) < 0; });
+        if (nu.length) avisoVivo(nu[0].titulo || 'Hay novedades'); } catch (e) {}
+    };
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) refresca(); });
+    setInterval(function () { if (!document.hidden) refresca(); }, 60000);
+    try { navigator.serviceWorker.addEventListener('message', function (e) { if (e.data && e.data.rd === 'aviso') setTimeout(refresca, 800); }); } catch (e) {}
     if (/[?&]avisos=1/.test(location.search)) { pan.hidden = false; try { barra.scrollIntoView(); } catch (e) {} }
   }
   // Enlaces de los avisos: ?coche=<id> abre la ficha de ese coche; ?q=<matrícula> la busca en la portada

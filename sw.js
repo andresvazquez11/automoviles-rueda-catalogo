@@ -19,6 +19,7 @@ self.addEventListener('push', function (e) {
     await self.registration.showNotification(a.titulo || 'Rueda', {
       body: a.cuerpo || '', icon: '/icons/icon-192.png', badge: '/icons/icon-192.png', tag: (a.tag || 'rueda-novedades') + '-' + (a.t || Date.now()), renotify: true, data: { url: a.url || '/' }
     });
+    try { (await self.clients.matchAll({ type: 'window', includeUncontrolled: true })).forEach(function (c) { c.postMessage({ rd: 'aviso' }); }); } catch (err) {}   // si la app está abierta, avisa a la página (el sistema no enseña el banner en primer plano)
   })());
 });
 self.addEventListener('notificationclick', function (e) {
