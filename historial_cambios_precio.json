@@ -318,5 +318,15 @@
     "url": "/esp/concesionario-seat-automoviles-rueda/seat-arona-gasolina-115-cv-del-2025-en-malaga/196348315",
     "precio_anterior": 19900.0,
     "precio_nuevo": 19500.0
+  },
+  {
+    "fecha_iso": "2026-12-15T10:05:04",
+    "fecha": "15/12/2026",
+    "n": 46,
+    "modelo": "SEAT Arona",
+    "version": "1.0 TSI S&S FR 85 kW (115 CV)",
+    "url": "/esp/concesionario-seat-automoviles-rueda/seat-arona-gasolina-115-cv-del-2026-en-malaga/151310097",
+    "precio_anterior": 22500.0,
+    "precio_nuevo": 21900.0
   }
 ]
