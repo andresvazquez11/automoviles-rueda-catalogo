@@ -157,7 +157,7 @@
     "km": "2.000",
     "fecha": "09/2026",
     "cambio": "Manual",
-    "color": "Blanco",
+    "color": "",
     "precio": "21.900",
     "ubicacion": "Málaga",
     "estado": "Disponible",
@@ -185,7 +185,6 @@
       "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/04 - SEAT Arona - 21.900€/foto_07.jpg",
       "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/04 - SEAT Arona - 21.900€/foto_08.jpg"
     ],
-    "carpeta": "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/04 - SEAT Arona - 21.900€",
     "financiacion": {
       "meses": "60",
       "cuota": "191.01",
@@ -308,10 +307,10 @@
     "km": "14.544",
     "fecha": "06/2025",
     "cambio": "Manual",
-    "color": "",
+    "color": "Gris",
     "precio": "17.900",
     "ubicacion": "Málaga",
-    "estado": "Disponible",
+    "estado": "No disponible",
     "url": "/esp/concesionario-seat-automoviles-rueda/seat-arona-gasolina-115-cv-del-2025-en-malaga/220813255",
     "equipamiento": [
       "Asistente frontal incluido función frenada de emergencia para ACC High",
@@ -336,6 +335,7 @@
       "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/07 - SEAT Arona - 17.900€/foto_07.jpg",
       "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/07 - SEAT Arona - 17.900€/foto_08.jpg"
     ],
+    "carpeta": "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/07 - SEAT Arona - 17.900€",
     "financiacion": {
       "meses": "60",
       "cuota": "159.36",
@@ -347,7 +347,7 @@
       "comision": "453.58",
       "capital": "15169.75",
       "tipo": "",
-      "ejemplo": "* PVPR con campaña de 17.900,00 €. Precio financiando: 17.900,00 €. Precio al contado 17.900,00 €. Oferta para clientes particulares y autónomos que financien a través de Volkswagen Bank GmbH S.E. (según condiciones contractuales), sujeta a un capital mínimo de 10.000,00 €. TIN: 7,99%. TAE: 9,20%. La oferta incluye Seg. Protección Plus Ampliado por 849,75€, opcional/es y financiado/s que no está incluido como gasto en el cálculo de la TAE. Ejemplo de cuota a 60 meses: 159,36 €, y si lo deseas, al cabo de 5 años podrás cambiarlo por otro modelo, devolverlo o quedártelo pagando una cuota final en el mes 60 de 10.883,22 € (calculada con 15.000 km anuales). Entrada inicial: 3.580,00 €. Comisión de apertura al contado: 453,58 €. Importe total financiado 15.169,75 €. Importe total de los intereses: 5.275,07 €. Coste total del crédito: 5.728,65 €. Precio total a plazos 24.024,82 €. Importe total adeudado: 20.444,82 €. Sistema de amortización francés"
+      "ejemplo": "* PVPR con campaña de 17.900,00 €. Precio financiando: 17.900,00 €. Precio al contado 17.900,00 €. Oferta para clientes particulares y autónomos que financien a través de Volkswagen Bank GmbH S.E. (según condiciones contractuales), sujeta a un capital mínimo de 10.000,00 €. TIN: 7,99%. TAE: 9,20%. La oferta incluye Seg. Protección Plus Ampliado por 849,75€, opcional/es y financiado/s que no está incluido como gasto en el cálculo de la TAE. Ejemplo de cuota a 60 meses: 159,36 €, y si lo deseas, al cabo de 5 años podrás cambiarlo por otro modelo, devolverlo o quedártelo pagando una cuota final en el mes 60 de 10.883,22 € (calculada con 15.000 km anuales). Entrada inicial: 3.580,00 €. Comisión de apertura al contado: 453,58 €. Importe total financiado 15.169,75 €. Importe total de los intereses: 5.275,07 €. Coste total del crédito: 6.578,40 €. Precio total a plazos 24.024,82 €. Importe total adeudado: 20.444,82 €. Sistema de amortización francés"
     }
   },
   {
@@ -2233,16 +2233,16 @@
     "carpeta": "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/45 - SEAT Arona - 19.900€",
     "financiacion": {
       "meses": "60",
-      "cuota": "190.89",
+      "cuota": "211.93",
       "tin": "7.99",
-      "tae": "9.23",
+      "tae": "9.24",
       "cuota_final": "11091.17",
-      "entrada": "3980.00",
+      "entrada": "3000.00",
       "comision_tipo": "al contado",
-      "comision": "504.25",
-      "capital": "16864.69",
+      "comision": "535.30",
+      "capital": "17902.85",
       "tipo": "",
-      "ejemplo": "* PVPR con campaña de 19.900,00 €. Precio financiando: 19.900,00 €. Precio al contado 19.900,00 €. Oferta para clientes particulares y autónomos que financien a través de Volkswagen Bank GmbH S.E. (según condiciones contractuales), sujeta a un capital mínimo de 10.000,00 €. TIN: 7,99%. TAE: 9,23%. La oferta incluye Seg. Protección Plus Ampliado por 944,69€, opcional/es y financiado/s que no está incluido como gasto en el cálculo de la TAE. Ejemplo de cuota a 60 meses: 190,89 €, y si lo deseas, al cabo de 5 años podrás cambiarlo por otro modelo, devolverlo o quedártelo pagando una cuota final en el mes 60 de 11.091,17 € (calculada con 15.000 km anuales). Entrada inicial: 3.980,00 €. Comisión de apertura al contado: 504,25 €. Importe total financiado 16.864,69 €. Importe total de los intereses: 5.679,88 €. Coste total del crédito: 7.128,82 €. Precio total a plazos 26.524,57 €. Importe total adeudado: 22.544,57 €. Sistema de amortización francés"
+      "ejemplo": "* PVPR con campaña de 19.900,00 €. Precio financiando: 19.900,00 €. Precio al contado 19.900,00 €. Oferta para clientes particulares y autónomos que financien a través de Volkswagen Bank GmbH S.E. (según condiciones contractuales), sujeta a un capital mínimo de 10.000,00 €. TIN: 7,99%. TAE: 9,24%. La oferta incluye Seg. Protección Plus Ampliado por 1.002,85€, opcional/es y financiado/s que no está incluido como gasto en el cálculo de la TAE. Ejemplo de cuota a 60 meses: 211,93 €, y si lo deseas, al cabo de 5 años podrás cambiarlo por otro modelo, devolverlo o quedártelo pagando una cuota final en el mes 60 de 11.091,17 € (calculada con 15.000 km anuales). Entrada inicial: 3.000,00 €. Comisión de apertura al contado: 535,30 €. Importe total financiado 17.902,85 €. Importe total de los intereses: 5.904,12 €. Coste total del crédito: 7.442,27 €. Precio total a plazos 26.806,97 €. Importe total adeudado: 23.806,97 €. Sistema de amortización francés"
     }
   },
   {
@@ -2253,7 +2253,7 @@
     "km": "1.220",
     "fecha": "01/2026",
     "cambio": "Manual",
-    "color": "Blanco",
+    "color": "",
     "precio": "21.900",
     "ubicacion": "Málaga",
     "estado": "No disponible",
@@ -2281,7 +2281,6 @@
       "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/46 - SEAT Arona - 21.900€/foto_07.jpg",
       "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/46 - SEAT Arona - 21.900€/foto_08.jpg"
     ],
-    "carpeta": "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/46 - SEAT Arona - 21.900€",
     "financiacion": {
       "meses": "60",
       "cuota": "190.45",
@@ -2304,7 +2303,7 @@
     "km": "1.550",
     "fecha": "12/2025",
     "cambio": "Automático",
-    "color": "Blanco",
+    "color": "",
     "precio": "28.500",
     "ubicacion": "Málaga",
     "estado": "Disponible",
@@ -2332,7 +2331,6 @@
       "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/47 - SEAT León - 28.500€/foto_07.jpg",
       "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/47 - SEAT León - 28.500€/foto_08.jpg"
     ],
-    "carpeta": "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/47 - SEAT León - 28.500€",
     "financiacion": {
       "meses": "60",
       "cuota": "220.76",
@@ -2647,7 +2645,7 @@
     "color": "",
     "precio": "19.200",
     "ubicacion": "Málaga",
-    "estado": "No disponible",
+    "estado": "Retirado",
     "url": "/esp/concesionario-seat-automoviles-rueda/seat-arona-gasolina-115-cv-del-2025-en-malaga/196353145",
     "equipamiento": [
       "Sistema de distancia de aparcamiento delanteros con sensor, sistema de distancia de aparcamiento traseros con sensor y cámara, sistema de distancia de aparcamiento en los lados con sensor",
@@ -2685,7 +2683,8 @@
       "tipo": "",
       "ejemplo": "* PVPR con campaña de 19.200,00 €. Precio financiando: 19.200,00 €. Precio al contado 19.200,00 €. Oferta para clientes particulares y autónomos que financien a través de Volkswagen Bank GmbH S.E. (según condiciones contractuales), sujeta a un capital mínimo de 10.000,00 €. TIN: 7,99%. TAE: 9,21%. La oferta incluye Seg. Protección Plus Ampliado por 911,46€, opcional/es y financiado/s que no está incluido como gasto en el cálculo de la TAE. Ejemplo de cuota a 60 meses: 178,36 €, y si lo deseas, al cabo de 5 años podrás cambiarlo por otro modelo, devolverlo o quedártelo pagando una cuota final en el mes 60 de 11.128,16 € (calculada con 15.000 km anuales). Entrada inicial: 3.840,00 €. Comisión de apertura al contado: 486,52 €. Importe total financiado 16.271,46 €. Importe total de los intereses: 5.558,30 €. Coste total del crédito: 6.956,28 €. Precio total a plazos 25.669,76 €. Importe total adeudado: 21.829,76 €. Sistema de amortización francés"
     },
-    "_intentos_desaparecido": 1
+    "_intentos_desaparecido": 2,
+    "fecha_reservado": "2026-12-15"
   },
   {
     "n": 55,
@@ -2726,7 +2725,7 @@
     ],
     "carpeta": "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/20 - SEAT Ateca - 18.900€",
     "financiacion": {},
-    "_intentos_desaparecido": 3,
+    "_intentos_desaparecido": 4,
     "fecha_reservado": "2026-12-14"
   },
   {
@@ -2780,7 +2779,7 @@
       "tipo": "",
       "ejemplo": "* PVPR con campaña de 38.500,00 €. Precio financiando: 38.500,00 €. Precio al contado 38.500,00 €. Oferta para clientes particulares y autónomos que financien a través de Volkswagen Bank GmbH S.E. (según condiciones contractuales), sujeta a un capital mínimo de 13.500,00 €. TIN: 6,45%. TAE: 7,44%. La oferta incluye Seg. Protección Plus Ampliado por 1.719,83€ y SEGURO PROTECCION DE MOVILIDAD por 482,68€, opcional/es y financiado/s que no está incluido como gasto en el cálculo de la TAE. Ejemplo de cuota a 60 meses: 210,48 €, y si lo deseas, al cabo de 5 años podrás cambiarlo por otro modelo, devolverlo o quedártelo pagando una cuota final en el mes 60 de 27.494,48 € (calculada con 15.000 km anuales). Entrada inicial: 10.000,00 €. Comisión de apertura al contado: 918,00 €. Importe total financiado 30.702,51 €. Importe total de los intereses: 9.420,77 €. Coste total del crédito: 12.541,28 €. Precio total a plazos 50.123,28 €. Importe total adeudado: 40.123,28 €. Sistema de amortización francés"
     },
-    "_intentos_desaparecido": 3,
+    "_intentos_desaparecido": 4,
     "fecha_reservado": "2026-12-14"
   },
   {
@@ -2791,9 +2790,9 @@
     "version": "Advance 1.0 TSI 81 kW (110 CV)",
     "combustible": "Gasolina",
     "km": "107.861 km",
-    "fecha": "2021",
+    "fecha": "04/2021",
     "cambio": "Manual",
-    "color": "",
+    "color": "Gris Plata",
     "precio": "16.500",
     "ubicacion": "Málaga",
     "estado": "Disponible",
