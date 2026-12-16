@@ -1,0 +1,15 @@
+BEGIN:VCARD
+VERSION:3.0
+N:Marín;Tomás;;;
+FN:Tomás Marín
+ORG:Automóviles Rueda
+TITLE:Asesor comercial SEAT · CUPRA · Das WeltAuto
+TEL;TYPE=CELL,VOICE,pref:+34663706526
+EMAIL;TYPE=INTERNET,WORK:tomas.marin@automovilesrueda.com
+URL:https://automovilesruedaocasion.com/
+ADR;TYPE=WORK:;;Av. del Rey Juan Carlos I\, 27;Vélez-Málaga;Málaga;29700
+ ;España
+X-SOCIALPROFILE;TYPE=instagram:https://www.instagram.com/seat_cupra_velezma
+ laga_ar/
+NOTE:Asesor comercial en Automóviles Rueda (Vélez-Málaga).
+END:VCARD
