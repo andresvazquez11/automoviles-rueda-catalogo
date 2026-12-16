@@ -1,0 +1,11 @@
+BEGIN:VCARD
+VERSION:3.0
+N:Bazán;Sara;;;
+FN:Sara Bazán
+ORG:Automóviles Rueda
+TITLE:Asesora de taller
+TEL;TYPE=CELL,VOICE,pref:+34667821750
+EMAIL;TYPE=INTERNET,WORK:taller.velez@automovilesrueda.com
+ADR;TYPE=WORK:;;;Vélez-Málaga;Málaga;;España
+NOTE:Asesora de taller en Automóviles Rueda (Vélez-Málaga).
+END:VCARD
