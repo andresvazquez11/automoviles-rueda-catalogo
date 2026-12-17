@@ -1633,6 +1633,8 @@ html::before {
 html:has(body.rd-dark)::before { opacity: .8; }
 @keyframes au-luz { from { transform: translate(0,0) scale(1); } to { transform: translate(-4%,3%) scale(1.08); } }
 @media (prefers-reduced-motion: reduce) { html::before { animation: none; } }
+/* Móvil (táctil): fondo quieto; con el degradado en movimiento bajo los cristales desenfocados el móvil repinta el desenfoque en cada fotograma */
+@media (hover: none) and (pointer: coarse) { html::before { animation: none; } }
 @media print { html::before { display: none; } }
 
 /* Cabecera de cristal oscuro (conserva el negro cálido y el filo rojo) */
