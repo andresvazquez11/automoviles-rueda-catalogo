@@ -307,7 +307,7 @@
     "km": "14.544",
     "fecha": "06/2025",
     "cambio": "Manual",
-    "color": "Gris",
+    "color": "",
     "precio": "17.900",
     "ubicacion": "Málaga",
     "estado": "Disponible",
@@ -335,7 +335,6 @@
       "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/07 - SEAT Arona - 17.900€/foto_07.jpg",
       "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/07 - SEAT Arona - 17.900€/foto_08.jpg"
     ],
-    "carpeta": "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/07 - SEAT Arona - 17.900€",
     "financiacion": {
       "meses": "60",
       "cuota": "159.36",
@@ -803,7 +802,7 @@
   {
     "n": 17,
     "modelo": "SEAT Ibiza",
-    "version": "1.0 TSI S&S FR XS 85 kW (115 CV)",
+    "version": "1.0 TSI FR XS DSG 85 kW (115 CV)",
     "combustible": "Gasolina",
     "km": "11.391",
     "fecha": "09/2025",
@@ -2683,104 +2682,36 @@
       "tipo": "",
       "ejemplo": "* PVPR con campaña de 19.200,00 €. Precio financiando: 19.200,00 €. Precio al contado 19.200,00 €. Oferta para clientes particulares y autónomos que financien a través de Volkswagen Bank GmbH S.E. (según condiciones contractuales), sujeta a un capital mínimo de 10.000,00 €. TIN: 7,99%. TAE: 9,21%. La oferta incluye Seg. Protección Plus Ampliado por 911,46€, opcional/es y financiado/s que no está incluido como gasto en el cálculo de la TAE. Ejemplo de cuota a 60 meses: 178,36 €, y si lo deseas, al cabo de 5 años podrás cambiarlo por otro modelo, devolverlo o quedártelo pagando una cuota final en el mes 60 de 11.128,16 € (calculada con 15.000 km anuales). Entrada inicial: 3.840,00 €. Comisión de apertura al contado: 486,52 €. Importe total financiado 16.271,46 €. Importe total de los intereses: 5.558,30 €. Coste total del crédito: 6.956,28 €. Precio total a plazos 25.669,76 €. Importe total adeudado: 21.829,76 €. Sistema de amortización francés"
     },
-    "_intentos_desaparecido": 4,
+    "_intentos_desaparecido": 5,
     "fecha_reservado": "2026-12-15"
   },
   {
-    "n": 55,
-    "modelo": "SEAT Ateca",
-    "version": "1.5 TSI S&S Style DSG 110 kW (150 CV)",
+    "fuente": "motorflash",
+    "motorflash_id": "220933114",
+    "tipo": "VO",
+    "modelo": "SEAT Ibiza",
+    "version": "1.0 MPI S&S Style 59 kW (80 CV)",
     "combustible": "Gasolina",
-    "km": "68.603",
-    "fecha": "05/2021",
-    "cambio": "Automático",
-    "color": "Gris",
-    "precio": "18.900",
+    "km": "14.127 km",
+    "fecha": "2026",
+    "cambio": "Manual",
+    "color": "",
+    "precio": "15.500",
     "ubicacion": "Málaga",
-    "estado": "Retirado",
-    "url": "/esp/concesionario-seat-automoviles-rueda/seat-ateca-gasolina-150-cv-del-2021-en-malaga/215243742",
-    "equipamiento": [
-      "Asistente de aparcamiento automático + sensores de parking delanteros",
-      "Asistente frontal incluido función frenada de emergencia para ACC High",
-      "Pack exterior negro: Barras en techo negras + Molduras de pasos de ruedas en negro",
-      "Asistente de mantenimiento de carril",
-      "Controles de climatización diferenciados digitales para conductor/acompañante",
-      "Sensores de aparcamiento traseros con radar",
-      "Luces de freno, luces frontales antiniebla, luces de cruce, luces intermitentes laterales, Luces de día, Luces traseras y luces de carretera con tecnología LED",
-      "Velocidad máxima: 200 km/h",
-      "Safe and driving pack M1",
-      "Full Link en combinación con navegador"
-    ],
-    "_total": 56,
-    "motivo_retiro": "Marcado como VENDIDO en Das WeltAuto",
+    "estado": "Disponible",
+    "url_motorflash": "https://www.motorflash.com/coche-segunda-mano/seat-ibiza-1_0_mpi_sands_style_59_kw_80_cv/ocasion/220933114-es/",
+    "equipamiento": [],
     "fotos": [
-      "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/20 - SEAT Ateca - 18.900€/foto_01.jpg",
-      "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/20 - SEAT Ateca - 18.900€/foto_02.jpg",
-      "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/20 - SEAT Ateca - 18.900€/foto_03.jpg",
-      "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/20 - SEAT Ateca - 18.900€/foto_04.jpg",
-      "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/20 - SEAT Ateca - 18.900€/foto_05.jpg",
-      "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/20 - SEAT Ateca - 18.900€/foto_06.jpg",
-      "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/20 - SEAT Ateca - 18.900€/foto_07.jpg",
-      "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/20 - SEAT Ateca - 18.900€/foto_08.jpg"
+      "web_fotos/mf-220933114/foto_01.jpg",
+      "web_fotos/mf-220933114/foto_02.jpg",
+      "web_fotos/mf-220933114/foto_03.jpg",
+      "web_fotos/mf-220933114/foto_04.jpg",
+      "web_fotos/mf-220933114/foto_05.jpg",
+      "web_fotos/mf-220933114/foto_06.jpg",
+      "web_fotos/mf-220933114/foto_07.jpg",
+      "web_fotos/mf-220933114/foto_08.jpg"
     ],
-    "carpeta": "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/20 - SEAT Ateca - 18.900€",
-    "financiacion": {},
-    "_intentos_desaparecido": 6,
-    "fecha_reservado": "2026-12-14"
-  },
-  {
-    "n": 56,
-    "modelo": "CUPRA Terramar",
-    "version": "1.5 TSI e-Hybrid DSG 150 kW (204 CV)",
-    "combustible": "Híbrido",
-    "km": "3.600",
-    "fecha": "03/2026",
-    "cambio": "Automático",
-    "color": "Negro",
-    "precio": "38.500",
-    "ubicacion": "Málaga",
-    "estado": "Retirado",
-    "url": "/esp/concesionario-seat-automoviles-rueda/cupra-terramar-hibrido-electro-gasolina-204-cv-del-2026-en-malaga/171393895",
-    "equipamiento": [
-      "Controles de climatización diferenciados para conductor/acompañante y asientos delanteros/traseros",
-      "Aire acondicionado trizona con mandos traseros para el climatizador de automático",
-      "Sistema de distancia de aparcamiento delanteros con sensor, sistema de distancia de aparcamiento traseros con sensor y cámara",
-      "Luces de freno, luces frontales antiniebla, luces de cruce, luces intermitentes laterales, Luces de día, Luces traseras y luces de carretera con tecnología LED",
-      "Velocidad máxima: 205 km/h",
-      "Edge Pack",
-      "COSMIC COPPER llantas de aleación de 19\"",
-      "Llantas delanteras y traseras en aluminio de 18 pulgadas de diámetro y 8,0 pulgadas de ancho bi-tono, 45,7 y 20,3",
-      "Faros con lente elipsoidal, bombilla LED y luz larga con bombilla LED",
-      "Toma/s de 12v en los asientos delanteros"
-    ],
-    "_total": 56,
-    "motivo_retiro": "Marcado como VENDIDO en Das WeltAuto",
-    "fotos": [
-      "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/36 - CUPRA Terramar - 38.500€/foto_01.jpg",
-      "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/36 - CUPRA Terramar - 38.500€/foto_02.jpg",
-      "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/36 - CUPRA Terramar - 38.500€/foto_03.jpg",
-      "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/36 - CUPRA Terramar - 38.500€/foto_04.jpg",
-      "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/36 - CUPRA Terramar - 38.500€/foto_05.jpg",
-      "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/36 - CUPRA Terramar - 38.500€/foto_06.jpg",
-      "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/36 - CUPRA Terramar - 38.500€/foto_07.jpg",
-      "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/36 - CUPRA Terramar - 38.500€/foto_08.jpg"
-    ],
-    "carpeta": "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/36 - CUPRA Terramar - 38.500€",
-    "financiacion": {
-      "meses": "60",
-      "cuota": "210.48",
-      "tin": "6.45",
-      "tae": "7.44",
-      "cuota_final": "27494.48",
-      "entrada": "10000.00",
-      "comision_tipo": "al contado",
-      "comision": "918.00",
-      "capital": "30702.51",
-      "tipo": "",
-      "ejemplo": "* PVPR con campaña de 38.500,00 €. Precio financiando: 38.500,00 €. Precio al contado 38.500,00 €. Oferta para clientes particulares y autónomos que financien a través de Volkswagen Bank GmbH S.E. (según condiciones contractuales), sujeta a un capital mínimo de 13.500,00 €. TIN: 6,45%. TAE: 7,44%. La oferta incluye Seg. Protección Plus Ampliado por 1.719,83€ y SEGURO PROTECCION DE MOVILIDAD por 482,68€, opcional/es y financiado/s que no está incluido como gasto en el cálculo de la TAE. Ejemplo de cuota a 60 meses: 210,48 €, y si lo deseas, al cabo de 5 años podrás cambiarlo por otro modelo, devolverlo o quedártelo pagando una cuota final en el mes 60 de 27.494,48 € (calculada con 15.000 km anuales). Entrada inicial: 10.000,00 €. Comisión de apertura al contado: 918,00 €. Importe total financiado 30.702,51 €. Importe total de los intereses: 9.420,77 €. Coste total del crédito: 12.541,28 €. Precio total a plazos 50.123,28 €. Importe total adeudado: 40.123,28 €. Sistema de amortización francés"
-    },
-    "_intentos_desaparecido": 6,
-    "fecha_reservado": "2026-12-14"
+    "n": 55
   },
   {
     "fuente": "motorflash",
@@ -2846,6 +2777,6 @@
       "web_fotos/mf-220765189/foto_07.jpg",
       "web_fotos/mf-220765189/foto_08.jpg"
     ],
-    "n": 57
+    "n": 56
   }
 ]
