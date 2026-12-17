@@ -9,7 +9,7 @@
 
   /* ---------- Comparación (funciones puras, se prueban en Node) ---------- */
   var CONF = {};
-  ['0OQD', '1IL', '5S', '8B', '2Z', '6G', 'UV'].forEach(function (g) { for (var i = 0; i < g.length; i++) for (var j = 0; j < g.length; j++) if (i !== j) CONF[g[i] + g[j]] = 1; });
+  ['0OQD6G', '1IL', '5S', '8B', '2Z', 'UV', 'MW'].forEach(function (g) { for (var i = 0; i < g.length; i++) for (var j = 0; j < g.length; j++) if (i !== j) CONF[g[i] + g[j]] = 1; });
   function limpia(s) { return String(s == null ? '' : s).toUpperCase().replace(/[^A-Z0-9]/g, ''); }
   function sub(a, b) { return a === b ? 0 : CONF[a + b] ? 0.35 : 1; }
   // Distancia mínima de edición del patrón dentro del texto (puede aparecer en cualquier sitio del texto).
@@ -96,7 +96,7 @@
   async function cargaImagen(file, lado) {
     var bmp;
     try { bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }); }
-    catch (e) { bmp = await new Promise(function (ok, ko) { var im = new Image(), u = URL.createObjectURL(file); im.onload = function () { ok(im); }; im.onerror = function () { ko(new Error('No se pudo abrir la foto.')); }; im.src = u; }); }
+    catch (e) { bmp = await new Promise(function (ok, ko) { var im = new Image(), u = URL.createObjectURL(file); im.onload = function () { ok(im); }; im.onerror = function () { ko(new Error(/hei[cf]/i.test((file.name || '') + (file.type || '')) ? 'Este navegador no abre fotos HEIC. Pásala a JPG (o hazla desde el móvil con la cámara del escáner).' : 'No se pudo abrir la foto. Prueba con una JPG o PNG.')); }; im.src = u; }); }
     var w0 = bmp.width, h0 = bmp.height, k = Math.min(1, lado / Math.max(w0, h0)), c = document.createElement('canvas');
     c.width = Math.max(1, Math.round(w0 * k)); c.height = Math.max(1, Math.round(h0 * k));
     c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
@@ -136,16 +136,35 @@
     // [variante, recortar centro, modo de lectura de Tesseract (6 = bloque de texto, 7 = una línea, 11 = texto suelto), mensaje]
     var pasadas = [['normal', 0, '6', 'Leyendo la foto…'], ['normal', 0, '11', 'Leyendo de otra forma…'], ['binaria', 0, '6', 'Probando con más contraste…'], ['normal', 1, '6', 'Ampliando el centro de la foto…'],
       ['invertida', 0, '6', 'Probando en negativo…'], ['binaria', 1, '7', 'Última prueba (centro con contraste)…']];
-    var texto = '', res = { seguro: null, candidatos: [] };
-    for (var i = 0; i < pasadas.length; i++) {
+    var texto = '', textos = [], res = { seguro: null, candidatos: [] }, i;
+    var fin = function () { return res.seguro || detectar(textos, 10); };   // parar al encontrar el coche, o una matrícula repetida en 2 lecturas distintas
+    for (i = 0; i < pasadas.length && !fin(); i++) {   // 1) foto entera (sirve si la matrícula ocupa buena parte de la foto)
       avisa(pasadas[i][3]);
       await w.setParameters({ tessedit_pageseg_mode: pasadas[i][2] });
       var r = await w.recognize(variante(cv, pasadas[i][0], pasadas[i][1]));
-      texto += ' ' + ((r && r.data && r.data.text) || '');
+      texto += ' ' + ((r && r.data && r.data.text) || ''); textos.push((r && r.data && r.data.text) || '');
       res = buscar(texto, coches);
       if (res.seguro) break;
     }
-    return { texto: texto, res: res, det: res.seguro || res.candidatos.length ? null : detectar([texto, texto], 10) };
+    if (!fin()) {   // 2) la matrícula suele ser una parte pequeña de la foto (coche entero, noche, reflejos): se lee por franjas horizontales, de la mitad hacia fuera, ampliadas y con contraste
+      var franjas = [], H = cv.height, W = cv.width;
+      [0.15, 0.24].forEach(function (alto) { for (var y = 0; y + alto * H <= H + 1; y += alto * H / 2.5) franjas.push({ y0: y, h: alto * H }); });
+      franjas.sort(function (a, b) { return Math.abs(a.y0 + a.h / 2 - H * 0.55) - Math.abs(b.y0 + b.h / 2 - H * 0.55); });
+      for (i = 0; i < franjas.length && !fin(); i++) {
+        avisa('Buscando la matrícula en la foto… ' + Math.round((i + 1) * 100 / franjas.length) + ' %');
+        var sh = Math.max(1, Math.round(franjas[i].h)), sy = Math.round(franjas[i].y0), esc2 = Math.min(3, 2200 / W), c = document.createElement('canvas');
+        c.width = Math.round(W * esc2); c.height = Math.round(Math.min(sh, H - sy) * esc2);
+        c.getContext('2d').drawImage(cv, 0, sy, W, Math.min(sh, H - sy), 0, 0, c.width, c.height);
+        var pr = [['binaria', '8'], ['normal', '6']];
+        for (var k = 0; k < pr.length && !fin(); k++) {
+          await w.setParameters({ tessedit_pageseg_mode: pr[k][1] });
+          var r2 = await w.recognize(variante(c, pr[k][0], 0));
+          texto += ' ' + ((r2 && r2.data && r2.data.text) || '') + ' '; textos.push((r2 && r2.data && r2.data.text) || '');
+          res = buscar(texto, coches);
+        }
+      }
+    }
+    return { texto: texto, res: res, det: res.seguro || res.candidatos.length ? null : detectar(textos, 10) };
   }
 
   /* ---------- Ventana ---------- */
