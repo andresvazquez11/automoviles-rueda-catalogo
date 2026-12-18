@@ -439,6 +439,16 @@
   "precio": "18.900",
   "version": "1.0 TSI Xperience Special Edition 85 kW (115 CV)"
  },
+ "seat-arona-196353145": {
+  "baja": "2026-12-18",
+  "cambio": "Manual",
+  "combustible": "Gasolina",
+  "fecha": "06/2025",
+  "km": "10.135",
+  "modelo": "SEAT Arona",
+  "precio": "19.200",
+  "version": "1.0 TSI Xperience Special Edition 85 kW (115 CV)"
+ },
  "seat-arona-200534278": {
   "baja": "2026-10-29",
   "cambio": "Automático",
@@ -997,6 +1007,16 @@
   "km": "19.605 km",
   "modelo": "SEAT Ibiza",
   "precio": "15.700",
+  "version": "1.0 MPI S&S Style 59 kW (80 CV)"
+ },
+ "seat-ibiza-mf220933114": {
+  "baja": "2026-12-18",
+  "cambio": "Manual",
+  "combustible": "Gasolina",
+  "fecha": "2026",
+  "km": "14.127 km",
+  "modelo": "SEAT Ibiza",
+  "precio": "15.500",
   "version": "1.0 MPI S&S Style 59 kW (80 CV)"
  },
  "seat-leon-151336815": {

@@ -425,6 +425,22 @@
     ],
     "version_en": "2.0 TDI S&S Style 85 kW (116 HP)"
   },
+  "1049e12aa48f2ed7": {
+    "color_en": "Grey",
+    "equipamiento_en": [
+      "Lane Keeping Assist",
+      "Top speed: 175 km/h",
+      "Multifunction leather sports steering wheel",
+      "Cruise control with speed limiter",
+      "Dual-zone Climatronic climate control",
+      "6.5J x 16\" light alloy wheels",
+      "Rearview camera system",
+      "Climatronic",
+      "Multifunction camera",
+      "Traffic Sign Recognition"
+    ],
+    "version_en": "1.0 MPI S&S Style 59 kW (80 HP)"
+  },
   "11c61edfec3a728c": {
     "color_en": "",
     "equipamiento_en": [
