@@ -2523,6 +2523,22 @@
     "equipamiento_en": [],
     "version_en": "1.0 TSI S&S FR XS 85 kW (115 HP)"
   },
+  "6995c2e8fdc7840b": {
+    "color_en": "Dark Grey",
+    "equipamiento_en": [
+      "Top speed: 175 km/h",
+      "16-inch front and rear alloy wheels (6.5-inch width) 40.6, 16.5 and PG4",
+      "LED headlights with ellipsoidal lens and LED high beams",
+      "12V power socket(s) in the front",
+      "Velour seat upholstery (primary and secondary material)",
+      "3-seat forward-facing split-folding rear bench with asymmetric folding backrest",
+      "Leather-wrapped multifunction steering wheel, height and reach adjustable",
+      "Rearview mirror / camera",
+      "Speed limiter",
+      "Speed-sensitive electric power steering"
+    ],
+    "version_en": "1.0 MPI S&S Style 59 kW (80 HP)"
+  },
   "69dc921823a8dd30": {
     "color_en": "",
     "equipamiento_en": [

@@ -328,5 +328,15 @@
     "url": "/esp/concesionario-seat-automoviles-rueda/seat-arona-gasolina-115-cv-del-2026-en-malaga/151310097",
     "precio_anterior": 22500.0,
     "precio_nuevo": 21900.0
+  },
+  {
+    "fecha_iso": "2026-12-19T10:03:26",
+    "fecha": "19/12/2026",
+    "n": 15,
+    "modelo": "SEAT Ibiza",
+    "version": "1.0 MPI S&S Style 59 kW (80 CV)",
+    "url": "/esp/concesionario-seat-automoviles-rueda/seat-ibiza-gasolina-80-cv-del-2026-en-malaga/220145007",
+    "precio_anterior": 15700.0,
+    "precio_nuevo": 14900.0
   }
 ]
