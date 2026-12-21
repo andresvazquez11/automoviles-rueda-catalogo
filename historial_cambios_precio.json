@@ -338,5 +338,25 @@
     "url": "/esp/concesionario-seat-automoviles-rueda/seat-ibiza-gasolina-80-cv-del-2026-en-malaga/220145007",
     "precio_anterior": 15700.0,
     "precio_nuevo": 14900.0
+  },
+  {
+    "fecha_iso": "2026-12-21T16:03:47",
+    "fecha": "21/12/2026",
+    "n": 48,
+    "modelo": "CUPRA Leon",
+    "version": "Sportstourer 1.5 eTSI DSG 110 kW (150 CV)",
+    "url": "/esp/concesionario-seat-automoviles-rueda/cupra-leon-sportstourer-gasolina-150-cv-del-2025-en-malaga/156969010",
+    "precio_anterior": 28900.0,
+    "precio_nuevo": 27900.0
+  },
+  {
+    "fecha_iso": "2026-12-21T16:03:47",
+    "fecha": "21/12/2026",
+    "n": 50,
+    "modelo": "CUPRA León",
+    "version": "1.4 e-Hybrid DSG 180 kW (245 CV)",
+    "url": "/esp/concesionario-seat-automoviles-rueda/cupra-leon-hibrido-electro-gasolina-245-cv-del-2021-en-malaga/155656894",
+    "precio_anterior": 25500.0,
+    "precio_nuevo": 23900.0
   }
 ]
