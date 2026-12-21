@@ -336,6 +336,10 @@
       });
       prev.coches.forEach(function (x) { if (!(x[0] in ahora)) out[c.tipo + '_sale'].push(x); });
     });
+    // Un coche ENTREGADO en esta carga solo se avisa como «✅ Entregado»: no además como «ya no disponible», «cambia de estado», «reservado» ni «sale del stock» (era un triple aviso por cada entrega).
+    // Si sale del stock o cambia de estado por cualquier otro motivo (sin entrega), sigue avisando como siempre.
+    var ent = {}; (entregadas || []).forEach(function (x) { ent[x[0]] = 1; });
+    ['estado_nodisp', 'estado_otro', 'estado_disp', 'reservado_entra', 'reservado_libre', 'stock_sale'].forEach(function (k) { out[k] = out[k].filter(function (x) { return !ent[x[0]]; }); });
     return out;
   }
   // Datos del coche para los avisos (push y campanita): fecha de matriculación, origen, km y precio. Aunque el móvil recorte el texto, van completos.
@@ -348,12 +352,13 @@
     p.push(x[4] ? '💶 ' + pe(x[4]) : 'sin precio');
     return p.join(' · ');
   }
+  function difEur(d) { return (d < 0 ? '-' : '+') + Math.abs(Math.round(d)).toLocaleString('es-ES') + ' €'; }   // diferencia con signo: -900 € / +200 €
   function textoAviso(cb) {
     var lista = function (a, conV) { var s = a.slice(0, 6).map(function (x) { return x[1] + ' ' + x[0] + (conV && x[2] ? ' (' + x[2] + ')' : ''); }).join(', '); return s + (a.length > 6 ? ' y ' + (a.length - 6) + ' más' : ''); };
     var l = [], pe = function (n) { return Math.round(n).toLocaleString('es-ES') + ' €'; };
     // 📍 ubicación del coche (si la tienes marcada): los de Vélez son los tuyos, con cartel físico que cambiar
     var ubT = function (bas, precio) { try { var u = bas && window.RDUBIC ? window.RDUBIC.get(bas) : ''; return u ? ' · 📍 ' + window.RDUBIC.etiqueta(u) + (precio && /^velez/.test(u) ? ' (cambiar cartel)' : '') : ''; } catch (e) { return ''; } };
-    var listaP = function (a) { return a.slice(0, 6).map(function (x) { return x[1] + ' ' + x[0] + ' ' + pe(x[2]) + ' → ' + pe(x[3]) + ubT(x[4], true); }).join(', ') + (a.length > 6 ? ' y ' + (a.length - 6) + ' más' : ''); };
+    var listaP = function (a) { return a.slice(0, 6).map(function (x) { return x[1] + ' ' + x[0] + ' ' + pe(x[2]) + ' → ' + pe(x[3]) + ' (' + difEur(x[3] - x[2]) + ')' + ubT(x[4], true); }).join(', ') + (a.length > 6 ? ' y ' + (a.length - 6) + ' más' : ''); };
     if (cb.precio_baja.length) l.push('🔻 Bajada de precio (' + cb.precio_baja.length + '): ' + listaP(cb.precio_baja));
     if (cb.precio_sube.length) l.push('🔺 Subida de precio (' + cb.precio_sube.length + '): ' + listaP(cb.precio_sube));
     if (cb.precio_asig.length) l.push('💶 Precio puesto (' + cb.precio_asig.length + '): ' + cb.precio_asig.slice(0, 6).map(function (x) { return x[1] + ' ' + x[0] + ' ' + pe(x[3]) + ubT(x[4], true); }).join(', ') + (cb.precio_asig.length > 6 ? ' y ' + (cb.precio_asig.length - 6) + ' más' : ''));
@@ -397,7 +402,7 @@ var det = function (x) { return x[1] + ' ' + x[0] + (x[2] ? ' · ' + x[2] : '') 
     if (!txt) return cb.sinBase.length ? { nombre: 'Avisos', ok: true, texto: 'Primera carga con avisos: guardada la foto de partida (' + cb.sinBase.join(', ') + '); desde la próxima carga avisará de lo que cambie.' } : { nombre: 'Avisos', ok: true, texto: 'Sin cambios respecto a la carga anterior: no se ha enviado ningún aviso.' };
     try { var ev = []; [['precio_baja', '🔻 Bajada de precio'], ['precio_sube', '🔺 Subida de precio'], ['precio_asig', '💶 Precio puesto'], ['estado_disp', '🟢 Disponible para la venta'], ['estado_nodisp', '⛔ Ya no disponible para la venta'], ['estado_otro', '🔄 Cambia de estado'], ['stock_entra', '📥 Ingreso en stock'], ['reservado_entra', '🟣 Reservado'], ['reservado_libre', '🟢 Vuelve a estar libre'], ['cartera_entra', '🤝 Pasa a cartera'], ['entregas', '✅ Entregado'], ['cartera_sale', '↩️ Sale de cartera'], ['stock_sale', '📤 Sale del stock']].forEach(function (p) { (cb[p[0]] || []).forEach(function (x) {
       var pe2 = function (n) { return Math.round(n).toLocaleString('es-ES') + ' €'; }, t = p[1] + ': ' + x[1] + ' ' + x[0], q = x[0];
-      if (/^precio/.test(p[0])) t += ' · ' + (p[0] === 'precio_asig' ? '' : pe2(x[2]) + ' → ') + pe2(x[3]);
+      if (/^precio/.test(p[0])) t += ' · ' + (p[0] === 'precio_asig' ? '' : pe2(x[2]) + ' → ') + pe2(x[3]) + (p[0] === 'precio_asig' ? '' : ' (' + difEur(x[3] - x[2]) + ')');
       else if (/^(stock_entra|estado_)/.test(p[0])) {   // coches de stock: pueden no estar publicados → sin ficha; el enlace va al stock
         t += (x[2] ? ' · ' + x[2] : '') + (p[0] === 'estado_disp' || p[0] === 'estado_otro' ? ' (antes: ' + x[7] + ')' : '') + ' · ' + datosCoche(x);
         if (x[5]) q = 'S:' + x[5];
