@@ -843,6 +843,7 @@ ASSET_NUEVO_CMP = asset("nuevo_cmp.js")
 ASSET_GESTION = asset("gestion.js")
 ASSET_ASESOR = asset("asesor.js")
 ASSET_PORTADA = asset("portada.js")
+ASSET_BARRA = asset("barra.js")
 ASSET_AVISOS = asset("avisos.js")
 ASSET_IMPRIMIR    = asset("imprimir.js")
 ASSET_FOLLETO     = asset("folleto.js")   # folleto A4 de todos los coches (solo asesor, portada)
@@ -3334,6 +3335,7 @@ document.querySelectorAll('.rd-card-media').forEach(window.rdActivarHoverFotos);
 <script src="{ASSET_ASESOR}"></script>
 <script src="{ASSET_AVISOS}"></script>
 <script src="{ASSET_PORTADA}"></script>
+<script src="{ASSET_BARRA}"></script>
 <script src="{ASSET_LEADS}"></script>
 <script src="{ASSET_ENVIAR}"></script>
 {footer_whatsapp_html(perfil, accesos_ocultos=(perfil["id"] == "andres"))}
