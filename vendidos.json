@@ -369,6 +369,16 @@
   "precio": "19.900",
   "version": "Evolution E-Tech full hybrid 145 105 kW (143 CV)"
  },
+ "seat-arona-151310097": {
+  "baja": "2026-12-23",
+  "cambio": "Manual",
+  "combustible": "Gasolina",
+  "fecha": "01/2026",
+  "km": "1.220",
+  "modelo": "SEAT Arona",
+  "precio": "21.900",
+  "version": "1.0 TSI S&S FR 85 kW (115 CV)"
+ },
  "seat-arona-174150409": {
   "baja": "2026-09-28",
   "cambio": "Manual",
