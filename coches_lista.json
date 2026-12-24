@@ -172,7 +172,7 @@
     "modelo": "Kia Sportage",
     "precio": "17.500",
     "foto": "/web_fotos/27/foto_01.jpg?v=495bb19e",
-    "antes_auto": 18900
+    "antes_auto": 0
   },
   {
     "id": "dwa-205899223",
@@ -201,13 +201,6 @@
     "precio": "18.900",
     "foto": "/web_fotos/31/foto_01.jpg?v=450158b1",
     "antes_auto": 19900
-  },
-  {
-    "id": "dwa-193183603",
-    "modelo": "SEAT Arona",
-    "precio": "20.900",
-    "foto": "/web_fotos/32/foto_01.jpg?v=5d334863",
-    "antes_auto": 0
   },
   {
     "id": "dwa-191192446",
@@ -256,7 +249,7 @@
     "modelo": "CUPRA Terramar",
     "precio": "35.900",
     "foto": "/web_fotos/40/foto_01.jpg?v=2c20eb58",
-    "antes_auto": 36900
+    "antes_auto": 0
   },
   {
     "id": "dwa-156976378",
@@ -312,6 +305,41 @@
     "modelo": "SEAT Ibiza",
     "precio": "18.300",
     "foto": "/web_fotos/48/foto_01.jpg?v=c916ba2e",
+    "antes_auto": 0
+  },
+  {
+    "id": "mf-221005659",
+    "modelo": "SEAT Ibiza",
+    "precio": "15.200",
+    "foto": "/web_fotos/mf-221005659/foto_01.jpg?v=86b3ddd5",
+    "antes_auto": 0
+  },
+  {
+    "id": "mf-221005653",
+    "modelo": "SEAT Ibiza",
+    "precio": "14.900",
+    "foto": "/web_fotos/mf-221005653/foto_01.jpg?v=86b3ddd5",
+    "antes_auto": 0
+  },
+  {
+    "id": "mf-221004411",
+    "modelo": "SEAT Arona",
+    "precio": "18.700",
+    "foto": "/web_fotos/mf-221004411/foto_01.jpg?v=d1a1d663",
+    "antes_auto": 0
+  },
+  {
+    "id": "mf-221004063",
+    "modelo": "SEAT Arona",
+    "precio": "18.900",
+    "foto": "/web_fotos/mf-221004063/foto_01.jpg?v=0c0510ab",
+    "antes_auto": 0
+  },
+  {
+    "id": "mf-221003257",
+    "modelo": "SEAT Ateca",
+    "precio": "31.200",
+    "foto": "/web_fotos/mf-221003257/foto_01.jpg?v=e9d1f42f",
     "antes_auto": 0
   },
   {

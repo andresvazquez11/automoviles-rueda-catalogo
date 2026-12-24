@@ -256,7 +256,8 @@
     "CUPRA Born|2024": "2026-10-19",
     "CUPRA León|2023": "2026-10-31",
     "SEAT Ateca|2021": "2026-11-12",
-    "Volkswagen T-Cross|2021": "2026-11-28"
+    "Volkswagen T-Cross|2021": "2026-11-28",
+    "SEAT Ateca|2026": "2026-12-24"
   },
   "Abarth 500": {
     "videos": [
@@ -383,6 +384,30 @@
         "auto": "2026-11-12",
         "desde": 2020,
         "hasta": 2022
+      },
+      {
+        "youtube": "hSNxtpo77mk",
+        "titulo": "SEAT Ateca FR 2025 100% EXPERIMENTADO - Prueba / Review en español",
+        "medio": "HolyCars TV",
+        "auto": "2026-12-24",
+        "desde": 2025,
+        "hasta": 2027
+      },
+      {
+        "youtube": "JQKKX2iySXM",
+        "titulo": "SEAT ATECA FR 2026",
+        "medio": "revistadelmotor.es",
+        "auto": "2026-12-24",
+        "desde": 2025,
+        "hasta": 2027
+      },
+      {
+        "youtube": "MYREaCyVYX8",
+        "titulo": "SEAT Ateca FR 150 CV Mis OPINIONES del 75 Aniversario ¿VIEJO... o EXPERIMENTADO?",
+        "medio": "Víctor Delgado",
+        "auto": "2026-12-24",
+        "desde": 2025,
+        "hasta": 2027
       }
     ]
   },
