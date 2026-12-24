@@ -149,7 +149,7 @@ def zona_asesor(G, perfil: dict) -> dict:
     a, raiz = lambda n: G.asset(n), f"/{CARPETA}/" if CARPETA else "/"
     return {"motor": carpeta + ("coches/" if PRUEBA else "motor/"), "panel": raiz + "panel/", "base": raiz + "panel/base.enc.json", "folleto": ruta(perfil) + "folleto/",
             "asesores": [[p["nombre"].split(" ")[0], ruta(p)] for p in G.PERFILES], "gestion": a("gestion.js"), "aseCss": a("nueva/ase.css"),
-            "ase": [a(n) for n in ("leads.js", "asesor.js", "avisos.js", "escaner.js", "nueva/almacen.js", "nueva/ase.js", "nueva/calcula.js")]}
+            "ase": [a(n) for n in ("leads.js", "asesor.js", "avisos.js", "escaner.js", "nueva/almacen.js", "nueva/ventanas-lead.js", "nueva/ase.js", "nueva/calcula.js")]}
 
 
 def pagina(G, perfil: dict, cab: str, cuerpo: str, lista: list, cfg: dict, v: dict) -> str:
@@ -196,8 +196,8 @@ def pagina_panel(G, perfil: dict, v: dict) -> str:
     """Panel del asesor (una página para los tres). Aquí solo va el programa: los datos llegan cifrados y se abren con la contraseña."""
     a, z, cat = G.asset, zona_asesor(G, perfil), ruta(perfil)
     conf = {**{k: z[k] for k in ("panel", "base", "folleto")}, "cat": cat, "titulo": "Panel · Automóviles Rueda", "interior": a("nueva/interior.css"),
-            "pantallas": [a(f"nueva/{n}.js") for n in ("panel", "zonas", "informes")]}
-    previos = ("nueva/base", "leads", "asesor", "avisos", "escaner", "nueva/almacen")
+            "pantallas": [a(f"nueva/{n}.js") for n in ("panel", "zonas", "leads-lista", "informes")]}
+    previos = ("nueva/base", "leads", "asesor", "avisos", "escaner", "nueva/almacen", "nueva/ventanas-lead")
     return f'''<!DOCTYPE html>
 <html lang="es" data-modo="oscuro">
 <head>

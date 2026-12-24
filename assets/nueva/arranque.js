@@ -7,7 +7,9 @@ let gcV={};const gcCuenta=(path,title,event)=>{let as;try{as=localStorage.getIte
 addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]'),h=a?a.getAttribute('href'):'',k=/^https?:\/\/(wa\.me|api\.whatsapp\.com)\//i.test(h)?'whatsapp':/^tel:/i.test(h)?'llamada':/^mailto:/i.test(h)?'correo':'';if(k)gcCuenta('accion/'+k,'Clic: '+k,1)},true);
 (async()=>{
  if(IDI!=='es')await new Promise(ok=>{const s=document.createElement('script');s.src=CFG.idiomas;s.onload=s.onerror=ok;document.head.append(s)});
- const P=new URLSearchParams(location.search),D=$('#detalle'),Q=P.get('q')||'',mat=Q.match(/^([ES]):(.+)/);
+ // Si la portada guardada era vieja se recarga sola nada más abrirse: lo que pedía el enlace (cargar Excel, un coche…) no se pierde
+ let bus=location.search;try{const k='rd_pide',g=JSON.parse(sessionStorage.getItem(k)||'null');if(bus)sessionStorage.setItem(k,JSON.stringify({b:bus,p:location.pathname,t:Date.now()}));else{sessionStorage.removeItem(k);if(g&&g.p===location.pathname&&Date.now()-g.t<8e3&&(performance.getEntriesByType('navigation')[0]||{}).type==='reload')bus=g.b}}catch(e){}
+ const P=new URLSearchParams(bus),D=$('#detalle'),Q=P.get('q')||'',mat=Q.match(/^([ES]):(.+)/);
  // Enlace enviado por el asesor (simulación o ficha para imprimir): lo abre la página de cálculo de ese coche
  if(D&&/^(sim|ficha)$/.test(P.get('ver')||'')){location.replace(CFG.motor+location.pathname.split('/').pop()+location.search);return}
  if(Q&&!mat){F.q=Q;$('#qp').value=Q}

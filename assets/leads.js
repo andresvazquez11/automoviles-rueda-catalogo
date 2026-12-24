@@ -143,6 +143,7 @@ window.RD_LEADS = (function () {
   function descargarCsv() { var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv()], { type: 'text/csv' })); a.download = 'leads_' + new Date().toISOString().slice(0, 10) + '.csv'; a.click(); }
   // Ventana «Nuevo lead» (sin enviar nada): nombre, teléfono, correo y observaciones
   function abrirNuevo(opc) {
+    if (api_.ventana) return api_.ventana.nuevo(opc);   // aspecto nuevo (nueva/ventanas-lead.js); lo de abajo queda para las páginas que no lo cargan
     opc = opc || {}; var f = document.createElement('div');
     f.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99999;display:flex;align-items:center;justify-content:center;padding:14px;font-family:Work Sans,system-ui,sans-serif';
     var campo = 'width:100%;padding:10px 12px;border:1.5px solid #d8d4cb;border-radius:10px;font:inherit;font-size:15px;box-sizing:border-box;margin:3px 0 10px';
@@ -327,6 +328,7 @@ window.RD_LEADS = (function () {
 
   // Ventana «Avisar si ingresa»: botones de marca, modelo, motorización y cambio; rangos de precio y km; año mínimo
   function abrirAlerta(leadId, alertaId) {
+    if (api_.ventana) return api_.ventana.alerta(leadId, alertaId);
     var l = mapa[leadId]; if (!l) return; var ex = alertaId ? (l.b || []).filter(function (a) { return a.id === alertaId; })[0] : null;
     var st = ex ? JSON.parse(JSON.stringify(ex)) : { marca: '', mod: [], comb: [], cam: [], pmin: null, pmax: null, kmin: null, kmax: null, amin: null, nota: '' };
     var f = document.createElement('div');
@@ -396,9 +398,10 @@ window.RD_LEADS = (function () {
     f.addEventListener('change', function (e) { if (e.target.id && /^al-[pk][01]$/.test(e.target.id)) { leerNum(); var y = f.scrollTop; pintar(); f.scrollTop = y; } });
     document.body.appendChild(f); pintar();
   }
-  return { guardarLead: guardarLead, importarAutocasion: importarAutocasion, poner: poner, borrar: borrar, listar: listar, cargar: cargar, sincronizar: sincronizar, csv: csv, descargarCsv: descargarCsv, abrirNuevo: abrirNuevo,
+  var api_ = { crearAlerta: crearAlerta, guardarLead: guardarLead, importarAutocasion: importarAutocasion, poner: poner, borrar: borrar, listar: listar, cargar: cargar, sincronizar: sincronizar, csv: csv, descargarCsv: descargarCsv, abrirNuevo: abrirNuevo,
     ponerStock: ponerStock, stockVivo: stockVivo, stock: function () { return STOCK; }, abrirAlerta: abrirAlerta, quitarAlerta: quitarAlerta, descartar: descartar, pendientes: pendientes, coincidencias: coincidencias,
     resumen: resumen, nombreCoche: nombreCoche, mensajeCoincidencia: mensajeCoincidencia, enlaceStock: enlaceStock, eur: eur,
     _t: { coincide: coincide, fusionLead: fusionLead, fusion: fusion, normTel: normTel, ponerMapa: function (m) { mapa = m; }, mapa: function () { return mapa; }, crearAlerta: crearAlerta },
     normTel: normTel, okMail: okMail, alCambiar: function (f) { escuchas.push(f); }, estado: function () { return estado; } };
+  return api_;
 })();
