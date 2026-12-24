@@ -669,6 +669,26 @@
   "precio": "16.500",
   "version": "1.0 TSI S&S Xperience 81 kW (110 CV)"
  },
+ "seat-arona-mf221004063": {
+  "baja": "2026-12-24",
+  "cambio": "Manual",
+  "combustible": "Gasolina",
+  "fecha": "01/2026",
+  "km": "18.970 km",
+  "modelo": "SEAT Arona",
+  "precio": "18.900",
+  "version": "1.0 TSI S&S Style 85 kW (115 CV)"
+ },
+ "seat-arona-mf221004411": {
+  "baja": "2026-12-24",
+  "cambio": "Manual",
+  "combustible": "Gasolina",
+  "fecha": "01/2026",
+  "km": "18.973 km",
+  "modelo": "SEAT Arona",
+  "precio": "18.700",
+  "version": "1.0 TSI S&S Style 85 kW (115 CV)"
+ },
  "seat-ateca-171720715": {
   "baja": "2026-09-26",
   "cambio": "Automático",
@@ -1049,6 +1069,26 @@
   "precio": "15.500",
   "version": "1.0 MPI S&S Style 59 kW (80 CV)"
  },
+ "seat-ibiza-mf221005653": {
+  "baja": "2026-12-24",
+  "cambio": "Manual",
+  "combustible": "Gasolina",
+  "fecha": "02/2026",
+  "km": "11.573 km",
+  "modelo": "SEAT Ibiza",
+  "precio": "14.900",
+  "version": "1.0 MPI S&S Style 59 kW (80 CV)"
+ },
+ "seat-ibiza-mf221005659": {
+  "baja": "2026-12-24",
+  "cambio": "Manual",
+  "combustible": "Gasolina",
+  "fecha": "2026",
+  "km": "13.336 km",
+  "modelo": "SEAT Ibiza",
+  "precio": "15.200",
+  "version": "1.0 MPI S&S Style 59 kW (80 CV)"
+ },
  "seat-leon-151336815": {
   "baja": "2026-09-26",
   "cambio": "Automático",
@@ -1188,5 +1228,15 @@
   "modelo": "SEAT León",
   "precio": "19.900",
   "version": "1.5 TSI S&S Style XS 85 kW (116 CV)"
+ },
+ "seat-leon-mf221000357": {
+  "baja": "2026-12-24",
+  "cambio": "Manual",
+  "combustible": "Gasolina",
+  "fecha": "10/2026",
+  "km": "50 km",
+  "modelo": "SEAT León",
+  "precio": "24.900",
+  "version": "1.5 TSI S&S FR Special Edition 110 kW (150 CV)"
  }
 }
