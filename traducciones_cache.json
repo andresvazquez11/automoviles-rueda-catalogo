@@ -1261,6 +1261,22 @@
     ],
     "version_en": "1.0 TSI S&S Style 85 kW (115 HP)"
   },
+  "31cf2be6b4582292": {
+    "color_en": "",
+    "equipamiento_en": [
+      "Lane Keeping Assist",
+      "Top speed: 175 km/h",
+      "Aurora premium upholstery",
+      "Leather multi-function sports steering wheel",
+      "Cruise control with speed limiter",
+      "Dual-zone Climatronic",
+      "6.5J x 16\" light alloy wheels",
+      "Rearview camera system",
+      "Climatronic",
+      "Multifunction camera"
+    ],
+    "version_en": "1.0 MPI S&S Style 59 kW (80 hp)"
+  },
   "33af5a3b33887b2d": {
     "color_en": "White",
     "equipamiento_en": [
@@ -2252,6 +2268,22 @@
       "Keyless-entry central locking system without SAFELOCK"
     ],
     "version_en": "1.0 TSI S&S FR DSG 85 kW (115 HP)"
+  },
+  "5d6543478c9f4c63": {
+    "color_en": "",
+    "equipamiento_en": [
+      "Front Assist with emergency braking function for High ACC",
+      "Lane Keeping Assist",
+      "Top speed: 195 km/h",
+      "Candy White (solid) with Black Roof",
+      "Aurora premium upholstery",
+      "Leather sports multifunction steering wheel",
+      "Dual-zone Climatronic climate control",
+      "Rearview camera system",
+      "Climatronic climate control",
+      "Multifunction camera"
+    ],
+    "version_en": "1.0 TSI S&S Style 85 kW (115 HP)"
   },
   "5db7768b291f3174": {
     "color_en": "White",
@@ -5387,6 +5419,22 @@
     ],
     "version_en": "1.5 eTSI S&S Style Special Edition DSG 110 kW (150 HP)"
   },
+  "c11d8db694f5a4f0": {
+    "color_en": "",
+    "equipamiento_en": [
+      "\"Vision Plus\" Package: Rearview camera + PLA (Park Assist with front and rear sensors)",
+      "Full LED Matrix headlights",
+      "Independent climate controls for driver/passenger and front/rear seats",
+      "Three-zone automatic climate control with rear controls",
+      "Park distance control with front, rear, and side sensors plus camera",
+      "Full LED technology for brake lights, front fog lights, low beam, side indicators, daytime running lights, tail lights, and high beam",
+      "Top speed: 217 km/h",
+      "18\" Performance machined alloy wheels",
+      "Leather multi-function sports steering wheel",
+      "Evasion assist with turn assist"
+    ],
+    "version_en": "1.5 TSI S&S FR Special Edition 110 kW (150 HP)"
+  },
   "c3308fcb9a7bfdc2": {
     "color_en": "",
     "equipamiento_en": [
@@ -6538,6 +6586,22 @@
       "Front sports seats for driver and passenger with manual fore/aft, height, lumbar, and backrest adjustment"
     ],
     "version_en": "1.4 e-Hybrid DSG 180 kW (245 hp)"
+  },
+  "f7507024881617cd": {
+    "color_en": "",
+    "equipamiento_en": [
+      "Front Assist with emergency braking function for ACC High",
+      "Lane Keeping Assist",
+      "Top speed: 195 km/h",
+      "Aurora premium upholstery",
+      "Leather multi-function sports steering wheel",
+      "Dual-zone Climatronic",
+      "Rearview camera system",
+      "Climatronic",
+      "Multifunction camera",
+      "Traffic sign recognition"
+    ],
+    "version_en": "1.0 TSI S&S Style 85 kW (115 HP)"
   },
   "f8d0cebc4b741195": {
     "color_en": "Dark Grey",
