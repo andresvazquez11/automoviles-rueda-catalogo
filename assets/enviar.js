@@ -180,11 +180,12 @@
   }
 
   // ── Estado de la calculadora → parámetros del enlace (y al revés) ─────────
-  function estadoActual(f) {
+  function estadoActual(f) { const s = estadoBase(f); if (typeof RD_SINSEG !== 'undefined' && RD_SINSEG) s.ss = 1; return s; }   // ss=1: sin seguro de protección
+  function estadoBase(f) {
     if (f === 'BBVA')  return { f, e: BBVA.entrada, m: BBVA.meses };
     if (f === 'CAIXA') return { f, e: CAIXA.entrada, m: CAIXA.meses };
     const s = { f: 'VWFS', e: CV2.entrada, m: CV2.meses, t: CV2.tab, k: CV2.km, c: CV2.campana,
-      a: CV2.mantAnios, ct: CV2.cupraTipo, dr: CV2.demosRema ? 1 : 0, sa: CV2.salones ? 1 : 0 };
+      a: CV2.mantAnios, z: CV2.ca0 ? 1 : 0, ct: CV2.cupraTipo, dr: CV2.demosRema ? 1 : 0, sa: CV2.salones ? 1 : 0 };
     if (CV2.tinOverride != null) s.tin = CV2.tinOverride;
     return s;
   }
@@ -194,6 +195,7 @@
     const f = p.get('f') || 'VWFS';
     const tab = document.getElementById(f === 'BBVA' ? 'fin-bbva' : f === 'CAIXA' ? 'fin-caixa' : 'fin-vwfs');
     if (typeof setFinanciera === 'function') setFinanciera(f, tab);
+    if (typeof RD_SINSEG !== 'undefined' && RD_SINSEG !== (p.get('ss') === '1')) RD_SINSEG = p.get('ss') === '1';   // solo en esta vista: no se guarda
     if (f === 'BBVA')  { bbvaSetMeses(n('m') || 60); bbvaEntradaInput(n('e')); return f; }
     if (f === 'CAIXA') { caixaSetMeses(n('m') || 60); caixaEntradaInput(n('e')); return f; }
     CV2.auto = false;   // reproducir exactamente la campaña enviada, sin elegir sola
@@ -205,13 +207,14 @@
     if (p.get('t') === 'flex' && n('k')) cv2SetKm(n('k'));
     if (n('m')) cv2SetMeses(n('m'));
     if (p.has('a')) cv2SetMant(n('a'));
+    if (p.has('z')) CV2.ca0 = p.get('z') === '1';   // comisión de apertura 0 %
     cv2EntradaInput(n('e'));
     if (p.has('tin')) { CV2.tinOverride = n('tin'); cv2Render(); }
     return f;
   }
 
   function enlace(tipo, f) {
-    const url = new URL(location.origin + location.pathname);
+    const url = new URL(location.origin + location.pathname.replace('/motor/', '/coches/'));
     if (tipo === 'ficha') {
       url.searchParams.set('ver', 'ficha');
     } else {
@@ -622,6 +625,7 @@
     window.addEventListener('resize', escalar);
 
     capa.querySelector('.rdv-ver').addEventListener('click', () => {
+      if (location.pathname.includes('/motor/')) { location.href = location.pathname.replace('/motor/', '/coches/'); return; }
       capa.remove();
       document.documentElement.style.overflow = '';
       // el cliente no ve las calculadoras: se le lleva al ejemplo / «Pídeme tu cuota»
@@ -643,6 +647,8 @@
       btn.disabled = false;
     });
   }
+
+  window.RD_ENVIAR = { estadoActual, aplicarEstado, enlace, mensaje, normalizarTel, guardarEnvio, generarPDF, nombrePDF, nombrePDFArchivo, descargar, htmlHoja, abrirChat };
 
   function iniciar() {
     vistaCliente();

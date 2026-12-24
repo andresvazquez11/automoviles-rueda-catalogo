@@ -20,7 +20,7 @@ window.RD_LEADS = (function () {
   async function descifrar(D, p) {
     var k0 = await crypto.subtle.importKey('raw', new TextEncoder().encode(p), 'PBKDF2', false, ['deriveKey']);
     var k = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: unb64(D.s), iterations: D.n, hash: 'SHA-256' }, k0, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
-    return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(D.i) }, k, unb64(D.c))));
+    return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(D.i) }, k, unb64(D.c))),window.rdSP);
   }
   async function api(m, ruta, cuerpo, p) {
     var CA = { get: function (r) { try { var o = JSON.parse(sessionStorage.getItem('rd_alm|' + r)); if (o && Date.now() - o.t < (/\/otros$/.test(r) ? 60000 : 180000)) return o.d; } catch (e) {} return null; },
@@ -148,6 +148,9 @@ window.RD_LEADS = (function () {
     var campo = 'width:100%;padding:10px 12px;border:1.5px solid #d8d4cb;border-radius:10px;font:inherit;font-size:15px;box-sizing:border-box;margin:3px 0 10px';
     f.innerHTML = '<div style="background:#fff;color:#14110f;border-radius:16px;max-width:430px;width:100%;padding:18px 18px 14px;max-height:92vh;overflow:auto"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">➕ Nuevo lead</b><button type="button" id="rl-x" style="border:0;background:#eee;border-radius:99px;padding:5px 12px;cursor:pointer">✕</button></div>'
       + '<p style="color:#6b675f;font-size:13px;margin:4px 0 12px">Guarda a la persona aunque no le envíes nada: así queda registrada para hacerle seguimiento.</p>'
+      + '<label style="font-size:12px;color:#6b675f">Origen del lead</label><select id="rl-or" style="' + campo + '"><option value="tienda">🏬 Tienda / oficina (lead normal)</option><option value="motorflash">🌐 Motorflash</option><option value="web">🌐 Web de coches</option><option value="otro">🌐 Otro portal</option></select>'
+      + '<div id="rl-pt" style="display:none;border:1.5px dashed #d8d4cb;border-radius:12px;padding:10px 10px 2px;margin:0 0 10px"><label style="font-size:12px;color:#6b675f">Coche por el que consultó (catálogo actual)</label><select id="rl-c" style="' + campo + '"></select>'
+      + '<label style="font-size:12px;color:#6b675f">Fecha y hora de entrada</label><input id="rl-f" type="datetime-local" style="' + campo + '"><p style="color:#6b675f;font-size:12px;margin:-4px 0 8px">Se guarda con Llamada 1, Llamada 2, WhatsApp 1 y WhatsApp 2, igual que los de Autocasion.</p></div>'
       + '<label style="font-size:12px;color:#6b675f">Nombre y apellidos</label><input id="rl-n" style="' + campo + '" placeholder="Juan Pérez" autocomplete="off">'
       + '<label style="font-size:12px;color:#6b675f">Teléfono</label><input id="rl-t" type="tel" inputmode="tel" style="' + campo + '" placeholder="612 345 678" autocomplete="off">'
       + '<label style="font-size:12px;color:#6b675f">Correo</label><input id="rl-e" type="email" inputmode="email" style="' + campo + '" placeholder="cliente@correo.com" autocomplete="off">'
@@ -159,12 +162,26 @@ window.RD_LEADS = (function () {
     var $ = function (s) { return f.querySelector(s); }, cerrar = function () { f.remove(); };
     $('#rl-x').onclick = cerrar; f.addEventListener('click', function (e) { if (e.target === f) cerrar(); });
     if (opc.coche) $('#rl-o').value = opc.coche;
+    // Catálogo para elegir coche: el actual de la página (window.RD_CATALOGO) o, si no, el stock publicado
+    var cat = []; try { cat = (typeof window.RD_CATALOGO === 'function' ? window.RD_CATALOGO() : STOCK.coches.filter(function (c) { return c.pub && c.ficha; }).map(function (c) { return { n: nombreCoche(c), p: c.precio, f: c.ficha }; })) || []; } catch (er) { cat = []; }
+    cat.sort(function (a, b) { return a.n < b.n ? -1 : 1; });
+    $('#rl-c').innerHTML = '<option value="">— sin elegir coche —</option>' + cat.map(function (c, i) { return '<option value="' + i + '">' + String(c.n).replace(/</g, '&lt;') + (c.p ? ' · ' + c.p.toLocaleString('es-ES') + ' €' : '') + '</option>'; }).join('');
+    var pad = function (n) { return (n < 10 ? '0' : '') + n; }, d0 = new Date();
+    $('#rl-f').value = d0.getFullYear() + '-' + pad(d0.getMonth() + 1) + '-' + pad(d0.getDate()) + 'T' + pad(d0.getHours()) + ':' + pad(d0.getMinutes());
+    $('#rl-or').onchange = function () { $('#rl-pt').style.display = $('#rl-or').value === 'tienda' ? 'none' : ''; };
     var salvar = function (conAlerta) {
       var n = $('#rl-n').value.trim(), t = $('#rl-t').value.trim(), e = $('#rl-e').value.trim(), o = $('#rl-o').value.trim(), er = $('#rl-err');
       if (!n && !t && !e && !o) { er.textContent = 'Escribe al menos un dato.'; return; }
       if (t && normTel(t) === null) { er.textContent = 'Revisa el teléfono (ej. 612 345 678 o +44 7700 900123).'; return; }
       if (e && !okMail(e)) { er.textContent = 'Revisa el correo.'; return; }
-      var lead = guardarLead({ n: n, t: t, e: e, o: o, acc: 'guardado' }); cerrar();
+      var orig = $('#rl-or').value, ci = $('#rl-c').value, elegido = ci !== '' ? cat[+ci] : null, veh = elegido ? elegido.n + (elegido.p ? ' · ' + elegido.p.toLocaleString('es-ES').replace(/\u00a0/g, '') + ' €' : '') : '';
+      var fe = $('#rl-f').value ? $('#rl-f').value.replace('T', ' ') : '';
+      var lead = guardarLead({ n: n, t: t, e: e, o: o, acc: 'guardado', coche: orig === 'tienda' ? '' : veh, url: orig === 'tienda' || !elegido ? '' : elegido.f }); cerrar();
+      if (orig !== 'tienda') poner(lead.id, function (l) {   // mismo formato que los leads de Autocasion: así sale con Llamada 1/2 y WhatsApp 1/2
+        l.s = orig;
+        l.a = Object.assign({ ent: fe || new Date().toISOString().slice(0, 16).replace('T', ' '), veh: veh, ref: '', url: elegido ? elegido.f : '', c1: null, c2: null, w1: null, w2: null, r: null }, l.a || {});
+        if (!l.a.veh && veh) l.a.veh = veh; if (!l.a.url && elegido) l.a.url = elegido.f;
+      });
       if (conAlerta) abrirAlerta(lead.id);
       var a = document.createElement('div'); a.textContent = '✔ Lead guardado'; a.style.cssText = 'position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#14110f;color:#fff;padding:11px 18px;border-radius:99px;z-index:99999;font:600 14px Work Sans,system-ui'; document.body.appendChild(a); setTimeout(function () { a.remove(); }, 2600);
       if (opc.alGuardar) opc.alGuardar();
@@ -180,6 +197,50 @@ window.RD_LEADS = (function () {
   // La comparación se hace aquí, en el navegador: el almacén está cifrado y el servidor no puede leer los criterios.
   var STOCK = { coches: [], modelos: {}, generado: '' }, TOL = 0.10;
   function ponerStock(s) { STOCK = s && s.coches ? s : STOCK; avisar(); }
+  // Stock DEL DÍA: el último Excel cargado de cada grupo (lotes «stock» del almacén, ya descifrados). Lo horneado por el Mac (base)
+  // solo completa lo que el Excel no trae: ficha pública, «publicado» y precio estimado. Mismas reglas que stock_alertas.py.
+  var ETIQ = { 'Disponible para venta': 'Disponible', 'Alta': 'En preparación (Alta)', 'Reacondicionamiento': 'En reacondicionamiento', 'En Cartera': 'En cartera', 'Cartera': 'En cartera' };
+  function combDe(v, xc) {
+    var n = String(v || '').toLowerCase(), c = String(xc || '').toLowerCase();
+    if (/\be-?hybrid\b|\bphev\b|\bhybrid\b/.test(n) && n.indexOf('etsi') < 0) return 'Híbrido';
+    if (n.indexOf('etsi') >= 0) return 'Mild hybrid';
+    if (/tdi|diesel|diésel/.test(n) || /diesel|diésel/.test(c)) return 'Diésel';
+    if (n.indexOf('kwh') >= 0 || c === 'corriente eléctrica' || (/\bborn\b|tavascan|raval/.test(n) && !/tsi|mpi/.test(n))) return 'Eléctrico';
+    if (c.indexOf('corriente') >= 0 && c.indexOf('gasolina') >= 0) return 'Híbrido';
+    if (/tsi|mpi|tgi|tfsi/.test(n) || c.indexOf('gasolina') >= 0) return 'Gasolina';
+    return null;
+  }
+  function cambioDe(v, xc) { var n = String(v || '').toLowerCase(), c = String(xc || '').toLowerCase(); return n.indexOf('dsg') >= 0 || c.indexOf('autom') >= 0 || c.indexOf('directo') >= 0 ? 'Automático' : c.indexOf('manual') >= 0 ? 'Manual' : null; }
+  function marcaModelo(den) {
+    var w = String(den || '').trim().split(/\s+/), marcas = { seat: 'SEAT', cupra: 'CUPRA', volkswagen: 'Volkswagen', kia: 'Kia', renault: 'Renault', skoda: 'Skoda', audi: 'Audi', dacia: 'Dacia', nissan: 'Nissan', peugeot: 'Peugeot' };
+    if (/^nuev[oa]$/i.test(w[0])) w = w.slice(1);
+    var marca = marcas[String(w[0]).toLowerCase()]; if (marca) w = w.slice(1);
+    if (!marca && /^(sportage|ceed|niro|stonic)$/i.test(w[0])) marca = 'Kia';
+    if (!marca) marca = /formentor|born|terramar|tavascan|raval/i.test(den) ? 'CUPRA' : 'SEAT';
+    var m = String(w[0] || ''); if (/^le[oó]n$/i.test(m)) m = 'León';
+    return { marca: marca, modelo: m };
+  }
+  function stockVivo(lotes, base) {
+    var mejor = {}, antes = {};
+    (lotes || []).forEach(function (l) { if (l && l.filas && l.filas.length && (!mejor[l.grupo] || String(l.fecha) > String(mejor[l.grupo].fecha))) mejor[l.grupo] = l; });
+    var grupos = Object.keys(mejor); if (!grupos.length) return base;
+    ((base || {}).coches || []).forEach(function (c) { antes[c.id] = c; });
+    var coches = [], vistos = {}, fecha = '';
+    grupos.forEach(function (g) {
+      if (String(mejor[g].fecha) > fecha) fecha = String(mejor[g].fecha);
+      mejor[g].filas.forEach(function (s) {
+        var id = s.bastidor, est = String(s.estado || ''); if (!id || vistos[id] || /^(vendido|retirado|baja)$/i.test(est)) return; vistos[id] = 1;
+        var a = antes[id] || {}, x = s.x || {}, mm = marcaModelo(s.denominacion), real = Number(s.venta) >= 500 ? Number(s.venta) : null;
+        var an = String(s.f_matric || '').match(/(\d{4})/), kw = String(s.denominacion || '').match(/(\d{2,3})\s*CV/i), k2 = String(s.denominacion || '').match(/(\d{2,3})\s*kW/i);
+        coches.push({ id: id, marca: a.marca || mm.marca, modelo: a.modelo || mm.modelo, v: s.denominacion || a.v || '', comb: combDe(s.denominacion, x.combustible) || a.comb || null,
+          cam: cambioDe(s.denominacion, x.cambio) || a.cam || null, km: s.km == null ? null : s.km, anio: an ? +an[1] : a.anio || null, cv: kw ? +kw[1] : k2 ? Math.round(+k2[1] * 1.36) : a.cv || null,
+          precio: real != null ? real : (a.est ? a.precio : null), est: real == null && !!a.est, estado: ETIQ[est] || est, pub: !!a.pub, ficha: a.ficha || '', dias: s.dias, mat: s.matricula || '' });
+      });
+    });
+    // si hoy solo se ha cargado un grupo, el otro se conserva como estaba
+    if (grupos.length < 2) ((base || {}).coches || []).forEach(function (c) { var g = c.marca === 'CUPRA' ? 'cupra' : 'seat'; if (!vistos[c.id] && !mejor[g]) coches.push(c); });
+    return { coches: coches, modelos: (base || {}).modelos || {}, generado: fecha, vivo: true };
+  }
   var NN = function (s) { return String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ''); };
   function fuera(v, min, max) {   // 0 dentro del rango · 1 fuera pero a menos de un 10 % · 2 fuera
     if (min != null && v < min) return v >= min * (1 - TOL) ? 1 : 2;
@@ -214,6 +275,7 @@ window.RD_LEADS = (function () {
         coincidencias(al).forEach(function (m) {
           var c = m.coche, base = c.precio != null && !c.est ? (al.pv || {})[c.id] : null;
           if ((al.av || []).indexOf(c.id) < 0) out.push({ tipo: 'nuevo', lead: x, alerta: al, coche: c, cerca: m.cerca, dudas: m.dudas });
+          else if ((al.pmin != null || al.pmax != null) && base == null && (al.pv || {})[c.id] == null && c.precio != null && !c.est) out.push({ tipo: 'precio', lead: x, alerta: al, coche: c, cerca: m.cerca, dudas: m.dudas });   // se vio SIN precio y ahora ya lo tiene y encaja
           else if (base != null && c.precio < base) out.push({ tipo: 'baja', antes: base, lead: x, alerta: al, coche: c, cerca: m.cerca, dudas: m.dudas });   // ya visto, pero ha BAJADO de precio desde entonces
         });
       });
@@ -335,7 +397,7 @@ window.RD_LEADS = (function () {
     document.body.appendChild(f); pintar();
   }
   return { guardarLead: guardarLead, importarAutocasion: importarAutocasion, poner: poner, borrar: borrar, listar: listar, cargar: cargar, sincronizar: sincronizar, csv: csv, descargarCsv: descargarCsv, abrirNuevo: abrirNuevo,
-    ponerStock: ponerStock, stock: function () { return STOCK; }, abrirAlerta: abrirAlerta, quitarAlerta: quitarAlerta, descartar: descartar, pendientes: pendientes, coincidencias: coincidencias,
+    ponerStock: ponerStock, stockVivo: stockVivo, stock: function () { return STOCK; }, abrirAlerta: abrirAlerta, quitarAlerta: quitarAlerta, descartar: descartar, pendientes: pendientes, coincidencias: coincidencias,
     resumen: resumen, nombreCoche: nombreCoche, mensajeCoincidencia: mensajeCoincidencia, enlaceStock: enlaceStock, eur: eur,
     _t: { coincide: coincide, fusionLead: fusionLead, fusion: fusion, normTel: normTel, ponerMapa: function (m) { mapa = m; }, mapa: function () { return mapa; }, crearAlerta: crearAlerta },
     normTel: normTel, okMail: okMail, alCambiar: function (f) { escuchas.push(f); }, estado: function () { return estado; } };

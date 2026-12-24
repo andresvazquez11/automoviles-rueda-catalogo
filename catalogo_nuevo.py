@@ -111,6 +111,15 @@ def historial(G, coches: list, hist: dict) -> list:
     return [x for _, x in sorted(out, key=lambda x: x[0], reverse=True)]
 
 
+def zona_asesor(G, perfil: dict) -> dict:
+    """Direcciones de lo que solo se abre con la contraseña. Aquí no va ningún dato privado."""
+    carpeta = f'/{perfil["carpeta"]}/' if perfil["carpeta"] else "/"
+    a, raiz = lambda n: G.asset(n), f"/{CARPETA}/" if CARPETA else "/"
+    return {"motor": carpeta + ("coches/" if PRUEBA else "motor/"), "panel": raiz + "panel/", "base": raiz + "panel/base.enc.json", "folleto": ruta(perfil) + "folleto/",
+            "asesores": [[p["nombre"].split(" ")[0], ruta(p)] for p in G.PERFILES], "gestion": a("gestion.js"), "aseCss": a("nueva/ase.css"),
+            "ase": [a(n) for n in ("leads.js", "asesor.js", "avisos.js", "escaner.js", "nueva/almacen.js", "nueva/ase.js", "nueva/calcula.js")]}
+
+
 def pagina(G, perfil: dict, cab: str, cuerpo: str, lista: list, cfg: dict, v: dict) -> str:
     d, dire = G.datos_perfil(perfil), perfil["direccion"]
     per = [d["nombre"], d["telefono"], d["email"], perfil["avatar"], f'{dire["calle"]}, {dire["cp"]} {dire["localidad"]}',
@@ -118,7 +127,7 @@ def pagina(G, perfil: dict, cab: str, cuerpo: str, lista: list, cfg: dict, v: di
     orden = ("instagram", "facebook", "tiktok")
     redes = [[REDES[k], u] for k, u in sorted(perfil["redes"], key=lambda r: orden.index(r[0]))]
     base = ruta(perfil)
-    conf = {**cfg, "raiz": base, "titulo": TITULO, "dominio": d["dominio_pagina"] + "/coches/", "destacados": perfil.get("destacados_de", perfil["id"])}
+    conf = {**cfg, "raiz": base, "titulo": TITULO, "dominio": d["dominio_pagina"] + "/coches/", "destacados": perfil.get("destacados_de", perfil["id"]), **zona_asesor(G, perfil)}
     return f'''<!DOCTYPE html>
 <html lang="es">
 <head>

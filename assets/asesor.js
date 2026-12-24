@@ -776,7 +776,7 @@ window.RDUBIC = (function () {
     var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = nombre; document.body.appendChild(a); a.click(); setTimeout(function () { a.remove(); }, 500);
   }
   function iniciar() {
-    if (iniciado || !esAs()) return; iniciado = true;
+    if (iniciado || !esAs() || window.RD_NUEVA) return; iniciado = true;
     css(); pill = document.createElement('button'); pill.id = 'rd-vis'; pill.type = 'button'; pill.innerHTML = ICO_OJO + '<span>Visitas</span>'; pill.onclick = panel; document.body.appendChild(pill);
     // En modo asesor el botón de WhatsApp se sustituye por la cámara: escanear matrícula o bastidor desde cualquier página (abre el escáner en /stock/).
     if (!document.getElementById('rd-scan')) { var sc = document.createElement('button'); sc.id = 'rd-scan'; sc.type = 'button'; sc.setAttribute('aria-label', 'Escanear matrícula o bastidor'); sc.title = 'Escanear matrícula o bastidor'; sc.innerHTML = ICO_CAM + '<span>Escanear</span>'; sc.onclick = function () { location.href = '/stock/#camara'; }; document.body.appendChild(sc); }
