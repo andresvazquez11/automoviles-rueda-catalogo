@@ -5,6 +5,8 @@ Catálogo nuevo por modelos (portada + una página por coche, para cada asesor).
 sus mismas funciones: precios, «antes», financiado, etiquetas, traducciones y bloques de la ficha. Aquí no se calcula nada.
 
 - PRUEBA = True: se escribe en /nueva/, fuera de buscadores y sin estadísticas. La web actual no cambia.
+- PRUEBA = False: es LA web. Portada y /coches/ son las nuevas; las fichas anteriores (la calculadora completa, los enlaces de
+  simulación y la impresión) pasan a /motor/, que no sale en Google. Las páginas internas antiguas llevan a su sitio en /panel/.
 - A mano, en segundos y sin leer Das WeltAuto:  python3 catalogo_nuevo.py
 - Pantallas: assets/nueva/. Recortes: recortar_nuevos.py.
 - NADA PRIVADO: ni matrícula, ni costes, ni márgenes (lo comprueba tests/test_catalogo_nuevo.py).
@@ -27,6 +29,8 @@ import recortar_nuevos
 BASE_DIR = Path(__file__).parent
 PRUEBA = True
 CARPETA = "nueva" if PRUEBA else ""
+FICHAS = "coches" if PRUEBA else "motor"   # dónde escribe generar_web.py las fichas de siempre
+ANTIGUAS = {"historial": "seguimiento", "compras": "compras", "estadisticas": "ventas", "stock": "stock"}
 JS = ("base", "catalogo", "mas", "contacta", "arranque")
 REDES = {"instagram": "Instagram", "facebook": "Facebook", "tiktok": "TikTok"}
 TITULO = "Coches de ocasión en Vélez-Málaga y Málaga · SEAT, CUPRA y multimarca · Automóviles Rueda"
@@ -111,6 +115,34 @@ def historial(G, coches: list, hist: dict) -> list:
     return [x for _, x in sorted(out, key=lambda x: x[0], reverse=True)]
 
 
+def ficha_motor(t: str) -> str:
+    """Ficha de siempre dentro de /motor/: fuera de Google y contando sus visitas en la dirección buena del coche."""
+    if PRUEBA or 'name="robots"' in t.split("</head>", 1)[0]:
+        return t
+    t = t.replace("<head>", '<head>\n<meta name="robots" content="noindex">', 1)
+    return t.replace("<script data-goatcounter=", "<script>window.goatcounter={path:p=>p.replace('/motor/','/coches/')}</script><script data-goatcounter=", 1)
+
+
+def estrenar(G) -> None:
+    """La primera vez que esto es la web: las fichas de siempre se mudan de /coches/ a /motor/."""
+    for p in G.PERFILES:
+        base = BASE_DIR / p["carpeta"] if p["carpeta"] else BASE_DIR
+        if (base / "motor").exists():
+            continue
+        (base / "motor").mkdir()
+        for f in (base / "coches").glob("*.html"):
+            (base / "motor" / f.name).write_text(ficha_motor(f.read_text(encoding="utf-8")), encoding="utf-8")
+
+
+def redireccion(destino: str) -> str:
+    """Página interna antigua: lleva a su pantalla del Panel. Si traía un coche concreto (#f-…, #ent=…, #camara), lo conserva."""
+    return f'''<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><title>Panel</title>
+<script>location.replace("/panel/"+(/^#(f-|ent=|camara)/.test(location.hash)?location.hash:"#{destino}"))</script></head>
+<body><a href="/panel/#{destino}">Abrir el Panel</a></body></html>
+'''
+
+
 def zona_asesor(G, perfil: dict) -> dict:
     """Direcciones de lo que solo se abre con la contraseña. Aquí no va ningún dato privado."""
     carpeta = f'/{perfil["carpeta"]}/' if perfil["carpeta"] else "/"
@@ -153,7 +185,7 @@ def pagina(G, perfil: dict, cab: str, cuerpo: str, lista: list, cfg: dict, v: di
 <script>COCHES.forEach(c=>c.url=CFG.raiz+'coches/'+c.archivo)</script>
 {"".join(f'<script src="{G.asset(f"nueva/{n}.js")}"></script>' for n in JS)}
 {"" if cuerpo else G.SCRIPT_VERSION_WEB}
-{"" if PRUEBA else G.goatcounter_script_html()}
+{"" if PRUEBA else "<script>window.goatcounter={no_onload:true}</script>" + G.goatcounter_script_html()}
 </body>
 </html>
 '''
@@ -212,6 +244,20 @@ def cab_coche(G, car: dict, perfil: dict, fotos: list) -> str:
 {G.jsonld_coche(car, perfil, canon, G.DOMINIO_BASE + fotos[0] if fotos else "")}'''
 
 
+def paginas_sueltas(G, perfil: dict, hist: dict, n: int) -> list:
+    """/quienes-somos/ e /historial-precios/: misma dirección de siempre; abren la portada con esa hoja delante."""
+    out = []
+    for carpeta, ver, t in (("quienes-somos", "somos", G.build_quienes_somos_html(perfil, n)), ("historial-precios", "histo", "")):
+        cab = "\n".join(l for l in t.split("<head>", 1)[-1].split("</head>", 1)[0].splitlines()
+                        if l.strip().startswith(("<title>", '<meta name="description"', '<meta property="og:', '<link rel="canonical"', '<script type="application/ld+json"')))
+        if t:
+            texto = " ".join(_plano(x) for x in re.findall(r"<(?:h1|h2|p)\b[^>]*>(.*?)</(?:h1|h2|p)>", t.split("<body", 1)[1], re.S))
+        else:
+            cab, texto = '<title>Historial de precios · Automóviles Rueda</title>\n<meta name="robots" content="noindex, follow">', "Historial de precios"
+        out.append((carpeta, cab, f'<article id="detalle" data-ver="{ver}"><p>{html.escape(texto)}</p></article>'))
+    return out
+
+
 def cab_portada(G, perfil: dict, n: int) -> str:
     return f'''<title>{TITULO}</title>
 <meta name="description" content="{n} coches de ocasión y seminuevos con garantía oficial Das WeltAuto en Vélez-Málaga y Málaga (Axarquía). SEAT, CUPRA y multimarca, financiación y entrega. Automóviles Rueda.">
@@ -228,6 +274,11 @@ def generar(G, coches: list, todos: list, fotos_por: dict, trads: dict, fichas: 
     lista = [datos_coche(G, c, hist, fotos_por.get(c["n"], []), fichas.get(k(c)), rec) for c in coches]
     raiz = BASE_DIR / CARPETA
     raiz.mkdir(exist_ok=True)
+    if not PRUEBA:
+        estrenar(G)
+        for carpeta, destino in ANTIGUAS.items():
+            (raiz / carpeta).mkdir(exist_ok=True)
+            (raiz / carpeta / "index.html").write_text(redireccion(destino), encoding="utf-8")
     huella = lambda t: hashlib.md5(t.encode()).hexdigest()[:8]
 
     def pon(nombre: str, texto: str) -> str:
@@ -249,6 +300,9 @@ def generar(G, coches: list, todos: list, fotos_por: dict, trads: dict, fichas: 
         out = raiz / p["carpeta"] if p["carpeta"] else raiz
         (out / "coches").mkdir(parents=True, exist_ok=True)
         (out / "index.html").write_text(G.versionar_fotos(pagina(G, p, cab_portada(G, p, len(lista)), "", lista, cfg, v)), encoding="utf-8")
+        for carpeta, cab, cuerpo in paginas_sueltas(G, p, hist, sum(c["estado"] == "Disponible" for c in coches)):
+            (out / carpeta).mkdir(exist_ok=True)
+            (out / carpeta / "index.html").write_text(G.versionar_fotos(pagina(G, p, cab, cuerpo, lista, cfg, v)), encoding="utf-8")
         (out / "folleto").mkdir(exist_ok=True)
         (out / "folleto/index.html").write_text(G.versionar_fotos(pagina_folleto(G, p, coches, fotos_por)), encoding="utf-8")
         for c in todos:
@@ -264,7 +318,7 @@ def generar(G, coches: list, todos: list, fotos_por: dict, trads: dict, fichas: 
                 f.unlink()
     (raiz / "panel").mkdir(exist_ok=True)
     (raiz / "panel/index.html").write_text(pagina_panel(G, G.PERFILES[0], v), encoding="utf-8")
-    print(f"  Catálogo nuevo en /{CARPETA}: {len(lista)} coches, {sum(c['recorte'].endswith('_v.webp') for c in lista)} con recorte, "
+    print(f"  Catálogo {'en pruebas, /nueva/' if PRUEBA else 'publicado'}: {len(lista)} coches, {sum(c['recorte'].endswith('_v.webp') for c in lista)} con recorte, "
           f"{len(todos)} fichas × {len(G.PERFILES)} asesores")
 
 
@@ -277,7 +331,7 @@ def main() -> None:
     for c in todos:
         l = c.get("fotos", []) if c.get("fuente") == "motorflash" else [f"web_fotos/{c['n']:02d}/{f.name}" for f in sorted((G.WEB_FOTOS / f"{c['n']:02d}").glob("foto_*.jpg"))]
         fotos[c["n"]] = [f"/{f.lstrip('/')}" for f in l if (BASE_DIR / f.lstrip("/")).exists()]
-    publicado = {f.name for f in (BASE_DIR / "coches").glob("*.html")}
+    publicado = {f.name for f in (BASE_DIR / (FICHAS if (BASE_DIR / FICHAS).exists() else "coches")).glob("*.html")}
     todos = [c for c in todos if G.archivo_ficha(c) in publicado]
     cache = G._cargar_cache_traducciones()
     recortar_nuevos.main()

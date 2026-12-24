@@ -583,8 +583,8 @@ window.RDUBIC = (function () {
     if (!forzar) { try { var c = JSON.parse(sessionStorage.getItem(CK) || 'null'); if (c && Date.now() - c.t < 300000) return c.j; } catch (e) {} }
     var j = await pedir('/gc/resumen?' + rango()); try { sessionStorage.setItem(CK, JSON.stringify({ t: Date.now(), j: j })); } catch (e) {} return j;
   }
-  var rutaActual = function () { var p = decodeURIComponent(location.pathname).replace(/index\.html$/, ''); return p || '/'; };
-  var esFicha = function () { return /\/coches\/[^/]+\.html$/.test(location.pathname); };
+  var rutaActual = function () { var p = decodeURIComponent(location.pathname).replace('/motor/', '/coches/').replace(/index\.html$/, ''); return p || '/'; };
+  var esFicha = function () { return /\/(coches|motor)\/[^/]+\.html$/.test(location.pathname); };
   var buscarPag = function (J, ruta) { return (J.paginas || []).filter(function (x) { return x.p === ruta || x.p === ruta.replace(/\/$/, '') || x.p === ruta + 'index.html'; })[0]; };
   var nombreRef = function (r) { var n = r.name || ''; if (!n) return 'Directo o sin origen (WhatsApp, apps, marcadores…)'; if (/^automovilesruedaocasion\.com/i.test(n)) return '🏠 Dentro de la web' + (n.replace(/^automovilesruedaocasion\.com/i, '') ? ': ' + n.replace(/^automovilesruedaocasion\.com/i, '') : ' (portada)'); if (r.ref_scheme === 'g') return '🔎 ' + n; return n; };
   // Agrupa la procedencia: buscadores, redes sociales, WhatsApp, asistentes de IA, campañas (enlaces con utm_source), otras webs y directo; la navegación interna (tú mismo moviéndote por la web) se aparta.

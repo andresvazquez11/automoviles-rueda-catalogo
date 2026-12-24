@@ -2400,7 +2400,9 @@ def escribir_sitemap_y_robots(coches: list[dict]) -> None:
             continue
         urls.append((f"{DOMINIO_BASE}/coches/{archivo_ficha(c)}", "weekly", "0.8"))
     urls.append((f"{DOMINIO_BASE}/quienes-somos/", "monthly", "0.6"))
-    urls.append((f"{DOMINIO_BASE}/historial-precios/", "weekly", "0.3"))
+    import catalogo_nuevo
+    if catalogo_nuevo.PRUEBA:
+        urls.append((f"{DOMINIO_BASE}/historial-precios/", "weekly", "0.3"))
     xml = ['<?xml version="1.0" encoding="UTF-8"?>',
            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for loc, freq, prio in urls:
@@ -3726,6 +3728,7 @@ def main():
     # perfil de asesor, en su propia carpeta de salida — compartiendo las
     # mismas fotos/CSS/JS (rutas absolutas desde la raíz del dominio). ──────
     fichas = ficha_tecnica.cargar_fichas()
+    import catalogo_nuevo   # con PRUEBA = False, la portada y /coches/ las escribe él y estas fichas van a /motor/
     COMPARADOR_JSON.write_text(
         comparador.json_todos(coches, fichas, id_estable_coche, ficha_tecnica.clave_ficha), encoding="utf-8")
     print(f"📋  {sum(1 for c in todos_los_coches if fichas.get(ficha_tecnica.clave_ficha(c)))} "
@@ -3734,7 +3737,7 @@ def main():
         for perfil in PERFILES:
             datos = datos_perfil(perfil)
             out_dir = datos["out_dir"]
-            coches_dir = out_dir / "coches"
+            coches_dir = out_dir / catalogo_nuevo.FICHAS
             coches_dir.mkdir(parents=True, exist_ok=True)
 
             for car in todos_los_coches:
@@ -3745,7 +3748,7 @@ def main():
                 html_coche = build_coche_html(car, fotos_por_coche[n], perfil, traducciones[n],
                                               fichas.get(ficha_tecnica.clave_ficha(car)),
                                               similares_html(car, todos_los_coches, fotos_por_coche, sin_foto))
-                (coches_dir / archivo_ficha(car)).write_text(versionar_fotos(html_coche), encoding="utf-8")
+                (coches_dir / archivo_ficha(car)).write_text(catalogo_nuevo.ficha_motor(versionar_fotos(html_coche)), encoding="utf-8")
                 # Ya no se generan las redirecciones antiguas por número (06-cupra-formentor.html):
                 # "n" cambia y llevaban a OTRO coche del mismo modelo. Esos enlaces caen ahora en
                 # 404.html, que enseña los coches de ese modelo.
@@ -3760,6 +3763,8 @@ def main():
             if archivadas:
                 print(f"  {archivadas} ficha(s) huérfana(s) eliminada(s) de {coches_dir} (coche ya no existe)")
 
+            if not catalogo_nuevo.PRUEBA:
+                continue
             html_index = build_index_html(coches, rutas, perfil, traducciones)
             (out_dir / "index.html").write_text(versionar_fotos(html_index), encoding="utf-8")
             print(f"  index.html regenerado para {perfil['nombre']} en {out_dir}")
@@ -3775,6 +3780,8 @@ def main():
             (qs_dir / "index.html").write_text(build_quienes_somos_html(perfil, disponibles), encoding="utf-8")
 
 
+    if not catalogo_nuevo.PRUEBA:
+        catalogo_nuevo.estrenar(sys.modules[__name__])
     registro_vendidos = vendidos.cargar()
     generar_sitio()
     vendidos.guardar(registro_vendidos)
@@ -3807,13 +3814,15 @@ def main():
                 comparador.json_todos(coches, fichas, id_estable_coche, ficha_tecnica.clave_ficha), encoding="utf-8")
             generar_sitio()
 
-    # Catálogo nuevo (/nueva/, en pruebas). Si falla, la web de siempre ya está escrita y no se entera.
+    # Catálogo nuevo. En pruebas, si falla la web de siempre no se entera. Cuando ya es la web, un fallo para la
+    # actualización: se queda publicada la anterior, completa, y llega el correo de error.
     try:
         subprocess.run([sys.executable, str(BASE_DIR / "recortar_nuevos.py")], timeout=600)
-        import catalogo_nuevo
         catalogo_nuevo.generar(sys.modules[__name__], coches, [c for c in todos_los_coches if c["n"] not in sin_foto],
                                fotos_por_coche, traducciones, fichas)
     except Exception as e:
+        if not catalogo_nuevo.PRUEBA:
+            raise
         print(f"  ⚠️  Catálogo nuevo no generado: {type(e).__name__}: {e}")
 
     escribir_sitemap_y_robots([c for c in todos_los_coches if c["n"] not in sin_foto])
