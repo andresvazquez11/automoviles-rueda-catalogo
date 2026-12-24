@@ -45,6 +45,7 @@ body.rd-cx-abierto .rd-folleto-btn { display: none !important; }   /* comparador
 #rd-folleto-sheet, #rd-folleto-sheet * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .flp { width: 190mm; height: 276mm; overflow: hidden; display: flex; flex-direction: column; background: #fff; color: #14110f;
   font-family: 'Work Sans', Arial, sans-serif; font-size: 8.5pt; line-height: 1.3; }
+.fl-mide .flp { height: 273mm; }
 .flp + .flp { break-before: page; page-break-before: always; }
 .fl-osw { font-family: 'Oswald', 'Arial Narrow', Arial, sans-serif; }
 
@@ -189,7 +190,7 @@ body.rd-cx-abierto .rd-folleto-btn { display: none !important; }   /* comparador
   function tarjeta(c) {
     const antes = antesDe(c), precioN = num(c.precio), oferta = antes > precioN;
     const fecha = c.fecha ? `<b>${esc(c.fecha)}</b>` : '';
-    const km = c.km ? `<b>${esc(c.km)} km</b>` : '';
+    const km = c.km ? `<b>${esc(String(c.km).replace(/\s*km\s*$/i, ''))} km</b>` : '';   // algunos anuncios ya traen «km»
     return `<div class="fl-card${oferta ? ' fl-of' : ''}${c.pf ? ' fl-pfc' : ''}">
   <div class="fl-foto">${c.foto ? `<img src="${esc(c.foto)}" alt="">` : ''}${oferta ? `<span class="fl-rb">${eur(antes - precioN)} dto.</span>` : ''}</div>
   <div class="fl-txt">
@@ -198,8 +199,7 @@ body.rd-cx-abierto .rd-folleto-btn { display: none !important; }   /* comparador
     <div class="fl-dat">${[fecha, km].filter(Boolean).join(' · ')}</div>
     ${c.pf ? `<div class="fl-dat fl-dat2"><span>${esc([corto(c.combustible), corto(c.cambio)].filter(Boolean).join(' · '))}</span><span class="fl-cont">Contado ${oferta ? `<s>${eur(antes)}</s> ` : ''}<b>${esc(c.precio)} €</b></span></div>
     <div class="fl-pfrow"><span class="fl-pf-lbl">Financiando</span><span class="fl-pre fl-pf fl-osw">${eur(c.pf)}<sup>(1)</sup></span></div>`
-    : `<div class="fl-dat">${esc([c.combustible, c.cambio].filter(Boolean).join(' · '))}</div>
-    ${oferta ? `<div class="fl-fire">🔥 OFERTA</div><div class="fl-ant">Antes: <s>${eur(antes)}</s></div>` : ''}
+    : `<div class="fl-dat fl-dat2"><span>${esc([corto(c.combustible), corto(c.cambio)].filter(Boolean).join(' · '))}</span>${oferta ? `<span class="fl-cont">Antes <s>${eur(antes)}</s></span>` : ''}</div>
     <div class="fl-pre fl-osw">${esc(c.precio)} €</div>`}
   </div>
 </div>`;
@@ -260,7 +260,9 @@ body.rd-cx-abierto .rd-folleto-btn { display: none !important; }   /* comparador
     for (let nivel = 0; nivel < NIVELES; nivel++) {
       hoja.className = nivel ? 'fl-d' + nivel : '';
       maquetarNivel(hoja, qr);
-      if (hoja.children.length <= 2 && !desbordan(hoja)) return;
+      const vale = hoja.children.length <= 2 && !desbordan(hoja);
+      hoja.classList.remove('fl-mide');
+      if (vale) return;
     }
   }
   function maquetarNivel(hoja, qr) {
@@ -268,6 +270,7 @@ body.rd-cx-abierto .rd-folleto-btn { display: none !important; }   /* comparador
     const coches = D.coches || [];
     hoja.innerHTML = '';
     hoja.style.cssText = 'display:block;position:absolute;left:-10000px;top:0;';
+    hoja.classList.add('fl-mide');   // se mide con 3 mm de menos: en papel las letras ocupan algo más y el pie se cortaba
     const sobra = cara => cara.scrollHeight > cara.clientHeight + 1;
     const nuevaCara = () => {
       const cara = document.createElement('div');
