@@ -27,7 +27,7 @@ import pruebas
 import recortar_nuevos
 
 BASE_DIR = Path(__file__).parent
-PRUEBA = True
+PRUEBA = False
 CARPETA = "nueva" if PRUEBA else ""
 FICHAS = "coches" if PRUEBA else "motor"   # dónde escribe generar_web.py las fichas de siempre
 ANTIGUAS = {"historial": "seguimiento", "compras": "compras", "estadisticas": "ventas", "stock": "stock"}

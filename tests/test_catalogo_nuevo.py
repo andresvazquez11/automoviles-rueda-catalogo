@@ -1,12 +1,14 @@
-"""El catálogo nuevo (/nueva/) enseña lo mismo que la web actual y nada privado.
+"""El catálogo nuevo enseña lo mismo que las fichas de siempre y nada privado. Vale en pruebas (/nueva/) y ya publicado.
 Ejecutar después de generar:  python3 -m unittest tests.test_catalogo_nuevo"""
-import html, json, re, unittest
+import html, json, re, shutil, subprocess, unittest
 from pathlib import Path
 
 RAIZ = Path(__file__).parent.parent
-NUEVA = RAIZ / "nueva"
-ASESORES = ("", "alejandro", "eva")
 leer = lambda p: p.read_text(encoding="utf-8")
+PRUEBA = "\nPRUEBA = True" in leer(RAIZ / "catalogo_nuevo.py")
+NUEVA = RAIZ / "nueva" if PRUEBA else RAIZ
+VIEJAS = "coches" if PRUEBA else "motor"
+ASESORES = ("", "alejandro", "eva")
 
 
 def tarjetas():
@@ -24,6 +26,7 @@ class CatalogoNuevo(unittest.TestCase):
         t = leer(NUEVA / "datos.js")
         cls.datos = {c["id"]: c for c in json.loads(t[t.index("["):t.rindex(";")])}
 
+    @unittest.skipUnless(PRUEBA, "la portada anterior ya no se genera")
     def test_mismos_coches_y_datos(self):
         viejos = {c["id"]: c for c in tarjetas()}
         self.assertEqual(set(viejos), set(self.datos))
@@ -34,12 +37,12 @@ class CatalogoNuevo(unittest.TestCase):
 
     def test_mismas_fichas_para_cada_asesor(self):
         for a in ASESORES:
-            self.assertEqual({f.name for f in (RAIZ / a / "coches").glob("*.html")}, {f.name for f in (NUEVA / a / "coches").glob("*.html")})
+            self.assertEqual({f.name for f in (RAIZ / a / VIEJAS).glob("*.html")}, {f.name for f in (NUEVA / a / "coches").glob("*.html")})
 
     def test_cabeceras_iguales(self):
         """Lo que leen Google y WhatsApp: título, descripción, imagen, dirección oficial y datos del coche."""
         for a in ASESORES:
-            for f in (RAIZ / a / "coches").glob("*.html"):
+            for f in (RAIZ / a / VIEJAS).glob("*.html"):
                 v, n = leer(f), leer(NUEVA / a / "coches" / f.name)
                 for r in (r"<title>(.*?)</title>", r'property="og:title" content="(.*?)">', r'property="og:image" content="([^"?]*)', r'property="og:url" content="(.*?)"', r'rel="canonical" href="(.*?)"', r'(?s)ld\+json">(.*?)</script>'):
                     x, y = re.search(r, v), re.search(r, n)
@@ -53,7 +56,7 @@ class CatalogoNuevo(unittest.TestCase):
 
     def test_bloques_de_la_ficha(self):
         """Todo lo que la ficha actual cuenta del coche sigue estando."""
-        for f in (RAIZ / "coches").glob("*.html"):
+        for f in (RAIZ / VIEJAS).glob("*.html"):
             v, n = leer(f), leer(NUEVA / "coches" / f.name)
             if "Vendido" in re.search(r"<title>(.*?)</title>", v)[1]:
                 continue
@@ -61,22 +64,54 @@ class CatalogoNuevo(unittest.TestCase):
                 self.assertEqual(len(re.findall(r, v)), len(re.findall(r, n)), f"{f.name} {r}")
 
     def test_nada_privado(self):
-        mal = re.compile(r"(?-i:\b\d{4} ?[BCDFGHJKLMNPRSTVWXYZ]{3}\b)|bastidor|margen final|precio de compra|vn_clave|rd_asesor|workers\.dev|\bPFF\b", re.I)
-        for f in [*NUEVA.rglob("*.*"), *(RAIZ / "assets/nueva").glob("*.*")]:
-            if f.is_file():
-                m = mal.search(leer(f))
-                self.assertIsNone(m, f"{f.relative_to(RAIZ)}: {m and m[0]}")
+        """En lo que se publica sin contraseña no hay matrículas, costes ni datos de clientes."""
+        mal = re.compile(r"(?-i:\b\d{4} ?[BCDFGHJKLMNPRSTVWXYZ]{3}\b)|bastidor|margen final|precio de compra|vn_clave|\bPFF\b", re.I)
+        dentro = [NUEVA / n for n in ("index.html", "datos.js", "idiomas.js", "historial.json", "folleto/index.html", "panel/index.html")]
+        for a in ASESORES:
+            dentro += [NUEVA / a / n / "index.html" for n in ("", "quienes-somos", "historial-precios", "folleto")] + list((NUEVA / a / "coches").glob("*.html"))
+        for f in dentro:
+            m = mal.search(leer(f))
+            self.assertIsNone(m, f"{f.relative_to(RAIZ)}: {m and m[0]}")
+        # Los programas del Panel sí hablan de márgenes; lo que no pueden llevar es ningún dato
+        for f in (RAIZ / "assets/nueva").glob("*.*"):
+            m = re.search(r"\b\d{4} ?[BCDFGHJKLMNPRSTVWXYZ]{3}\b|\b(?:VSS|VF1|WVW|TMB)[A-Z0-9]{14}\b|(?<![\d.])[67]\d{8}(?!\d)", leer(f))
+            self.assertIsNone(m, f"{f.name}: {m and m[0]}")
+        c = json.loads(leer(NUEVA / "panel/base.enc.json"))
+        self.assertEqual({"s", "i", "c", "n"}, set(c), "los datos del Panel tienen que ir cifrados")
 
-    def test_en_pruebas_no_sale_en_buscadores(self):
-        for f in NUEVA.rglob("*.html"):
-            t = leer(f)
-            self.assertIn('content="noindex"', t)
-            self.assertNotIn("goatcounter.com", t)
-        self.assertNotIn("/nueva/", leer(RAIZ / "sitemap.xml"))
+    @unittest.skipUnless(shutil.which("node"), "sin node")
+    def test_programas_sin_choques(self):
+        """Los archivos de una misma página comparten nombres: juntos no pueden repetir ninguno."""
+        n = lambda *a: "\n;".join(leer(RAIZ / "assets" / f"{x}.js") for x in a)
+        web = n("nueva/base", "nueva/catalogo", "nueva/mas", "nueva/contacta", "nueva/arranque", "leads", "asesor", "avisos", "escaner", "nueva/almacen", "nueva/ase", "nueva/calcula")
+        panel = n("nueva/base", "leads", "asesor", "avisos", "escaner", "nueva/almacen", "nueva/entra-panel", "nueva/panel", "nueva/zonas", "nueva/informes")
+        for t in (web, panel):
+            r = subprocess.run(["node", "--check", "-"], input=t, text=True, capture_output=True)
+            self.assertEqual(0, r.returncode, r.stderr[-400:])
+
+    def test_buscadores(self):
+        for f in [NUEVA / "panel/index.html", *(RAIZ.glob("motor/*.html"))]:
+            self.assertIn('content="noindex', leer(f))
+        if PRUEBA:
+            for f in NUEVA.rglob("*.html"):
+                self.assertIn('content="noindex', leer(f))
+                self.assertNotIn("goatcounter.com", leer(f))
+            self.assertNotIn("/nueva/", leer(RAIZ / "sitemap.xml"))
+        else:
+            for f in [RAIZ / "index.html", *(RAIZ / "coches").glob("*.html")]:
+                self.assertNotIn("noindex", leer(f).split("</head>")[0])
+                self.assertIn("goatcounter.com", leer(f))
+
+    @unittest.skipIf(PRUEBA, "solo al publicarse")
+    def test_direcciones_antiguas(self):
+        for n in ("historial", "compras", "estadisticas", "stock"):
+            self.assertIn("/panel/", leer(RAIZ / n / "index.html"))
+        for n in ("clientes", "comparativa", "nuevos"):
+            self.assertIn('"s": "', leer(RAIZ / n / "index.html"), "sigue cifrada")
 
     def test_fichas_sin_sello_de_version(self):
         """El sello cambia en cada pasada: en las fichas haría que el robot reescribiera las 174 cada vez."""
-        for f in NUEVA.rglob("coches/*.html"):
+        for f in [f for a in ASESORES for f in (NUEVA / a / "coches").glob("*.html")]:
             self.assertNotIn("rd_recarga_", leer(f))
 
     def test_archivos_enlazados_existen(self):

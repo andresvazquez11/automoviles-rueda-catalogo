@@ -17,6 +17,16 @@
 
 ---
 
+## WEB NUEVA (diciembre 2026) — leer antes de tocar la web
+- La portada, las fichas públicas, Alejandro, Eva y el Panel los genera `catalogo_nuevo.py` (lo llama `generar_web.py` en cada actualización). Código en `assets/nueva/`, datos en `datos.js`.
+- `PRUEBA = True` genera todo aparte, en `/nueva/`; `PRUEBA = False` es la web de verdad. A mano, sin descargar nada: `PYTHONHASHSEED=0 python3 catalogo_nuevo.py`.
+- `/coches/…` = ficha nueva (dirección de siempre). `/motor/…` = ficha antigua: hace las cuotas, la hoja de imprimir y el enlace `?ver=sim`. No borrarla. La calculadora sigue en `generar_web.py`.
+- `/stock/`, `/historial/`, `/compras/` y `/estadisticas/` solo redirigen al Panel: no copiar encima las páginas de la calculadora. `/clientes/`, `/comparativa/` y `/nuevos/` sí se siguen copiando, cifradas, y `panel/base.enc.json` también.
+- Modo asesor oculto: 5 toques en «Automóviles Rueda» y contraseña. Nunca un botón visible. Coches sin inclinar y sin franja roja.
+- Los archivos de una misma página comparten nombres: no repetir ninguno. `python3 -m unittest tests.test_catalogo_nuevo` lo comprueba, junto con que no haya datos privados.
+- Volver a la web anterior: etiqueta de git `web-antes-del-rediseno`.
+- Lo que sigue describe la web anterior; vale para los datos, las fotos y la calculadora.
+
 ## Sistema 1 — Catálogo Web de Clientes
 
 ### Qué hace
