@@ -159,6 +159,43 @@ def pagina(G, perfil: dict, cab: str, cuerpo: str, lista: list, cfg: dict, v: di
 '''
 
 
+def pagina_panel(G, perfil: dict, v: dict) -> str:
+    """Panel del asesor (una página para los tres). Aquí solo va el programa: los datos llegan cifrados y se abren con la contraseña."""
+    a, z, cat = G.asset, zona_asesor(G, perfil), ruta(perfil)
+    conf = {**{k: z[k] for k in ("panel", "base", "folleto")}, "cat": cat, "titulo": "Panel · Automóviles Rueda", "interior": a("nueva/interior.css"),
+            "pantallas": [a(f"nueva/{n}.js") for n in ("panel", "zonas", "informes")]}
+    previos = ("nueva/base", "leads", "asesor", "avisos", "escaner", "nueva/almacen")
+    return f'''<!DOCTYPE html>
+<html lang="es" data-modo="oscuro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Panel · Automóviles Rueda</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0c1520">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="{FUENTE}">
+<link rel="stylesheet" href="{a("nueva/panel.css")}">
+</head>
+<body>
+<nav id="nav" aria-label="Zonas"></nav>
+<main id="m"><section class="ent" id="ent"><h1>Automóviles Rueda</h1><p role="status">Zona privada del asesor.</p><button class="gua">Entrar</button><a class="chip" style="margin:auto" href="{cat}">Ir a la web de coches</a></section></main>
+<script>window.RD_NUEVA=1;window.CFG={_j(conf)};Object.defineProperty(CFG,'raiz',{{get:()=>location.pathname+location.hash}});</script>
+<script src="/{CARPETA + "/" if CARPETA else ""}datos.js?v={v["datos"]}"></script>
+{"".join(f'<script src="{a(n + ".js")}"></script>' for n in previos)}
+<script src="{a("nueva/entra-panel.js")}"></script>
+</body>
+</html>
+'''
+
+
+def pagina_folleto(G, perfil: dict, cars: list, rutas: dict) -> str:
+    return (BASE_DIR / "assets/nueva/folleto.html").read_text(encoding="utf-8").replace("__VOLVER__", ruta(perfil)).replace("__JS__", G.asset("folleto.js")).replace(
+        "__DATOS__", G.datos_folleto_json(cars, rutas, perfil).replace("</", "<\\/"))
+
+
 def cab_coche(G, car: dict, perfil: dict, fotos: list) -> str:
     titulo, desc = G.textos_coche(car, perfil)
     e, dom, arch = html.escape, G.datos_perfil(perfil)["dominio_pagina"], G.archivo_ficha(car)
@@ -212,6 +249,8 @@ def generar(G, coches: list, todos: list, fotos_por: dict, trads: dict, fichas: 
         out = raiz / p["carpeta"] if p["carpeta"] else raiz
         (out / "coches").mkdir(parents=True, exist_ok=True)
         (out / "index.html").write_text(G.versionar_fotos(pagina(G, p, cab_portada(G, p, len(lista)), "", lista, cfg, v)), encoding="utf-8")
+        (out / "folleto").mkdir(exist_ok=True)
+        (out / "folleto/index.html").write_text(G.versionar_fotos(pagina_folleto(G, p, coches, fotos_por)), encoding="utf-8")
         for c in todos:
             f, modelo = fotos_por.get(c["n"], []), c["modelo"].replace("Leon", "León")
             cuerpo = (f'<article id="detalle" data-id="{G.id_estable_coche(c)}" data-modelo="{html.escape(modelo)}" data-precio="{_numero(c["precio"])}">'
@@ -223,6 +262,8 @@ def generar(G, coches: list, todos: list, fotos_por: dict, trads: dict, fichas: 
         for f in (out / "coches").glob("*.html"):
             if f.name not in vigentes:
                 f.unlink()
+    (raiz / "panel").mkdir(exist_ok=True)
+    (raiz / "panel/index.html").write_text(pagina_panel(G, G.PERFILES[0], v), encoding="utf-8")
     print(f"  Catálogo nuevo en /{CARPETA}: {len(lista)} coches, {sum(c['recorte'].endswith('_v.webp') for c in lista)} con recorte, "
           f"{len(todos)} fichas × {len(G.PERFILES)} asesores")
 

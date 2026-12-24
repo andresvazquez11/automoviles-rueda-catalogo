@@ -63,12 +63,15 @@ const AL=(()=>{
   // stock: la última carga de cada grupo
   const car=S.map(l=>({...l.d,t:l.t})).sort((a,c)=>a.fecha.localeCompare(c.fecha)||a.t.localeCompare(c.t)),mej={};car.forEach(c=>{if(c.filas&&c.filas.length)mej[c.grupo]=c});const sf=Object.values(mej).reduce((m,c)=>c.fecha>m?c.fecha:m,'');
   let st,fs;if(sf&&sf>=String(b.stock.generado).slice(0,10)){fs=sf;const u=new Map();Object.values(mej).forEach(c=>c.filas.forEach(f=>u.set(f.bastidor,f)));st=[...u.values()].map(f=>fila(f,antes.get(f.bastidor)))}else{fs=String(b.stock.generado).slice(0,10);st=b.stock.stock}
-  sigue(H,car.filter(c=>c.filas&&c.filas.length),antes);ven.forEach(x=>{if(!x.f_compra)x.f_compra=(H.coches[x.bastidor]||{}).entrada_real||''});
+  sigue(H,car.filter(c=>c.filas&&c.filas.length),antes);
   // cartera
   const LC=Object.values(b.carteras).concat(C.map(l=>({id:l.id,nombre:l.d.nombre,fecha:l.d.fecha,filas:l.d.filas}))),fc=LC.reduce((m,l)=>l.fecha.slice(0,10)>m?l.fecha.slice(0,10):m,''),FO=fotos(LC),vb=new Map(ven.map(x=>[x.bastidor,x.fecha])),cu=new Map();LC.filter(l=>l.fecha.slice(0,10)===fc).forEach(l=>l.filas.forEach(x=>cu.set(x.bastidor,x)));const cart=[...cu.values()].filter(x=>!vb.has(x.bastidor));
+  // algunas entregas llegan sin fecha o precio de compra: se completan con lo que decían el stock y la cartera de ese coche
+  const FI={},apu=f=>{if(!f.bastidor)return;const q=FI[f.bastidor]=FI[f.bastidor]||{},k=f.f_compra||(f.x||{}).f_compra;if(k)q.f_compra=k;['compra','f_matric','origen'].forEach(c=>{if(f[c])q[c]=f[c]})};b.stock.stock.forEach(apu);car.forEach(l=>(l.filas||[]).forEach(apu));LC.slice().sort((x,y)=>x.fecha.localeCompare(y.fecha)).forEach(l=>l.filas.forEach(apu));
+  ven.forEach(x=>{const q=FI[x.bastidor]||{};['f_compra','compra','f_matric','origen'].forEach(c=>{if(!x[c])x[c]=q[c]||x[c]});if(!x.f_compra)x.f_compra=(H.coches[x.bastidor]||{}).entrada_real||''});
   // mismas formas que usan las pantallas
   const mg=x=>sp(x.compra)&&sp(x.venta)?x.margen:null,W=enWeb(st,COCHES);
-  const v=ven.map(x=>({t:'venta',coche:x.coche,mat:x.matricula,fecha:x.fecha,ven:String(x.vendedor||'').trim(),ori:x.origen,compra:sp(x.compra),venta:sp(x.venta),margen:mg(x),reg:x.regimen,dias:x.dias_stock,km:x.km,color:x.color,fc:fec(x.f_compra),fm:fec(x.f_matric),b:x.bastidor}));
+  const v=ven.map(x=>({t:'venta',coche:x.coche,mat:x.matricula,fecha:x.fecha,ven:String(x.vendedor||'').trim(),ori:x.origen,compra:sp(x.compra),venta:sp(x.venta),margen:mg(x),reg:x.regimen,dias:x.dias_stock,km:x.km,color:x.color,fc:fec(x.f_compra)>x.fecha?fec(x.f_matric):fec(x.f_compra),fm:fec(x.f_matric),b:x.bastidor}));
   const s=st.map(x=>({t:'stock',coche:x.coche,modelo:x.modelo,marca:x.marca,mat:x.matricula,estado:x.estado,pub:!!W[x.bastidor],w:W[x.bastidor]||'',ori:x.origen,compra:sp(x.compra),venta:sp(x.venta),est:!!x.estimado,margen:mg(x),reg:x.regimen,dias:x.dias||0,km:x.km,color:(x.x||{}).color||'',fc:fec((x.x||{}).f_compra),fm:fec(x.f_matric),b:x.bastidor}));
   const c=cart.map(x=>({t:'cartera',coche:x.coche,mat:x.matricula,ven:String(x.vendedor||'').trim(),ori:x.origen,compra:sp(x.compra),venta:sp(x.venta),margen:mg(x),reg:x.regimen,km:x.km,color:x.color,pedido:fec(x.f_creacion),fm:fec(x.f_matric),b:x.bastidor}));
   const es=new Set(s.map(x=>x.b));v.forEach(x=>x.dev=es.has(x.b));s.forEach(x=>x.dev=vb.get(x.b)||'');const ya=new Set([...v,...s,...c].map(x=>x.b));
@@ -100,13 +103,15 @@ const AL=(()=>{
  const clientesLocal=d=>{const m=une(ml(),(d||{}).mapa);gl(m);return m};let tc,estC=()=>{};
  function cliente(k,f,x){const m=ml(),r=m[k]={...(m[k]||{})};f(r);if(x&&!r.x)r.x=x;r.u=new Date().toISOString();gl(m);clearTimeout(tc);estC('Guardando…');tc=setTimeout(sube,900);return r}
  async function sube(){try{const l=(await api('GET','/lotes/otros',null,true)).find(x=>x.id==='clientes');let r={};if(l)r=(await descifra(l.d)).mapa||{};const m=une(ml(),r);gl(m);await api('PUT','/lote/otros/clientes',await cifra({tipo:'clientes',mapa:m,actualizado:new Date().toISOString()}));estC('Guardado')}catch(e){estC('Guardado solo en este móvil. '+e.message)}}
+ // Tras usar /clientes/ dentro del Panel: se vuelve a leer lo guardado
+ async function refCli(D){try{const l=(await api('GET','/lotes/otros',null,true)).find(x=>x.id==='clientes');clientesLocal(l?await descifra(l.d):{})}catch(e){}const m=ml();D.clientes.forEach(c=>{const r=m[c.k];if(r)Object.assign(c,{n:r.n||'',t:r.t||'',e:r.e||'',o:r.o||'',p:r.p||[],ll:!!r.ll,dc:!!r.dc})})}
  // ---------- visitas (GoatCounter, 30 días): tarda, así que llega después ----------
  async function visitas(D,listo){const g='rd_vis30';try{const o=JSON.parse(sessionStorage.getItem(g));if(o&&Date.now()-o.t<6e5){D.visitas={...o.d,lista:1};return listo()}}catch(e){}
   const h=hoy(),r='?start='+mas(h,-29)+'T00:00:00Z&end='+h+'T23:59:59Z',G=await api('GET','/gc/resumen'+r);D.visitas={hasta:h,pag:G.paginas.map(p=>({p:p.p,t:p.t,d:p.d||{},h:p.h||[]})),ev:G.eventos||[],ref:[],lista:1};listo();
   const su={};for(const p of G.paginas.slice().sort((a,b)=>b.c-a.c).slice(0,30)){for(let i=0;i<3;i++)try{((await api('GET','/gc/refs/'+p.i+r)).refs||[]).forEach(x=>{const k=x.name||'';su[k]=(su[k]||0)+x.count});break}catch(e){await new Promise(z=>setTimeout(z,1200))}await new Promise(z=>setTimeout(z,280))}
   D.visitas.ref=Object.entries(su).map(([name,count])=>({name,count}));try{sessionStorage.setItem(g,JSON.stringify({t:Date.now(),d:D.visitas}))}catch(e){}listo()}
  const vacia=()=>{['ventas','cartera','stock','otros'].forEach(t=>cb('/lotes/'+t));lis=null;B=null};
- return{clave,entra,carga,descifra,cifra,api,cliente,leads,nombre,visitas,vacia,olvida,fila,sigue,enWeb,set alGuardar(f){estC=f},get yo(){return(B||{}).yo}}
+ return{clave,entra,carga,descifra,cifra,api,cliente,refCli,leads,nombre,visitas,vacia,olvida,fila,sigue,enWeb,set alGuardar(f){estC=f},get yo(){return(B||{}).yo}}
 })();
 // Un script de la web, una sola vez
 const _sc={},trae=u=>_sc[u]=_sc[u]||new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>{delete _sc[u];no(Error('No se ha podido cargar '+u.split('?')[0]))};document.head.append(s)}),estilo=u=>{if(document.querySelector('link[href="'+u+'"]'))return;const l=document.createElement('link');l.rel='stylesheet';l.href=u;document.head.append(l)};

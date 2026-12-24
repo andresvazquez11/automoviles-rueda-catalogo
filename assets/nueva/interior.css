@@ -1,0 +1,16 @@
+/* Piel nueva para los informes completos de siempre */
+:root{--red:#1561bd!important;--disp:Archivo,system-ui,sans-serif!important;--font:Archivo,system-ui,sans-serif!important}
+html,body{background:#e9eef3!important}body::before,body::after{display:none!important}
+body,button,input,select,textarea,h1,h2,h3,table{font-family:Archivo,system-ui,sans-serif!important}
+header .satnav,header .logo,.avpill{display:none!important}header{background:none!important;border:0!important;box-shadow:none!important;position:static!important;padding:0!important}header .in{padding:0 14px!important}
+header a{background:#0c1b2a!important;color:#fff!important;border-radius:14px!important;margin-top:12px!important}
+main{padding-top:10px!important}h1{font-size:27px!important;font-weight:850!important;letter-spacing:-.03em!important;text-transform:none!important;color:#0c1b2a!important}h1::after,h2::before{display:none!important}
+h2,h3{font-weight:800!important;letter-spacing:-.02em!important;text-transform:none!important}
+.panel,.kpi,.tarj{border-radius:20px!important;background:#fff!important;border-color:transparent!important;box-shadow:none!important}
+.chip,.btn{border-radius:13px!important;min-height:42px;font-weight:700!important;text-transform:none!important;letter-spacing:0!important}
+.chip.on,.btn:not(.gr){background:#0c1b2a!important;color:#fff!important;border-color:#0c1b2a!important}
+html body.aurora,html body{background:#e9eef3!important}html body::before,html body::after,.au-fondo,.aurora-fondo{display:none!important}
+html body .chip.on,html body button.on,html body .btn:not(.gr){background:#0c1b2a!important;border-color:#0c1b2a!important;color:#fff!important;box-shadow:none!important}
+html body .chip:not(.on){background:#eef2f6!important;border-color:transparent!important;box-shadow:none!important}
+html body .kpi>div:first-child,html body .res>div:first-child{background:#0c1b2a!important}html body .kpi>div,html body .res>div{border-top-width:1px!important;border-top-color:transparent!important}
+#ficha{background:#e9eef3!important}
