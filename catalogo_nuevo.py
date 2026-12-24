@@ -31,7 +31,7 @@ PRUEBA = False
 CARPETA = "nueva" if PRUEBA else ""
 FICHAS = "coches" if PRUEBA else "motor"   # dónde escribe generar_web.py las fichas de siempre
 ANTIGUAS = {"historial": "seguimiento", "compras": "compras", "estadisticas": "ventas", "stock": "stock"}
-JS = ("base", "catalogo", "mas", "contacta", "arranque")
+JS = ("base", "catalogo", "mas", "contacta", "pagina", "arranque")
 REDES = {"instagram": "Instagram", "facebook": "Facebook", "tiktok": "TikTok"}
 TITULO = "Coches de ocasión en Vélez-Málaga y Málaga · SEAT, CUPRA y multimarca · Automóviles Rueda"
 FUENTE = "https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap"
@@ -173,6 +173,7 @@ def pagina(G, perfil: dict, cab: str, cuerpo: str, lista: list, cfg: dict, v: di
 <link rel="stylesheet" href="{FUENTE}">
 <link rel="stylesheet" href="{G.asset("nueva/catalogo.css")}">
 <link rel="stylesheet" href="{G.asset("nueva/contacta.css")}">
+<link rel="stylesheet" href="{G.asset("nueva/pagina.css")}">
 <noscript><style>#detalle{{display:block;padding:90px 20px}}#bar,#bus{{display:none!important}}</style></noscript>
 </head>
 <body>

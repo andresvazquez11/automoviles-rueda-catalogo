@@ -15,11 +15,11 @@ let _av;function aviso(t){let a=$('.aviso');if(!a){a=document.createElement('div
 // Hoja con «Atrás»: pila de pantallas. El botón «Atrás» del móvil cierra la de encima; cada ficha tiene su propia dirección.
 // Solo hay UNA entrada de historial para todas las hojas (enH): al volver atrás se cierra una y, si quedan más, se vuelve a poner.
 history.scrollRestoration='manual';
-const TIT0=CFG.titulo;
+const TIT0=document.querySelector('#detalle[data-id]')?document.title:CFG.titulo;
 const Hoja={pila:[],antes:null,enH:0,
  abre(tit,html,listo,cls,url){if(!this.pila.length)this.antes=document.activeElement;else this.pila[this.pila.length-1].y=$('.hoja .caja').scrollTop;this.pila.push({tit,html,listo,cls,url,y:0});this.pinta()},
  pinta(){let h=$('.hoja');if(!h){h=document.createElement('div');h.className='hoja';h.innerHTML='<div class="velo"></div><div class="caja" role="dialog" aria-modal="true" tabindex="-1"></div>';document.body.append(h)}$('.velo',h).onclick=()=>this.cierra();
-  const p=this.pila[this.pila.length-1],c=$('.caja',h),u=p.url||(CFG.pantallas?location.pathname+location.hash:CFG.raiz);if(this.enH)history.replaceState({hoja:1},'',u);else{this.foto&&this.foto();history.pushState({hoja:1},'',u);this.enH=1}document.title=p.url?p.tit+' · Automóviles Rueda':TIT0;
+  const p=this.pila[this.pila.length-1],c=$('.caja',h),u=p.url||(CFG.pantallas||window.PF?location.pathname+location.hash:CFG.raiz);if(this.enH)history.replaceState({hoja:1},'',u);else{this.foto&&this.foto();history.pushState({hoja:1},'',u);this.enH=1}document.title=p.url?p.tit+' · Automóviles Rueda':TIT0;
   c.setAttribute('aria-label',p.tit);c.innerHTML='<div class="cab">'+(this.pila.length>1?'<button class="red" data-at aria-label="Atrás">'+ic('izq')+'</button>':'')+'<b>'+esc(p.tit)+'</b><button class="red" data-x aria-label="Cerrar">'+ic('x')+'</button></div>'+p.html;
   $('[data-x]',c).onclick=()=>this.cierra();const a=$('[data-at]',c);if(a)a.onclick=()=>this.atras();c.className='caja '+(p.cls||'');p.listo&&p.listo(c);h.classList.add('ab');document.body.style.overflow='hidden';c.scrollTop=p.y;c.focus({preventScroll:true})},
  atras(){this.pila.pop();this.pila.length?this.pinta():this.cierra()},
