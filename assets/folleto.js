@@ -32,7 +32,7 @@ body.rd-cx-abierto .rd-folleto-btn { display: none !important; }   /* comparador
 .rd-folleto-btn[disabled] { opacity: .6; cursor: wait; }
 .rd-folleto-btn small { font-weight: 600; opacity: .7; font-size: 10px; letter-spacing: .6px; text-transform: uppercase; }
 
-#rd-folleto-sheet { display: none; }
+#rd-folleto-sheet { display: none; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }   /* iPhone: Safari agrandaba las letras por su cuenta y tapaba los precios */
 @media print {
   @page { size: A4 portrait; margin: 10mm; }
   html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; }
@@ -41,6 +41,9 @@ body.rd-cx-abierto .rd-folleto-btn { display: none !important; }   /* comparador
      se ocultaba todo y salía la hoja en blanco. */
   body.rd-imp-folleto > *:not(#rd-folleto-sheet) { display: none !important; }
   body.rd-imp-folleto #rd-folleto-sheet { display: block !important; position: static !important; }
+  /* iPhone y iPad ponen sus propios márgenes (con fecha y dirección) y cada cara se partía en dos hojas */
+  html.rd-ios #rd-folleto-sheet { width: 208mm !important; }
+  html.rd-ios #rd-folleto-sheet .flp { margin: 0 auto !important; }
 }
 #rd-folleto-sheet, #rd-folleto-sheet * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .flp { width: 190mm; height: 276mm; overflow: hidden; display: flex; flex-direction: column; background: #fff; color: #14110f;
@@ -344,6 +347,7 @@ body.rd-cx-abierto .rd-folleto-btn { display: none !important; }   /* comparador
   // preparar la vista previa y luego la vuelven a dibujar (al cargar la impresora o cambiar
   // color/papel); sin la clase salía la web entera o la hoja en blanco. Se quita cuando
   // el asesor vuelve a tocar la página.
+  if (/iP(hone|ad|od)/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) document.documentElement.classList.add('rd-ios');
   function lanzarImpresion() {
     document.body.classList.remove('rd-imp-cx');
     document.body.classList.add('rd-imp-folleto');

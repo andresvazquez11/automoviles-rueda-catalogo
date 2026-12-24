@@ -174,3 +174,9 @@ body::before{content:"";position:fixed;inset:0;height:100lvh;z-index:-1;backgrou
 .pas button small{display:block;font-size:12px;font-weight:600;opacity:.8}.cn button:disabled{opacity:.4}.cn a{text-decoration:none;color:inherit}.prg a{color:var(--ac2)}.gst{min-height:1.3em;font-size:13.500px;color:#b9d3e9;margin-top:8px}.carx{text-decoration:none;margin:0 auto 6px;display:flex;width:max-content}
 .camb{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
 .camb .es:first-child{opacity:.8}
+#nav .bst{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;margin-bottom:2px}
+#nav .busq{height:46px;max-width:none;background:rgba(255,255,255,.12);color:#c3d1de}#nav .busq input{color:#fff;font-size:16px}#nav .busq input::placeholder{color:#c3d1de;opacity:1}
+#nav .ubi{flex-direction:row;gap:6px;height:46px;max-width:150px;padding:0 13px;font-size:14px;background:rgba(255,255,255,.12);color:#fff}#nav .ubi span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#nav .ubi.on{background:#fff;color:#0c1b2a}
+#nav.tec>button{display:none}
+#m:has(#lst){padding-bottom:190px}
+.op2.uno{grid-template-columns:1fr}

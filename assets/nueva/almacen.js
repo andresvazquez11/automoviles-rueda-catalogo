@@ -108,8 +108,8 @@ const AL=(()=>{
  // ---------- visitas (GoatCounter, 30 días): tarda, así que llega después ----------
  async function visitas(D,listo){const g='rd_vis30';try{const o=JSON.parse(sessionStorage.getItem(g));if(o&&Date.now()-o.t<6e5){D.visitas={...o.d,lista:1};return listo()}}catch(e){}
   const h=hoy(),r='?start='+mas(h,-29)+'T00:00:00Z&end='+h+'T23:59:59Z',G=await api('GET','/gc/resumen'+r);D.visitas={hasta:h,pag:G.paginas.map(p=>({p:p.p,t:p.t,d:p.d||{},h:p.h||[]})),ev:G.eventos||[],ref:[],lista:1};listo();
-  const su={};for(const p of G.paginas.slice().sort((a,b)=>b.c-a.c).slice(0,30)){for(let i=0;i<3;i++)try{((await api('GET','/gc/refs/'+p.i+r)).refs||[]).forEach(x=>{const k=x.name||'';su[k]=(su[k]||0)+x.count});break}catch(e){await new Promise(z=>setTimeout(z,1200))}await new Promise(z=>setTimeout(z,280))}
-  D.visitas.ref=Object.entries(su).map(([name,count])=>({name,count}));try{sessionStorage.setItem(g,JSON.stringify({t:Date.now(),d:D.visitas}))}catch(e){}listo()}
+  for(let i=0;i<3;i++)try{D.visitas.ref=((await api('GET','/gc/fuentes'+r)).refs||[]).map(x=>({name:x.name||'',count:x.count}));break}catch(e){if(i===2){D.visitas.refMal=1;return listo()}await new Promise(z=>setTimeout(z,1200))}
+  try{sessionStorage.setItem(g,JSON.stringify({t:Date.now(),d:D.visitas}))}catch(e){}listo()}
  const vacia=()=>{['ventas','cartera','stock','otros'].forEach(t=>cb('/lotes/'+t));lis=null;B=null};
  return{clave,entra,carga,descifra,cifra,api,cliente,refCli,leads,nombre,visitas,vacia,olvida,fila,sigue,enWeb,set alGuardar(f){estC=f},get yo(){return(B||{}).yo}}
 })();

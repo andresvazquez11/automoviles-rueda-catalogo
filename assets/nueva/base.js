@@ -19,14 +19,14 @@ const TIT0=CFG.titulo;
 const Hoja={pila:[],antes:null,enH:0,
  abre(tit,html,listo,cls,url){if(!this.pila.length)this.antes=document.activeElement;else this.pila[this.pila.length-1].y=$('.hoja .caja').scrollTop;this.pila.push({tit,html,listo,cls,url,y:0});this.pinta()},
  pinta(){let h=$('.hoja');if(!h){h=document.createElement('div');h.className='hoja';h.innerHTML='<div class="velo"></div><div class="caja" role="dialog" aria-modal="true" tabindex="-1"></div>';document.body.append(h)}$('.velo',h).onclick=()=>this.cierra();
-  const p=this.pila[this.pila.length-1],c=$('.caja',h),u=p.url||CFG.raiz;if(this.enH)history.replaceState(null,'',u);else{history.pushState(null,'',u);this.enH=1}document.title=p.url?p.tit+' · Automóviles Rueda':TIT0;
+  const p=this.pila[this.pila.length-1],c=$('.caja',h),u=p.url||(CFG.pantallas?location.pathname+location.hash:CFG.raiz);if(this.enH)history.replaceState({hoja:1},'',u);else{this.foto&&this.foto();history.pushState({hoja:1},'',u);this.enH=1}document.title=p.url?p.tit+' · Automóviles Rueda':TIT0;
   c.setAttribute('aria-label',p.tit);c.innerHTML='<div class="cab">'+(this.pila.length>1?'<button class="red" data-at aria-label="Atrás">'+ic('izq')+'</button>':'')+'<b>'+esc(p.tit)+'</b><button class="red" data-x aria-label="Cerrar">'+ic('x')+'</button></div>'+p.html;
   $('[data-x]',c).onclick=()=>this.cierra();const a=$('[data-at]',c);if(a)a.onclick=()=>this.atras();c.className='caja '+(p.cls||'');p.listo&&p.listo(c);h.classList.add('ab');document.body.style.overflow='hidden';c.scrollTop=p.y;c.focus({preventScroll:true})},
  atras(){this.pila.pop();this.pila.length?this.pinta():this.cierra()},
  cierra(){this.pila=[];const h=$('.hoja');if(h)h.classList.remove('ab');document.body.style.overflow='';document.title=TIT0;this.antes&&this.antes.focus&&this.antes.focus({preventScroll:true});
   // en diferido: si acto seguido se abre otra hoja, se reutiliza la misma entrada
-  setTimeout(()=>{if(!this.pila.length&&this.enH){this.enH=0;history.back()}},0)}};
-addEventListener('popstate',()=>{if(!Hoja.pila.length)return;Hoja.enH=0;Hoja.atras()});
+  setTimeout(()=>{if(!this.pila.length&&this.enH){this.enH=0;this.vuelve=1;history.back()}},0)}};
+addEventListener('popstate',e=>{if(Hoja.vuelve){Hoja.vuelve=0;e.hoja=1;return}if(Hoja.tapa&&Hoja.tapa()){e.hoja=1;return}if(!Hoja.pila.length)return;e.hoja=1;Hoja.enH=0;Hoja.atras()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&Hoja.pila.length)Hoja.atras()});
 
 // ---------- efectos ----------

@@ -14,6 +14,7 @@ const _ficha=ficha;ficha=function(id,el){const c=uno(id);if(c)gcCuenta(CFG.raiz+
  if(Q&&!mat){F.q=Q;$('#qp').value=Q}
  $('.idi').textContent=IDI.toUpperCase();pilC();ponIdi();barra();pinta();document.fonts.ready.then(()=>letras());
  // Se entra por el enlace de un coche: detrás queda el catálogo, así «Atrás» o la X llevan a él
+ const hs=history.state;if(hs&&hs.y&&!D&&!location.search)scrollTo(0,hs.y);addEventListener('pagehide',()=>history.replaceState({...history.state,y:scrollY},''));
  const id=D?D.dataset.id:P.get('coche'),ver=D&&D.dataset.ver;
  if(!id)gcCuenta(ver?location.pathname:CFG.raiz,document.title);
  if(D||location.search)history.replaceState(null,'',CFG.raiz);
