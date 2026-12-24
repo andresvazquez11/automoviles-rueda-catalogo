@@ -173,11 +173,11 @@ jobs:
 
       - name: Commitear y subir cambios
         run: |
-          git add index.html web_fotos/ coches/ assets/ alejandro/ eva/ \
+          git add index.html web_fotos/ coches/ assets/ alejandro/ eva/ nueva/ \
                   historial-precios/ quienes-somos/ comparador.json \
                   datos_coches.json historial_precios.json coches_lista.json \
                   traducciones_cache.json historial_cambios_precio.json \
-                  fichas_tecnicas.json recortes.json sitemap.xml robots.txt pruebas.json \
+                  fichas_tecnicas.json recortes.json recortes_nuevos.json sitemap.xml robots.txt pruebas.json \
                   traducciones_de.json 404.html vendidos.json precios_vistos.json version.json
           git commit -m "Actualización automática del catálogo $(date '+%d/%m/%Y %H:%M')" || echo "Sin cambios que subir"
           # Si mientras corría esto alguien subió algo (guardado desde /admin/, o
@@ -188,7 +188,7 @@ jobs:
           # conservan los DATOS de esta corrida y se vuelve a generar la web.
           DATOS="datos_coches.json historial_precios.json historial_cambios_precio.json \
                  fichas_tecnicas.json traducciones_cache.json traducciones_de.json \
-                 pruebas.json recortes.json vendidos.json"
+                 pruebas.json recortes.json recortes_nuevos.json vendidos.json"
           for intento in 1 2 3; do
             git push origin main && exit 0
             echo "Push rechazado (intento $intento) — incorporando cambios remotos…"
@@ -200,11 +200,11 @@ jobs:
             git reset --hard origin/main
             for f in $DATOS; do [ -f "$RUNNER_TEMP/datos_corrida/$f" ] && cp "$RUNNER_TEMP/datos_corrida/$f" "$f"; done
             python3 generar_web.py
-            git add index.html web_fotos/ coches/ assets/ alejandro/ eva/ \
+            git add index.html web_fotos/ coches/ assets/ alejandro/ eva/ nueva/ \
                     historial-precios/ quienes-somos/ comparador.json \
                     datos_coches.json historial_precios.json coches_lista.json \
                     traducciones_cache.json historial_cambios_precio.json \
-                    fichas_tecnicas.json recortes.json sitemap.xml robots.txt pruebas.json \
+                    fichas_tecnicas.json recortes.json recortes_nuevos.json sitemap.xml robots.txt pruebas.json \
                     traducciones_de.json 404.html vendidos.json precios_vistos.json version.json
             git commit -m "Actualización automática del catálogo $(date '+%d/%m/%Y %H:%M') (regenerada tras conflicto)" || echo "Sin cambios que subir"
           done

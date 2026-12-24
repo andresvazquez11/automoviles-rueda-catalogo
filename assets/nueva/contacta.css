@@ -1,0 +1,12 @@
+/* redes con logo */
+.rsoc{margin-top:14px}.rsoc>b{display:block;font-size:17px;font-weight:800;letter-spacing:-.01em;margin-bottom:8px}.rsoc>div{display:flex;gap:8px}.rsoc a{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:68px;border-radius:16px;color:#fff!important;text-decoration:none;font-weight:700;font-size:13.500px;transition:transform .12s}.rsoc a:active{transform:scale(.96)}.rsoc svg{width:26px;height:26px}
+.rsoc .instagram{background:linear-gradient(45deg,#c9540c,#c92a55 45%,#8a35b8 80%,#5a48d0)}.rsoc .facebook{background:#1467d8}.rsoc .tiktok{background:#111;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+.gara .rsoc{margin-top:24px;display:block}.gara .rsoc>div{display:flex;max-width:460px;margin:0}.gara .rsoc a span{display:block}
+.tase{margin-top:22px;padding:16px;border-radius:22px;background:var(--s2)}.tase .per{margin-bottom:12px}.tase .per img{width:60px;height:60px;border-radius:18px}.via button{display:flex;align-items:center;gap:10px;min-height:56px;border-radius:16px;padding:0 16px;font-weight:750}.via button.w{background:#14713f;color:#fff}.tase .via a{background:var(--sol)!important}
+/* preguntas */
+.cmin{display:flex;gap:14px;align-items:center;margin-bottom:6px}.cmin .fo{width:128px;flex:none;border-radius:16px;padding:6px;background:radial-gradient(closest-side,var(--l),transparent),var(--c)}.cmin p{line-height:1.35;font-size:14.500px}.cmin b{font-size:18px;font-weight:850;letter-spacing:-.02em}
+.prg{display:flex;align-items:center;gap:13px;min-height:58px;margin-top:8px;padding:0 16px;border-radius:17px;background:#14713f;color:#fff!important;font-weight:750;font-size:17px;text-decoration:none;transition:transform .12s}.prg:active{transform:scale(.97)}.prg>span{flex:1}.prg.tl{background:var(--s2);color:var(--ink)!important;margin-top:14px}.lnk{min-height:44px;font-weight:700;text-decoration:underline;text-underline-offset:4px;margin-top:4px}
+/* WhatsApp en la barra */
+#bw{background:#1a8a4d;padding:0 14px!important;min-width:60px;justify-content:center}#bw b{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}@media(min-width:420px){#bw b{position:static;width:auto;height:auto;clip-path:none}}
+@media(min-width:760px){.rsoc>div{max-width:460px}}
+.ver .wa{display:flex!important;align-items:center;justify-content:center;gap:9px}.ver a[href^=tel]{padding:0 16px}

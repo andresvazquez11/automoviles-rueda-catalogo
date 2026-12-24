@@ -2075,6 +2075,18 @@ def similares_html(car: dict, todos: list, fotos_por: dict, excluir: set, maximo
   </section>'''
 
 
+def textos_coche(car: dict, perfil: dict) -> tuple[str, str]:
+    """Título y descripción de la ficha para Google y WhatsApp (ficha actual y catalogo_nuevo.py)."""
+    vendido = car["estado"] == "Retirado"
+    localidad = perfil.get("direccion", {}).get("localidad", "Málaga")
+    titulo = f'{car["modelo"]} {car["version"]} de ocasión en {localidad} · {car["precio"]} € · Automóviles Rueda' if not vendido \
+        else f'{car["modelo"]} — Vendido · Automóviles Rueda'
+    descripcion = (f'{car["modelo"]} {car["version"]} de ocasión en {localidad}: {car.get("combustible","")}, {car.get("km","")} km, '
+                   f'matriculado {car.get("fecha","")}, cambio {str(car.get("cambio","")).lower()}'
+                   + (f', {car["precio"]} €' if not vendido else '')
+                   + '. Garantía oficial Das WeltAuto. Automóviles Rueda, Vélez-Málaga y Málaga.')
+    return titulo, descripcion
+
 def build_coche_html(car: dict, fotos_urls: list[str], perfil: dict, trad: dict,
                      ficha: "dict | None" = None, similares: str = "") -> str:
     n = car["n"]
@@ -2088,13 +2100,7 @@ def build_coche_html(car: dict, fotos_urls: list[str], perfil: dict, trad: dict,
     nombre = datos["nombre"]
     telefono = datos["telefono"]
 
-    localidad = perfil.get("direccion", {}).get("localidad", "Málaga")
-    titulo = f'{car["modelo"]} {car["version"]} de ocasión en {localidad} · {car["precio"]} € · Automóviles Rueda' if not vendido \
-        else f'{car["modelo"]} — Vendido · Automóviles Rueda'
-    descripcion = (f'{car["modelo"]} {car["version"]} de ocasión en {localidad}: {car.get("combustible","")}, {car.get("km","")} km, '
-                   f'matriculado {car.get("fecha","")}, cambio {str(car.get("cambio","")).lower()}'
-                   + (f', {car["precio"]} €' if not vendido else '')
-                   + '. Garantía oficial Das WeltAuto. Automóviles Rueda, Vélez-Málaga y Málaga.')
+    titulo, descripcion = textos_coche(car, perfil)
 
     coche_json = json.dumps({
         "n": n, "modelo": car["modelo"], "version": car["version"],
@@ -3800,6 +3806,15 @@ def main():
             COMPARADOR_JSON.write_text(
                 comparador.json_todos(coches, fichas, id_estable_coche, ficha_tecnica.clave_ficha), encoding="utf-8")
             generar_sitio()
+
+    # Catálogo nuevo (/nueva/, en pruebas). Si falla, la web de siempre ya está escrita y no se entera.
+    try:
+        subprocess.run([sys.executable, str(BASE_DIR / "recortar_nuevos.py")], timeout=600)
+        import catalogo_nuevo
+        catalogo_nuevo.generar(sys.modules[__name__], coches, [c for c in todos_los_coches if c["n"] not in sin_foto],
+                               fotos_por_coche, traducciones, fichas)
+    except Exception as e:
+        print(f"  ⚠️  Catálogo nuevo no generado: {type(e).__name__}: {e}")
 
     escribir_sitemap_y_robots([c for c in todos_los_coches if c["n"] not in sin_foto])
     print(f"  {len(todos_los_coches)} fichas individuales generadas por perfil")
