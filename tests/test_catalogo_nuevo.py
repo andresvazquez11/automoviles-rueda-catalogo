@@ -89,6 +89,14 @@ class CatalogoNuevo(unittest.TestCase):
             r = subprocess.run(["node", "--check", "-"], input=t, text=True, capture_output=True)
             self.assertEqual(0, r.returncode, r.stderr[-400:])
 
+    def test_fotos_de_los_estilos(self):
+        """Toda imagen que pide una hoja de estilos existe (faltó la foto de fondo del Panel)."""
+        for f in (RAIZ / "assets/nueva").glob("*.css"):
+            for u in re.findall(r"url\(['\"]?([^)'\"]+)", leer(f)):
+                if not u.startswith(("data:", "#", "http")):
+                    d = (RAIZ / u.lstrip("/")) if u.startswith("/") else f.parent / u
+                    self.assertTrue(Path(str(d).split("?")[0]).exists(), f"{f.name}: {u}")
+
     def test_buscadores(self):
         for f in [NUEVA / "panel/index.html", *(RAIZ.glob("motor/*.html"))]:
             self.assertIn('content="noindex', leer(f))
