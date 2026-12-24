@@ -187,32 +187,32 @@
   "hash": "38823c168042e6d4",
   "metodo": "mac"
  },
- "mf-221005659": {
-  "hash": "638bd8f07c68b96b",
-  "metodo": "mac"
- },
- "mf-221005653": {
-  "hash": "638bd8f07c68b96b",
-  "metodo": "mac"
- },
- "mf-221004411": {
-  "hash": "90d7697acaebd664",
-  "metodo": "mac"
- },
- "mf-221004063": {
-  "hash": "d0ce1cc354f2d4b4",
-  "metodo": "mac"
- },
  "mf-221003257": {
   "hash": "3072884f24f55e41",
   "metodo": "mac"
  },
- "mf-221000357": {
-  "hash": "2a0c7fc5010ac059",
-  "metodo": "mac"
- },
  "mf-220765189": {
   "hash": "b3fb727c30b92427",
+  "metodo": "mac"
+ },
+ "dwa-221005299": {
+  "hash": "558595e52a96758d",
+  "metodo": "mac"
+ },
+ "dwa-221003212": {
+  "hash": "b2069884070f798c",
+  "metodo": "mac"
+ },
+ "dwa-221003192": {
+  "hash": "422520476b671757",
+  "metodo": "mac"
+ },
+ "dwa-220998982": {
+  "hash": "7a7cfc43e34683f8",
+  "metodo": "mac"
+ },
+ "dwa-221005251": {
+  "hash": "558595e52a96758d",
   "metodo": "mac"
  }
 }
