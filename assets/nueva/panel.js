@@ -140,7 +140,7 @@ function pinta(){REG=[];const y=scrollY,sl=$$('.desl').map(d=>d.scrollLeft);let 
  const w=$('.lla .gi');if(w&&!quieto&&nk!==clave){w.style.opacity=0;const o=new IntersectionObserver(L=>{if(!L[0].isIntersecting)return;o.disconnect();w.style.opacity='';w.animate([{transform:'rotate(-560deg)'},{transform:'none'}],{duration:1500,easing:'cubic-bezier(.12,.75,.15,1)'})},{threshold:.3});o.observe(w.closest('.lla'))}
  // deslizar la cabecera cambia de mes
  const z=$('.esc');if(E.z==='panel'&&E.s==='resumen'){let x0,y0;z.ontouchstart=e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY};z.ontouchend=e=>{const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0,i=MES.indexOf(E.p);if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.6||i<0)return;const m=MES[i+(dx<0?1:-1)];if(m){E.p=m;E.mod='';pinta()}}}
- clave=nk}
+ leeNov();clave=nk}
 function buscar(){const T=[...D.stock,...D.cartera,...D.salidas,...D.ventas];Hoja.abre('Buscar un coche','<div class="cu"><label class="busq">'+ic('lupa')+'<input id="bg" type="search" placeholder="Modelo o matrícula"></label><div id="rg"><p>Busca a la vez en stock, cartera y vendidos.</p></div></div>',c=>{const i=$('#bg',c);i.oninput=()=>{const q=nor(i.value).trim();const l=q.length<2?[]:T.filter(x=>q.split(/\s+/).every(p=>nor(x.coche+' '+x.mat).includes(p)));$('#rg',c).innerHTML=q.length<2?'<p>Busca a la vez en stock, cartera y vendidos.</p>':l.slice(0,40).map(x=>fila(x,x.t==='venta'?'fecha':x.t==='stock'?'dias':'venta')).join('')||'<p>Ningún coche con ese texto.</p>'};setTimeout(()=>i.focus(),60)})}
 
 document.addEventListener('click',e=>{const t=e.target.closest('[data-r]');if(t)REG[+t.dataset.r](t)});
