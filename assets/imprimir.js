@@ -3,169 +3,121 @@
    Botón dentro de las calculadoras VWFS y BBVA de cada ficha. Monta una
    hoja A4 (coche + financiación elegida + desglose) con el estado ACTUAL
    de la calculadora y lanza la impresión del navegador.
-   En color (clase rdp-color) pero pensada para que también salga bien en
-   impresora de blanco y negro: rojo = gris oscuro, sin fondos macizos.
+   Mismo estilo que la web (Archivo, nombre enorme detrás del coche recortado) y
+   pensada para impresora en BLANCO Y NEGRO: todo el texto en negro puro (un color
+   se imprime como gris rayado y se lee peor), la importancia se marca con tamaño y
+   grosor, coche sin fondo y ningún bloque macizo. Lo único en color es la foto.
    Depende de calculadora.js (CV2, cv2Calc, cv2GetMantInfo, BBVA, bbvaTarifa…)
    y de las constantes COCHE y ASESOR de la página.
    ══════════════════════════════════════════════════════════════════ */
 
 (function () {
   const CSS = `
-#rd-print-sheet { display: none; }
+#rd-print-sheet { display: none; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 @media print {
   @page { size: A4 portrait; margin: 11mm 12mm; }
   html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; }
   body > *:not(#rd-print-sheet) { display: none !important; }
   #rd-print-sheet { display: block !important; }
 }
-#rd-print-sheet, #rd-print-sheet * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-.rdp { width: 186mm; height: 274mm; overflow: hidden; display: flex; flex-direction: column;
-  font-family: 'Work Sans', Arial, sans-serif; color: #000; font-size: 9pt; line-height: 1.35; background: #fff; }
-.rdp-osw { font-family: 'Oswald', 'Arial Narrow', Arial, sans-serif; }
+.rdp, .rdp * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.rdp { width: 186mm; height: 274mm; overflow: hidden; display: flex; flex-direction: column; background: #fff; color: #000;
+  font-family: 'RD Archivo', Archivo, Arial, sans-serif; font-size: 9pt; font-weight: 450; line-height: 1.3; letter-spacing: 0; text-align: left; text-transform: none; }
+#rd-print-sheet .rdp + .rdp { break-before: page; page-break-before: always; }
+.rdp h2, .rdp h3, .rdp p, .rdp dl, .rdp dd, .rdp ul { margin: 0; padding: 0; }
+.rdp b, .rdp dd { font-weight: 700; }
+.rdp-an { font-family: 'RD Archivo Ancha', 'RD Archivo', Archivo, Arial, sans-serif; font-weight: 850; }
 
-.rdp-head { display: flex; justify-content: space-between; align-items: flex-end;
-  border-bottom: 2.5pt solid #000; padding-bottom: 3mm; }
-.rdp-marca { font-size: 21pt; font-weight: 700; letter-spacing: .5pt; text-transform: uppercase; line-height: 1; }
-.rdp-marca-sub { font-size: 7.5pt; letter-spacing: .6pt; text-transform: uppercase; margin-top: 1.5mm; color: #222; }
-.rdp-doc { text-align: right; }
-.rdp-doc-tit { font-size: 13pt; font-weight: 600; letter-spacing: 1pt; text-transform: uppercase; line-height: 1.1; }
-.rdp-doc-meta { font-size: 8pt; margin-top: 1mm; color: #222; }
+.rdp-head { display: flex; justify-content: space-between; align-items: baseline; gap: 6mm; }
+.rdp-marca { font-size: 15pt; line-height: 1.1; letter-spacing: -.3pt; white-space: nowrap; }
+.rdp-doc { font-size: 8pt; text-align: right; }
+.rdp-doc b { font-size: 10pt; }
 
-.rdp-coche { display: grid; grid-template-columns: 84mm 1fr; gap: 6mm; margin-top: 5mm; }
-.rdp-foto { width: 84mm; height: 54mm; border: 1pt solid #000; overflow: hidden; background: #e6e6e6; }
-.rdp-foto img { width: 100%; height: 100%; object-fit: cover; display: block; filter: grayscale(1) contrast(1.08); }
-.rdp-modelo { font-size: 22pt; font-weight: 700; text-transform: uppercase; line-height: 1.02; }
-.rdp-version { font-size: 9pt; margin-top: 1.2mm; color: #111; }
-.rdp-precio-row { display: flex; align-items: baseline; justify-content: space-between;
-  border-top: 1pt solid #000; border-bottom: 1pt solid #000; margin-top: 3mm; padding: 1.5mm 0; }
-.rdp-precio-lbl { font-size: 8pt; font-weight: 700; letter-spacing: .8pt; text-transform: uppercase; }
-.rdp-precio { font-size: 20pt; font-weight: 700; line-height: 1; }
-.rdp-pf-row .rdp-precio { font-size: 24pt; }
-.rdp-pf-cond { font-size: 6.5pt; line-height: 1.3; color: #333; margin: 1mm 0 1.5mm; }
-.rdp-cont-row .rdp-precio { font-size: 13pt; font-weight: 600; }
-.rdp-cont-row .rdp-precio-lbl { font-weight: 600; }
-.rdp-specs { display: grid; grid-template-columns: 1fr 1fr; column-gap: 4mm; margin-top: 2mm; }
-.rdp-spec { display: flex; justify-content: space-between; gap: 2mm; padding: .9mm 0; border-bottom: .5pt solid #999; font-size: 8.3pt; }
-.rdp-spec b { font-weight: 600; text-align: right; }
-.rdp-spec span { color: #333; white-space: nowrap; }
+/* El coche recortado delante de su nombre, como en la web */
+.rdp-hero { position: relative; height: 72mm; margin-top: 3mm; overflow: hidden; flex: none; }
+.rdp-gig { position: absolute; left: 0; right: 0; top: 0; height: 41mm; display: flex; align-items: flex-start; justify-content: center;
+  color: #d4d4d4; white-space: nowrap; line-height: .84; font-size: 100pt; letter-spacing: -.02em; }
+.rdp-cx { position: absolute; left: 50%; bottom: 0; width: 100mm; margin-left: -50mm; }
+.rdp-cx img { display: block; width: 100%; height: auto; }
+.rdp-cx.rdp-foto { height: 56mm; overflow: hidden; border-radius: 4mm; }
+.rdp-cx.rdp-foto img { height: 100%; object-fit: cover; }
 
-.rdp-sec { margin-top: 4.5mm; }
-.rdp-sec-tit { display: flex; justify-content: space-between; align-items: baseline;
-  border-bottom: 1.5pt solid #000; padding-bottom: 1mm; margin-bottom: 3mm; }
-.rdp-sec-tit h2 { margin: 0; font-size: 12.5pt; font-weight: 600; letter-spacing: 1pt; text-transform: uppercase; }
-.rdp-sec-tit small { font-size: 8.3pt; font-weight: 600; }
+.rdp-tit { display: flex; justify-content: space-between; align-items: flex-end; gap: 6mm; margin-top: 3mm; }
+.rdp-modelo { font-size: 21pt; font-weight: 850; letter-spacing: -.5pt; line-height: 1.1; }
+.rdp-version { font-size: 10pt; margin-top: .5mm; }
+.rdp-pre { display: flex; gap: 7mm; align-items: flex-end; text-align: right; white-space: nowrap; }
+.rdp-pre span { display: block; font-size: 8.5pt; }
+.rdp-pre b { display: block; font-size: 15pt; font-weight: 800; letter-spacing: -.4pt; line-height: 1.1; }
+.rdp-pre .gr b { font-size: 29pt; font-weight: 850; letter-spacing: -1.1pt; line-height: 1; }
+.rdp-cond { font-size: 6.8pt; line-height: 1.32; margin-top: 2mm; }
 
-.rdp-fin { display: grid; grid-template-columns: 70mm 1fr; gap: 6mm; }
-.rdp-cuota { border: 2pt solid #000; background: #ececec; padding: 4mm 4mm 3.5mm; text-align: center; }
-.rdp-cuota-lbl { font-size: 8pt; font-weight: 700; letter-spacing: 1pt; text-transform: uppercase; }
-.rdp-cuota-val { font-size: 36pt; font-weight: 700; line-height: 1.05; margin-top: 1mm; }
-.rdp-cuota-val small { font-size: 13pt; font-weight: 600; }
-.rdp-cuota-sub { font-size: 9pt; font-weight: 600; margin-top: .5mm; }
-.rdp-claves { margin-top: 3mm; border: 1pt solid #000; }
-.rdp-clave { display: flex; justify-content: space-between; padding: 1.6mm 3mm; border-bottom: .5pt solid #999; font-size: 9pt; }
-.rdp-clave:last-child { border-bottom: 0; }
-.rdp-clave b { font-weight: 700; }
-.rdp-clave.fuerte { background: #000; color: #fff; }
+.rdp-sec { margin-top: 5mm; }
+.rdp-sec-tit { display: flex; justify-content: space-between; align-items: baseline; gap: 4mm; border-bottom: 1.2pt solid #000; padding-bottom: 1mm; margin-bottom: 1.4mm; }
+.rdp-sec-tit h2 { font-size: 12.5pt; font-weight: 800; letter-spacing: -.25pt; line-height: 1.2; }
+.rdp-sec-tit small { font-size: 8.5pt; }
+.rdp-cols2 { display: grid; grid-template-columns: 1fr 1fr; column-gap: 8mm; }
+.rdp-cols2 > .rdp-sec { margin-top: 0; }
 
-.rdp-tabla { width: 100%; border-collapse: collapse; font-size: 9pt; }
-.rdp-tabla td { padding: 1.55mm 0; border-bottom: .5pt solid #999; }
-.rdp-tabla td:last-child { text-align: right; font-weight: 600; white-space: nowrap; padding-left: 3mm; }
-.rdp-tabla tr.sep td { border-bottom: 1pt solid #000; }
-.rdp-tabla tr.total td { border-top: 1.5pt solid #000; border-bottom: 0; font-weight: 700; font-size: 10.5pt; padding-top: 2.2mm; }
+/* Datos: etiqueta y valor, con rayas finas negras (las grises salen punteadas) */
+.rdp-hero.rdp-sinfoto { height: auto; } .rdp-sinfoto .rdp-cx { display: none; } .rdp-sinfoto .rdp-gig { position: static; height: auto; }
+.rdp-tiles { display: grid; grid-template-columns: repeat(4, 1fr); column-gap: 5mm; row-gap: 2.4mm; padding-top: .8mm; }
+.rdp-tile span { display: block; font-size: 8pt; }
+.rdp-tile b { display: block; font-size: 10.5pt; line-height: 1.2; }
+.rdp-tile.an2 { grid-column: span 2; }
+.rdp-dl div { display: flex; justify-content: space-between; gap: 3mm; padding: .95mm 0; border-bottom: .35pt solid #000; font-size: 9pt; }
+.rdp-dl div:last-child { border-bottom: 0; }
+.rdp-dl dt { white-space: nowrap; }
+.rdp-dl dd { text-align: right; }
+
+/* Financiación: la cuota manda */
+.rdp-sim { display: grid; grid-template-columns: 92mm 1fr; column-gap: 7mm; align-items: end; margin-top: 3mm; }
+.rdp-sim .rdp-hero { height: 58mm; margin: 0; }
+.rdp-sim .rdp-gig { height: 26mm; }
+.rdp-sim .rdp-cx { width: 86mm; margin-left: -43mm; }
+.rdp-sim .rdp-cx.rdp-foto { height: 50mm; }
+.rdp-sim .rdp-pre { justify-content: space-between; text-align: left; margin-top: 4mm; }
+.rdp-sim .rdp-pre .gr b { font-size: 25pt; }
+.rdp-cuota { margin-top: 5mm; border: 2pt solid #000; border-radius: 5mm; padding: 4mm 6mm; display: grid; grid-template-columns: 1fr 66mm; column-gap: 8mm; align-items: center; }
+.rdp-cuota-lbl { font-size: 10pt; font-weight: 700; }
+.rdp-cuota-val { font-size: 47pt; letter-spacing: -2pt; line-height: 1.02; white-space: nowrap; }
+.rdp-cuota-val small { font-family: 'RD Archivo', Archivo, Arial, sans-serif; font-size: 14pt; font-weight: 800; letter-spacing: -.3pt; }
+.rdp-cuota-sub { font-size: 9.5pt; margin-top: .5mm; }
+.rdp-cuota .rdp-dl div { font-size: 11pt; padding: 1.3mm 0; }
 
 .rdp-equip { flex: 1; min-height: 0; overflow: hidden; }
-.rdp-equip ul { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 6mm; }
-.rdp-equip li { break-inside: avoid; position: relative; padding: 0 0 1.3mm 3.2mm; font-size: 8.2pt; line-height: 1.3; }
-.rdp-equip li::before { content: ''; position: absolute; left: 0; top: 1.3mm; width: 1.5mm; height: 1.5mm; background: #000; }
-
-.rdp-legal { margin-top: 2mm; font-size: 6.6pt; line-height: 1.4; color: #222; text-align: justify; }
-.rdp-pie { margin-top: 4mm; display: grid; grid-template-columns: 1fr; align-items: end;
-  border-top: 2.5pt solid #000; padding-top: 3mm; }
-.rdp-asesor-lbl { font-size: 7pt; font-weight: 700; letter-spacing: .8pt; text-transform: uppercase; color: #333; }
-.rdp-asesor-nom { font-size: 13pt; font-weight: 600; line-height: 1.15; }
-.rdp-asesor-tel { font-size: 11pt; font-weight: 700; }
-.rdp-aviso { margin-top: 2.5mm; font-size: 6.8pt; text-align: center; color: #222; }
-/* ── Versión EN COLOR (clase rdp-color), usada en TODO: imprimir, PDF y enlace al
-   cliente. Pensada para que también salga bien en impresora en blanco y negro:
-   el rojo #C8232B se imprime como gris oscuro legible, la cuota va en recuadro
-   blanco con borde rojo (sin fondos macizos) y los fondos claros quedan casi blancos. ── */
-.rdp-color { color: #14110f; }
-.rdp-color .rdp-head { border-bottom: 3pt solid #C8232B; }
-.rdp-color .rdp-doc-tit { color: #C8232B; }
-.rdp-color .rdp-marca-sub, .rdp-color .rdp-doc-meta, .rdp-color .rdp-spec span,
-.rdp-color .rdp-legal, .rdp-color .rdp-aviso, .rdp-color .rdp-asesor-lbl { color: #5d5650; }
-.rdp-color .rdp-foto { border: 0; border-radius: 2.5mm; background: #f2f1ed; }
-.rdp-color .rdp-foto img { filter: none; }
-.rdp-color .rdp-precio-row { border-top-color: #14110f; border-bottom-color: #14110f; }
-.rdp-color .rdp-precio { color: #C8232B; }
-.rdp-color .rdp-spec, .rdp-color .rdp-tabla td, .rdp-color .rdp-clave, .rdp-color .rdp-dl div { border-bottom-color: #cbc5bc; }
-.rdp-color .rdp-sec-tit { border-bottom-color: #C8232B; }
-/* Cuota: fondo blanco + borde rojo (sin bloques macizos que carguen la impresora B/N) */
-.rdp-color .rdp-cuota { background: #fff; border: 2.5pt solid #C8232B; border-radius: 2.5mm; color: #14110f; }
-.rdp-color .rdp-cuota-lbl { color: #C8232B; }
-.rdp-color .rdp-cuota-val { color: #14110f; }
-.rdp-color .rdp-cuota-sub { color: #5d5650; }
-.rdp-color .rdp-claves { border: 1pt solid #cbc5bc; border-radius: 2mm; overflow: hidden; }
-.rdp-color .rdp-clave.fuerte { background: #fbeceb; color: #C8232B; border-top: 1pt solid #C8232B; }
-.rdp-color .rdp-tabla tr.sep td { border-bottom-color: #14110f; }
-.rdp-color .rdp-tabla tr.total td { border-top-color: #C8232B; color: #C8232B; }
-.rdp-color .rdp-equip li::before, .rdp-color .rdp-grupo li::before { background: #C8232B; }
-.rdp-color .rdp-grupo h3 { border-bottom-color: #C8232B; }
-.rdp-color .rdp-tiles { border: 1pt solid #cbc5bc; border-radius: 2mm; overflow: hidden; }
-.rdp-color .rdp-tile { background: #f7f6f3; border-color: #cbc5bc; }
-.rdp-color .rdp-tile span { color: #C8232B; }
-.rdp-color .rdp-pie { border-top: 3pt solid #C8232B; }
-.rdp-color .rdp-asesor-tel { color: #C8232B; }
-/* ── Reverso (cara 2): datos técnicos completos + todo el equipamiento ── */
-#rd-print-sheet .rdp + .rdp { break-before: page; page-break-before: always; }
-.rdp-rev-head { display: flex; justify-content: space-between; align-items: baseline; gap: 4mm;
-  border-bottom: 3pt solid #C8232B; padding-bottom: 2mm; font-size: 8.3pt; color: #14110f; }
-.rdp-rev-head .rdp-rev-marca { font-size: 13pt; font-weight: 700; text-transform: uppercase; margin-right: 2mm; }
-.rdp-rev-head .rdp-rev-pag { color: #5d5650; white-space: nowrap; }
-.rdp-rev-datos { display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 5mm; margin: 0; }
-.rdp-rev-datos div { display: flex; justify-content: space-between; gap: 2mm; padding: .7mm 0; border-bottom: .5pt solid #cbc5bc; font-size: 7.8pt; }
-.rdp-rev-datos dt { color: #5d5650; }
-.rdp-rev-datos dd { margin: 0; font-weight: 600; text-align: right; }
-.rdp-reverso .rdp-sec { margin-top: 3.5mm; }
-.rdp-reverso .rdp-equip { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-.rdp-reverso .rdp-grupos { flex: 1; min-height: 0; overflow: hidden; columns: 3; column-gap: 5mm; column-fill: auto; }
-.rdp-reverso .rdp-grupo { margin-bottom: 1.6mm; }
-/* sin multicolumna anidada (la lista dentro de las 3 columnas): dejaba columnas medio vacías */
-.rdp-reverso .rdp-grupo ul { columns: auto; }
-.rdp-ficha:not(.rdp-reverso) .rdp-grupo { break-inside: avoid; }
-.rdp-reverso .rdp-grupo li { font-size: 7pt; line-height: 1.2; padding-bottom: .55mm; }
-.rdp-reverso .rdp-grupo li::before { top: .9mm; width: 1.1mm; height: 1.1mm; }
-.rdp-reverso .rdp-grupo h3 { font-size: 7.4pt; margin-bottom: .8mm; }
-.rdp-reverso .rdp-grupo-extra h3 { color: #C8232B; }
-.rdp-reverso .rdp-aviso { margin-top: 2mm; }
-.rdp-mas { font-weight: 600; color: #5d5650; }
-/* ── Hoja "Imprimir ficha · A4" (características del coche) ── */
-.rdp-ficha .rdp-coche { grid-template-columns: 92mm 1fr; }
-.rdp-ficha .rdp-foto { width: 92mm; height: 60mm; }
-.rdp-tiles { display: grid; grid-template-columns: repeat(4, 1fr); border: 1pt solid #000; }
-.rdp-tile { padding: 2mm 2.5mm; border-right: .5pt solid #999; border-bottom: .5pt solid #999; min-height: 12mm; }
-.rdp-tile:nth-child(4n) { border-right: 0; }
-.rdp-tile span { display: block; font-size: 6.8pt; font-weight: 700; letter-spacing: .6pt; text-transform: uppercase; color: #333; }
-.rdp-tile b { display: block; font-size: 9.2pt; font-weight: 600; margin-top: .6mm; line-height: 1.2; }
-.rdp-cols2 { display: grid; grid-template-columns: 1fr 1fr; column-gap: 6mm; }
-.rdp-dl { margin: 0; }
-.rdp-dl div { display: flex; justify-content: space-between; gap: 3mm; padding: .9mm 0; border-bottom: .5pt solid #999; font-size: 8.3pt; }
-.rdp-dl dt { color: #333; }
-.rdp-dl dd { margin: 0; font-weight: 600; text-align: right; }
+.rdp-equip ul { list-style: none; }
+.rdp-equip > ul { columns: 2; column-gap: 8mm; }
+.rdp-equip li { break-inside: avoid; position: relative; padding: 0 0 1mm 3.2mm; font-size: 8.8pt; line-height: 1.25; }
+.rdp-equip li::before { content: ''; position: absolute; left: 0; top: 1.35mm; width: 1.2mm; height: 1.2mm; border-radius: 50%; background: #000; }
 .rdp-equip-ficha { display: flex; flex-direction: column; }
-.rdp-grupos { flex: 1; min-height: 0; overflow: hidden; columns: 3; column-gap: 5mm; }
-.rdp-grupo { margin-bottom: 2.5mm; }
-.rdp-grupo h3 { break-after: avoid; }
-.rdp-grupo h3 { margin: 0 0 1.2mm; font-size: 8pt; font-weight: 700; letter-spacing: .7pt; text-transform: uppercase;
-  border-bottom: .5pt solid #000; padding-bottom: .6mm; }
-.rdp-grupo ul { list-style: none; margin: 0; padding: 0; columns: 1; }
-.rdp-grupo li { position: relative; padding: 0 0 1mm 3.2mm; font-size: 8pt; line-height: 1.28; break-inside: avoid; }
-.rdp-grupo li::before { content: ''; position: absolute; left: 0; top: 1.2mm; width: 1.5mm; height: 1.5mm; background: #000; }
-.rdp-chips { display: flex; gap: 6mm; font-size: 8.3pt; margin-bottom: 2.5mm; }
-.rdp-chips b { font-weight: 700; }
-.rdp-pie-contacto { display: grid; grid-template-columns: 1.1fr 1.4fr; gap: 6mm; align-items: end; }
-.rdp-contacto { font-size: 8.6pt; line-height: 1.45; text-align: right; }
-.rdp-contacto b { font-weight: 700; }
+.rdp-chips { display: flex; gap: 7mm; font-size: 8.8pt; margin-bottom: 1.6mm; }
+.rdp-grupos { flex: 1; min-height: 0; overflow: hidden; columns: 3; column-gap: 6mm; }
+.rdp-grupo { margin-bottom: 2.2mm; }
+.rdp-grupo h3 { break-after: avoid; font-size: 9pt; font-weight: 800; line-height: 1.25; margin-bottom: .7mm; }
+.rdp-ficha:not(.rdp-reverso) .rdp-grupo { break-inside: avoid; }
+.rdp-ficha .rdp-equip li { font-size: 8.4pt; padding-bottom: .8mm; }
+.rdp-ficha .rdp-equip li::before { top: 1.2mm; }
+
+.rdp-legal { margin-top: 2mm; font-size: 6.8pt; line-height: 1.35; }
+.rdp-pie { margin-top: 4mm; border-top: 1.2pt solid #000; padding-top: 2.5mm; display: flex; justify-content: space-between; align-items: flex-end; gap: 6mm; }
+.rdp-asesor-nom { font-size: 10pt; }
+.rdp-asesor-tel { font-size: 18pt; letter-spacing: -.4pt; line-height: 1.15; white-space: nowrap; }
+.rdp-contacto { font-size: 8.8pt; line-height: 1.4; text-align: right; }
+.rdp-aviso { margin-top: 2mm; font-size: 7pt; }
+
+/* ── Reverso (cara 2): datos técnicos completos + todo el equipamiento ── */
+.rdp-reverso .rdp-head { font-size: 8.8pt; }
+.rdp-reverso .rdp-marca { font-size: 12pt; }
+.rdp-reverso .rdp-sec { margin-top: 4mm; }
+.rdp-rev-datos { columns: 3; column-gap: 6mm; }
+.rdp-rev-datos div { break-inside: avoid; display: flex; justify-content: space-between; gap: 2mm; padding: .7mm 0; border-bottom: .35pt solid #000; font-size: 8pt; }
+.rdp-rev-datos dt { white-space: nowrap; }
+.rdp-rev-datos dd { text-align: right; }
+.rdp-reverso .rdp-equip { display: flex; flex-direction: column; }
+.rdp-reverso .rdp-grupos { column-fill: balance; }
+.rdp-reverso .rdp-equip li { font-size: 7.6pt; line-height: 1.2; padding: 0 0 .6mm 2.6mm; }
+.rdp-reverso .rdp-equip li::before { top: 1mm; width: 1mm; height: 1mm; }
+.rdp-reverso .rdp-grupo h3 { font-size: 8.4pt; }
 `;
 
   const esc = s => String(s == null ? '' : s)
@@ -179,7 +131,7 @@
   // Los extras de DWA son frases largas ("Sistema de aviso de carril, con asistencia…"):
   // en papel basta el nombre principal, lo que va antes de la primera coma / "con" / paréntesis.
   const nombreCorto = s => {
-    const corte = String(s).split(/,|\s\(|\s[Cc]on\s|\s[Ww]ith\s|\s[Mm]it\s/)[0].trim();
+    const corte = String(s).split(/,(?!\d)|\s\(|\s[Cc]on\s|\s[Ww]ith\s|\s[Mm]it\s/)[0].trim();
     return recorta(corte.length >= 12 ? corte : String(s), 70);
   };
 
@@ -251,13 +203,11 @@
     '/ mes': ['/ month', '/ Monat'],
     'de': ['of', 'von'], 'resto en la ficha online': ['see the online listing for the rest', 'Rest im Online-Datenblatt'], '€/mes': ['€/month', '€/Monat'], 'km/año': ['km/year', 'km/Jahr'],
   };
-  // Precio financiando en la hoja impresa (solo si el coche tiene descuento por financiar; si no, un único precio)
-  const pfFila = (c, contadoTxt) => {
-    const pf = c && c.pf; if (!pf) return '';
+  // Precio financiando en la hoja impresa : condiciones que lo acompañan
+  const condHTML = pf => {
     const m = n => Math.round(n).toLocaleString('es-ES', { useGrouping: true }).replace(/,/g, '.');
     const cond = L('Capital mínimo a financiar') + ' ' + m(pf.cap_min || 0) + ' €' + (pf.perm ? ' · ' + L('permanencia mínima') + ' ' + pf.perm + ' ' + L('meses') : '') + ' · ' + (pf.producto || '') + ' ' + (pf.plazos || '') + ' · TIN ' + String(pf.tin).replace('.', ',') + ' %' + (pf.origen === 'oficial' && pf.cuota ? ' · ' + L('cuota') + ' ' + String(pf.cuota).replace('.', ',') + ' € × ' + pf.meses + ' · TAE ' + String(pf.tae).replace('.', ',') + ' %' : '') + ' · ' + L('comisión de apertura') + ' 2,99 %';
-    return `<div class="rdp-precio-row rdp-pf-row"><span class="rdp-precio-lbl">${esc(L('Precio financiando'))}</span><span class="rdp-precio rdp-osw">${m(pf.pf)} €</span></div>
-      <div class="rdp-pf-cond">${esc(L('Bonificación de'))} ${esc(pf.financiera)}: ${m(pf.bonif)} € (${esc(L('IVA incluido'))}). ${esc(cond)}. ${esc(L('Particulares y autónomos que financien con ella, según condiciones contractuales. Seguro de protección opcional.'))}</div>`;
+    return `<div class="rdp-cond">${esc(L('Bonificación de'))} ${esc(pf.financiera)}: ${m(pf.bonif)} € (${esc(L('IVA incluido'))}). ${esc(cond)}. ${esc(L('Particulares y autónomos que financien con ella, según condiciones contractuales. Seguro de protección opcional.'))}</div>`;
   };
   const L = s => {
     const l = idioma();
@@ -281,10 +231,10 @@
   // Valores básicos del anuncio (combustible, cambio) que no siempre están en la ficha técnica
   const BASICOS = {
     'Gasolina': ['Petrol', 'Benzin'], 'Diésel': ['Diesel', 'Diesel'], 'Diesel': ['Diesel', 'Diesel'],
-    'Híbrido': ['Hybrid', 'Hybrid'], 'Híbrido enchufable': ['Plug-in hybrid', 'Plug-in-Hybrid'],
+    'Microhíbrido': ['Mild hybrid', 'Mild-Hybrid'], 'Híbrido': ['Hybrid', 'Hybrid'], 'Híbrido enchufable': ['Plug-in hybrid', 'Plug-in-Hybrid'],
     'Eléctrico': ['Electric', 'Elektro'], 'Automático': ['Automatic', 'Automatik'], 'Manual': ['Manual', 'Schaltgetriebe'],
   };
-  const trFicha = (s, tr) => { const p = (tr || {})[s] || BASICOS[s]; return p ? tri(s, p[0], p[1]) : s; };
+  const trFicha = (s, tr) => { if (s === 'Mild Hybrid') s = 'Microhíbrido'; if (s === 'Automatico') s = 'Automático'; const p = (tr || {})[s] || BASICOS[s]; return p ? tri(s, p[0], p[1]) : s; };
 
   function fechaImpresion() {
     const loc = { es: 'es-ES', en: 'en-GB', de: 'de-DE' }[idioma()];
@@ -293,6 +243,26 @@
     const hora = d.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' });
     return fecha + ' · ' + hora;
   }
+
+  // Letra de la web. La ancha lleva nombre propio porque html2canvas (el PDF) no entiende «font-stretch».
+  let fuentes = null;
+  function cargarFuentes() {
+    if (fuentes) return fuentes;
+    const G = 'https://fonts.googleapis.com/css2?display=swap&family=Archivo:';
+    const pide = (q, nombre) => fetch(G + q).then(r => (r.ok ? r.text() : Promise.reject(r.status)))
+      .then(t => t.replace(/font-family:\s*'Archivo'/g, "font-family: '" + nombre + "'").replace(/font-stretch:[^;]+;/g, ''));
+    fuentes = Promise.all([pide('wght@400..900', 'RD Archivo'), pide('wdth,wght@125,850', 'RD Archivo Ancha')]).then(css => {
+      const st = document.createElement('style');
+      st.textContent = css.join('\n');
+      document.head.appendChild(st);
+      return Promise.all(['450 12px "RD Archivo"', '800 12px "RD Archivo"', '850 40px "RD Archivo Ancha"'].map(f => document.fonts.load(f, 'Aéñ€0')));
+    }).catch(() => { fuentes = null; });   // sin conexión: sale con Arial
+    return Promise.race([fuentes, new Promise(ok => setTimeout(ok, 4000))]);
+  }
+  // Espera a las fotos; si un coche no tiene recorte, el <img> cambia solo a la foto normal
+  const cargarFotos = el => Promise.race([
+    Promise.all(Array.from(el.querySelectorAll('img')).map(i => (i.complete && i.naturalWidth) ? null : new Promise(ok => i.addEventListener('load', ok)))),
+    new Promise(ok => setTimeout(ok, 4000))]);
 
   function asegurarEstilos() {
     if (document.getElementById('rd-print-css')) return;
@@ -333,7 +303,7 @@
       cuota: cuotaTotal,
       cuotaLbl: mant.mensual > 0 ? L('Cuota mensual (incl. mantenimiento)') : L('Cuota mensual'),
       cuotaSub: CV2.meses + ' ' + L('cuotas') + (mant.mensual > 0 ? ' · ' + L('financiación') + ' ' + eur2(res.cuota) : ''),
-      claves, filas, legal,
+      claves, filas, legal, bonif: res.bonif,
     };
   }
 
@@ -400,34 +370,37 @@
     const c = coche();
     return `
   <div class="rdp-head">
-    <div>
-      <div class="rdp-marca rdp-osw">Automóviles Rueda</div>
-      <div class="rdp-marca-sub">${esc(L('Concesionario oficial SEAT · CUPRA · Das WeltAuto'))}</div>
-    </div>
-    <div class="rdp-doc">
-      <div class="rdp-doc-tit rdp-osw">${esc(L(titulo))}</div>
-      <div class="rdp-doc-meta">${esc(L('Fecha de impresión'))}: <b>${esc(fechaImpresion())}</b>${c.id ? ' · Ref. ' + esc(c.id) : ''}</div>
-    </div>
+    <div class="rdp-marca rdp-an">Automóviles Rueda</div>
+    <div class="rdp-doc"><b>${esc(L(titulo))}</b><br>${esc(fechaImpresion())}${c.id ? ', ref. ' + esc(String(c.id).replace(/^\D+/, '')) : ''}</div>
   </div>`;
   }
 
+  function heroHTML() {
+    const c = coche();
+    const foto = (c.fotos || [])[0] || '';
+    const nombre = String(c.modelo || '').replace('Leon', 'León').replace(/^\S+\s+/, '');
+    return `<div class="rdp-hero"><div class="rdp-gig rdp-an"><span>${esc(nombre)}</span></div>
+    ${c.id ? `<div class="rdp-cx"><img src="/web_fotos/nueva/${esc(c.id)}_v.webp" data-foto="${esc(foto)}" alt="" onerror="if(this.dataset.foto){this.parentNode.classList.add('rdp-foto');this.src=this.dataset.foto;this.dataset.foto=''}else{this.onerror=null;this.closest('.rdp-hero').classList.add('rdp-sinfoto')}"></div>` : ''}</div>`;
+  }
+  const modeloHTML = () => {
+    const c = coche();
+    return `<div><div class="rdp-modelo">${esc(String(c.modelo || '').replace('Leon', 'León'))}</div><div class="rdp-version">${esc(tri(c.version, c.version_en, c.version_de))}</div></div>`;
+  };
+  // Los dos precios como en la web: grande el de financiando, pequeño el de contado
+  const preciosHTML = (contado, pf) => `<div class="rdp-pre">${pf
+    ? `<div class="gr"><span>${esc(L('Precio financiando'))}</span><b>${eur(pf.pf)}</b></div><div><span>${esc(L('Precio al contado'))}</span><b>${esc(contado)}</b></div>`
+    : `<div class="gr"><span>${esc(L('Precio'))}</span><b>${esc(contado)}</b></div>`}</div>`;
+  const listaHTML = filas => `<dl class="rdp-dl">${filas.map(([l, v]) => `<div><dt>${esc(l)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`;
+
   function pieHTML(aviso) {
     const a = asesor();
-    const lineas = [
-      a.email ? esc(a.email) : '',
-      a.direccion ? esc(a.direccion) : '',
-      a.web ? esc(a.web) : '',
-    ].filter(Boolean).join('<br>');
     return `
   <div class="rdp-pie">
-    <div class="rdp-pie-contacto">
-      <div>
-        <div class="rdp-asesor-lbl">${esc(L('Tu asesor comercial'))}</div>
-        <div class="rdp-asesor-nom rdp-osw">${esc(a.nombre || a.nombreCorto || '')}</div>
-        <div class="rdp-asesor-tel">${esc(a.telefonoDisplay || '')}</div>
-      </div>
-      <div class="rdp-contacto">${lineas}</div>
+    <div>
+      <div class="rdp-asesor-nom">${esc(L('Tu asesor comercial'))}, <b>${esc(a.nombre || a.nombreCorto || '')}</b></div>
+      <div class="rdp-asesor-tel rdp-an">${esc(a.telefonoDisplay || '')}</div>
     </div>
+    <div class="rdp-contacto">${[a.email, a.direccion, a.web].filter(Boolean).map(x => esc(String(x).replace(' · ', ', '))).join('<br>')}</div>
   </div>
   <div class="rdp-aviso">${esc(L(aviso))}</div>`;
   }
@@ -437,15 +410,13 @@
     const c = coche();
     const ex = c.imprimir || {};
     const tr = ex.tr || {};
-    const foto = (c.fotos || [])[0];
-
     const specs = [
-      ['Combustible', trFicha(c.combustible, tr)], ['Kilómetros', c.km ? c.km + ' km' : ''],
+      ['Combustible', trFicha(c.combustible, tr)], ['Kilómetros', c.km ? String(c.km).replace(/\s*km\s*$/i, '') + ' km' : ''],
       ['Matriculación', c.fecha], ['Cambio', trFicha(c.cambio, tr)],
       ['Potencia', trFicha(ex.potencia, tr)], ['Color', trFicha(ex.pintura, tr) || tri(c.color, c.color_en, c.color_de)],
       ['Consumo', trFicha(ex.consumo, tr)], ['Tracción', trFicha(ex.traccion, tr)],
       ['Autonomía eléctrica', trFicha(ex.autonomia, tr)], ['Garantía', trFicha(ex.garantia, tr)],
-    ].filter(([, v]) => v).slice(0, 10);
+    ].filter(([, v]) => v).slice(0, 9);
 
     let equip = (ex.extras && ex.extras.length)
       ? ex.extras.map(e => trFicha(e, tr))
@@ -453,48 +424,37 @@
     equip = equip.filter(e => !/^velocidad m[aá]xima/i.test(e)).slice(0, 14).map(nombreCorto);
     const legalPrefijo = idioma() === 'es' ? '' : L('Texto legal de la entidad (versión vinculante en español):') + ' ';
 
+    // «Precio financiando» solo si la campaña elegida lleva ese descuento: la cuota sale de ahí
+    const pf = fin.bonif > 0 ? Object.assign({}, c.pf, { pf: (CV2.precio || 0) - fin.bonif }) : null;
+    const cond = pf && c.pf && c.pf.bonif === fin.bonif;
+    // Lo que ya está en el recuadro de la cuota no se repite en el desglose
+    const dicho = fin.claves.map(k => k[1]);
+    const desglose = fin.filas.filter(([l, v]) => !(dicho.includes(v) && l !== L('Entrada inicial')) && !(fin.esBanco && l === L('Cuota mensual')));
     return `
-<div class="rdp rdp-color">
+<div class="rdp">
   ${cabeceraHTML('Simulación de financiación')}
-
-  <div class="rdp-coche">
-    <div class="rdp-foto">${foto ? `<img src="${esc(foto)}" alt="">` : ''}</div>
-    <div>
-      <div class="rdp-modelo rdp-osw">${esc(c.modelo)}</div>
-      <div class="rdp-version">${esc(tri(c.version, c.version_en, c.version_de))}</div>
-      ${fin.esBanco ? '' : pfFila(c)}
-      <div class="rdp-precio-row${c.pf && !fin.esBanco ? ' rdp-cont-row' : ''}">
-        <span class="rdp-precio-lbl">${esc(L(c.pf && !fin.esBanco ? 'Precio al contado' : 'Precio'))}</span>
-        <span class="rdp-precio rdp-osw">${eur(CV2.precio || 0)}</span>
-      </div>
-      <div class="rdp-specs">
-        ${specs.map(([l, v]) => `<div class="rdp-spec"><span>${esc(L(l))}</span><b>${esc(v)}</b></div>`).join('')}
-      </div>
-    </div>
+  <div class="rdp-sim">
+    ${heroHTML()}
+    <div>${modeloHTML()}${preciosHTML(eur(CV2.precio || 0), pf)}${cond ? condHTML(c.pf) : ''}</div>
   </div>
 
-  <div class="rdp-sec">
-    <div class="rdp-sec-tit"><h2 class="rdp-osw">${esc(L('Financiación elegida'))}</h2><small>${esc(fin.entidad)} · ${esc(fin.detalle)}</small></div>
-    <div class="rdp-fin">
-      <div>
-        <div class="rdp-cuota">
-          <div class="rdp-cuota-lbl">${esc(fin.cuotaLbl)}</div>
-          <div class="rdp-cuota-val rdp-osw">${eur2(fin.cuota).replace(' €', '')}<small> ${esc(L('€/mes'))}</small></div>
-          <div class="rdp-cuota-sub">${esc(fin.cuotaSub)}</div>
-        </div>
-        <div class="rdp-claves">
-          ${fin.claves.map(([l, v, cls]) => `<div class="rdp-clave ${cls || ''}"><span>${esc(l)}</span><b>${esc(v)}</b></div>`).join('')}
-        </div>
-      </div>
-      <table class="rdp-tabla">
-        ${fin.filas.map(([l, v, cls]) => `<tr class="${cls || ''}"><td>${esc(l)}</td><td>${esc(v)}</td></tr>`).join('')}
-      </table>
+  <div class="rdp-cuota">
+    <div>
+      <div class="rdp-cuota-lbl">${esc(fin.cuotaLbl)}</div>
+      <div class="rdp-cuota-val rdp-an">${eur2(fin.cuota).replace(' €', '')}<small> ${esc(L('€/mes'))}</small></div>
+      <div class="rdp-cuota-sub">${esc(fin.esBanco ? fin.entidad.replace(' · ', ', ') : 'Volkswagen Financial Services, ' + fin.detalle.split(' · ')[0].replace(/^Fin/, 'fin'))}</div>
     </div>
+    ${listaHTML(fin.claves)}
+  </div>
+
+  <div class="rdp-sec rdp-cols2">
+    <div><div class="rdp-sec-tit"><h2>${esc(L('Financiación elegida'))}</h2></div>${listaHTML(desglose)}</div>
+    <div><div class="rdp-sec-tit"><h2>${esc(L('Características principales'))}</h2></div>${listaHTML(specs.map(([l, v]) => [L(l), v]))}</div>
   </div>
 
   ${equip.length ? `
   <div class="rdp-sec rdp-equip">
-    <div class="rdp-sec-tit"><h2 class="rdp-osw">${esc(L('Equipamiento destacado'))}</h2></div>
+    <div class="rdp-sec-tit"><h2>${esc(L('Equipamiento destacado'))}</h2><small class="rdp-mas"></small></div>
     <ul>${equip.map(e => `<li>${esc(e)}</li>`).join('')}</ul>
   </div>` : '<div style="flex:1"></div>'}
 
@@ -532,8 +492,8 @@
       items.map(e => `<li>${esc(recorta(trFicha(e, tr), 115))}</li>`).join('')}</ul></div>`;
     const extras = ex.grupos || {};
     const serie = ex.serie || {};
-    let equipHTML = Object.keys(extras).map(g => grupoHTML(L('Extra') + ' · ' + nombreGrupo(g), extras[g], 'rdp-grupo-extra')).join('')
-      + Object.keys(serie).map(g => grupoHTML(L('De serie') + ' · ' + nombreGrupo(g), serie[g])).join('');
+    let equipHTML = Object.keys(extras).map(g => grupoHTML(L('Extra') + ': ' + nombreGrupo(g), extras[g], 'rdp-grupo-extra')).join('')
+      + Object.keys(serie).map(g => grupoHTML(L('De serie') + ': ' + nombreGrupo(g), serie[g])).join('');
     if (!equipHTML) {
       const lista = equipamientoCoche(c).filter(e => !/^velocidad m[aá]xima/i.test(e));
       if (lista.length) equipHTML = grupoHTML(L('Equipamiento'), lista);
@@ -541,17 +501,17 @@
     if (!datosHTML && !equipHTML) return '';
 
     return `
-<div class="rdp rdp-color rdp-reverso">
-  <div class="rdp-rev-head">
-    <div><span class="rdp-osw rdp-rev-marca">Automóviles Rueda</span><b>${esc(c.modelo)}</b> · ${esc(tri(c.version, c.version_en, c.version_de))}</div>
-    <div class="rdp-rev-pag">${c.id ? 'Ref. ' + esc(c.id) + ' · ' : ''}${esc(L('Página'))} 2/2</div>
+<div class="rdp rdp-reverso">
+  <div class="rdp-head">
+    <div class="rdp-marca rdp-an">Automóviles Rueda</div>
+    <div class="rdp-doc" style="font-size:9pt"><b>${esc(String(c.modelo || '').replace('Leon', 'León'))}</b> ${esc(tri(c.version, c.version_en, c.version_de))}</div>
   </div>
   ${datosHTML ? `<div class="rdp-sec">
-    <div class="rdp-sec-tit"><h2 class="rdp-osw">${esc(L('Datos técnicos'))}</h2></div>
+    <div class="rdp-sec-tit"><h2>${esc(L('Datos técnicos'))}</h2></div>
     <dl class="rdp-rev-datos">${datosHTML}</dl>
   </div>` : ''}
   ${equipHTML ? `<div class="rdp-sec rdp-equip">
-    <div class="rdp-sec-tit"><h2 class="rdp-osw">${esc(L('Equipamiento completo'))}</h2><small class="rdp-mas"></small></div>
+    <div class="rdp-sec-tit"><h2>${esc(L('Equipamiento completo'))}</h2><small class="rdp-mas"></small></div>
     <div class="rdp-grupos">${equipHTML}</div>
   </div>` : '<div style="flex:1"></div>'}
   <div class="rdp-aviso">${esc(L('Ficha informativa sin valor contractual. Precio, disponibilidad y equipamiento sujetos a cambios; consulta con tu asesor.'))}</div>
@@ -560,10 +520,7 @@
 
   // Si hay reverso, la sección de equipamiento de la cara 1 avisa de que sigue detrás
   const conDorso = (frente, reverso) => reverso
-    ? frente.replace('<small class="rdp-mas"></small>', `<small class="rdp-mas">${esc(L('Completo al dorso ›'))}</small>`)
-            .replace(`<h2 class="rdp-osw">${esc(L('Equipamiento destacado'))}</h2></div>`,
-                     `<h2 class="rdp-osw">${esc(L('Equipamiento destacado'))}</h2><small class="rdp-mas">${esc(L('Completo al dorso ›'))}</small></div>`)
-      + reverso
+    ? frente.replace('<small class="rdp-mas"></small>', `<small class="rdp-mas">${esc(L('Completo al dorso ›').replace(' ›', ''))}</small>`) + reverso
     : frente;
 
   function equipamientoCoche(c) {
@@ -582,7 +539,6 @@
     const gen = ex.gen || {};
     const dims = ex.dims || {};
     const etq = ex.etq || {};
-    const foto = (c.fotos || [])[0];
     const lab = (clave, es) => { const e = etq[clave]; return e ? tri(e[0], e[1], e[2]) : L(es); };
     const precioTxt = c.vendido ? '' : (c.precio ? c.precio + ' €' : '');
 
@@ -597,8 +553,8 @@
     const ordenTiles = ['matriculacion', 'km', 'combustible', 'potencia', 'cambio', 'traccion',
       'puertas', 'plazas', 'color', 'carroceria', 'maletero', 'garantia'];
     const tiles = ordenTiles.filter(k => valores[k]).slice(0, 12).map(k => {
-      const v = k === 'color' && !ex.pintura ? tri(c.color, c.color_en, c.color_de) : trFicha(valores[k], tr);
-      return `<div class="rdp-tile"><span>${esc(lab(k, k))}</span><b>${esc(v)}</b></div>`;
+      const v = k === 'color' && !ex.pintura ? (tri(c.color, c.color_en, c.color_de) || trFicha(valores[k], tr)) : trFicha(valores[k], tr);
+      return `<div class="rdp-tile${String(v).length > 24 ? ' an2' : ''}"><span>${esc(lab(k, k))}</span><b>${esc(v)}</b></div>`;
     }).join('');
 
     const filas = (claves, fuente) => claves.filter(k => fuente[k])
@@ -623,36 +579,27 @@
       }
     }
     const chips = [['Pintura', ex.pintura], ['Tapicería', ex.tapizado]].filter(([, v]) => v)
-      .map(([l, v]) => `<span><b>${esc(L(l))}:</b> ${esc(trFicha(v, tr))}</span>`).join('');
+      .map(([l, v]) => `<span>${esc(L(l))}: <b>${esc(trFicha(v, tr))}</b></span>`).join('');
 
     return `
-<div class="rdp rdp-ficha rdp-color">
+<div class="rdp rdp-ficha">
   ${cabeceraHTML('Ficha del vehículo')}
-
-  <div class="rdp-coche">
-    <div class="rdp-foto">${foto ? `<img src="${esc(foto)}" alt="">` : ''}</div>
-    <div>
-      <div class="rdp-modelo rdp-osw">${esc(c.modelo)}</div>
-      <div class="rdp-version">${esc(tri(c.version, c.version_en, c.version_de))}</div>
-      ${precioTxt ? `${pfFila(c)}<div class="rdp-precio-row${c.pf ? ' rdp-cont-row' : ''}">
-        <span class="rdp-precio-lbl">${esc(c.pf ? L('Precio al contado') : L('Precio'))}</span>
-        <span class="rdp-precio rdp-osw">${esc(precioTxt)}</span>
-      </div>` : ''}
-    </div>
-  </div>
+  ${heroHTML()}
+  <div class="rdp-tit">${modeloHTML()}${precioTxt ? preciosHTML(precioTxt, c.pf) : ''}</div>
+  ${precioTxt && c.pf ? condHTML(c.pf) : ''}
 
   ${tiles ? `<div class="rdp-sec">
-    <div class="rdp-sec-tit"><h2 class="rdp-osw">${esc(L('Características principales'))}</h2></div>
+    <div class="rdp-sec-tit"><h2>${esc(L('Características principales'))}</h2></div>
     <div class="rdp-tiles">${tiles}</div>
   </div>` : ''}
 
   ${(dimsHTML || motorHTML) ? `<div class="rdp-sec rdp-cols2">
-    ${dimsHTML ? `<div><div class="rdp-sec-tit"><h2 class="rdp-osw">${esc(L('Dimensiones'))}</h2></div><dl class="rdp-dl">${dimsHTML}</dl></div>` : '<div></div>'}
-    ${motorHTML ? `<div><div class="rdp-sec-tit"><h2 class="rdp-osw">${esc(L('Motor y consumo'))}</h2></div><dl class="rdp-dl">${motorHTML}</dl></div>` : ''}
+    ${dimsHTML ? `<div><div class="rdp-sec-tit"><h2>${esc(L('Dimensiones'))}</h2></div><dl class="rdp-dl">${dimsHTML}</dl></div>` : '<div></div>'}
+    ${motorHTML ? `<div><div class="rdp-sec-tit"><h2>${esc(L('Motor y consumo'))}</h2></div><dl class="rdp-dl">${motorHTML}</dl></div>` : ''}
   </div>` : ''}
 
   ${gruposHTML ? `<div class="rdp-sec rdp-equip rdp-equip-ficha">
-    <div class="rdp-sec-tit"><h2 class="rdp-osw">${esc(L(tituloEquip))}</h2><small class="rdp-mas"></small></div>
+    <div class="rdp-sec-tit"><h2>${esc(L(tituloEquip))}</h2><small class="rdp-mas"></small></div>
     ${chips ? `<div class="rdp-chips">${chips}</div>` : ''}
     <div class="rdp-grupos">${gruposHTML}</div>
   </div>` : '<div style="flex:1"></div>'}
@@ -669,6 +616,11 @@
     const prev = hoja.getAttribute('style');
     hoja.style.cssText = 'display:block;position:absolute;left:-10000px;top:0;';
     const hayDorso = !!hoja.querySelector('.rdp-reverso');
+    hoja.querySelectorAll('.rdp-gig').forEach(g => {   // el nombre, todo lo grande que quepa
+      const s = g.firstElementChild;
+      g.style.fontSize = '100px';
+      g.style.fontSize = Math.min(100 * g.clientWidth / s.offsetWidth * .985, g.clientHeight * 1.28) + 'px';
+    });
     hoja.querySelectorAll('.rdp-equip').forEach(caja => {
       const marco = caja.querySelector('.rdp-grupos') || caja;
       const sobra = () => marco === caja
@@ -689,7 +641,7 @@
       const aviso = caja.querySelector('.rdp-mas');
       const enReverso = !!caja.closest('.rdp-reverso');
       if (aviso && quedan && quedan < total) {
-        aviso.textContent = quedan + ' ' + L('de') + ' ' + total + ' · '
+        aviso.textContent = quedan + ' ' + L('de') + ' ' + total + ', '
           + L(hayDorso && !enReverso ? 'resto al dorso' : 'resto en la ficha online');
       }
       if (!quedan) caja.innerHTML = '';
@@ -697,8 +649,9 @@
     if (prev === null) hoja.removeAttribute('style'); else hoja.setAttribute('style', prev);
   }
 
-  function imprimirHoja(html) {
+  async function imprimirHoja(html) {
     asegurarEstilos();
+    await cargarFuentes();   // antes de medir lo que cabe
     let hoja = document.getElementById('rd-print-sheet');
     if (!hoja) {
       hoja = document.createElement('div');
@@ -707,15 +660,8 @@
     }
     hoja.innerHTML = html;
     ajustarEquipamiento(hoja);
-
-    // Espera a la foto y a las fuentes (máx. 2,5 s) para que salgan en el papel.
-    const img = hoja.querySelector('img');
-    const foto = img && !img.complete
-      ? new Promise(ok => { img.onload = img.onerror = ok; })
-      : Promise.resolve();
-    const fuentes = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
-    const limite = new Promise(ok => setTimeout(ok, 2500));
-    Promise.race([Promise.all([foto, fuentes]), limite]).then(() => window.print());
+    await cargarFotos(hoja);
+    window.print();
   }
 
   const datosFin = f => (f === 'BBVA' ? datosBBVA() : f === 'CAIXA' ? datosCaixa() : datosVWFS());
@@ -724,6 +670,8 @@
   window.rdHojas = {
     simulacion: f => { const fin = datosFin(f); return fin.disponible === false ? null : { html: hojaHTML(fin), fin }; },
     ficha: () => ({ html: hojaFichaHTML() }),
+    fuentes: cargarFuentes,
+    fotos: cargarFotos,
     preparar: el => { asegurarEstilos(); ajustarEquipamiento(el); },
   };
 

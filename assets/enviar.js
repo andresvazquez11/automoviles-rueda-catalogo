@@ -155,21 +155,20 @@
   color: #14110f; text-decoration: none; font-size: 13px; }
 .rde-hist a span:last-child { color: #6b645e; white-space: nowrap; }
 
-.rdv { position: fixed; inset: 0; z-index: 9999; background: #8a857f; overflow: auto; -webkit-overflow-scrolling: touch; }
-.rdv-barra { position: sticky; top: 0; z-index: 2; display: flex; gap: 8px; padding: 10px 12px; background: #14110f;
-  box-shadow: 0 2px 12px rgba(0,0,0,.35); }
-.rdv-barra button { flex: 1; padding: 12px 10px; border-radius: 8px; border: 0; cursor: pointer;
-  font: 700 13px 'Work Sans', sans-serif; letter-spacing: .6px; text-transform: uppercase; }
-.rdv-pdf { background: #C8232B; color: #fff; }
-.rdv-ver { background: #fff; color: #14110f; }
+.rdv { position: fixed; inset: 0; z-index: 9999; background: #d9d9d9; overflow: hidden auto; -webkit-overflow-scrolling: touch; }
+.rdv-oculto { display: none !important; }
+.rdv-barra { position: sticky; top: 0; z-index: 2; display: flex; gap: 8px; padding: 10px 12px; background: #fff;
+  border-bottom: 1px solid #000; }
+.rdv-barra button { flex: 1; min-height: 46px; padding: 0 10px; border-radius: 23px; border: 1.5px solid #000; cursor: pointer;
+  font: 700 15px 'RD Archivo', Archivo, Arial, sans-serif; letter-spacing: 0; text-transform: none; }
+.rdv-barra .rdv-pdf { background: #000; color: #fff; }
+.rdv-barra .rdv-ver { background: #fff; color: #000; }
 .rdv-papel { background: #fff; width: 210mm; min-height: 297mm; box-sizing: border-box; padding: 11mm 12mm;
   margin: 16px auto 30px; box-shadow: 0 6px 30px rgba(0,0,0,.35); }
 .rde-captura { position: fixed; left: -10000px; top: 0; width: 210mm; height: 297mm; box-sizing: border-box;
   padding: 11mm 12mm; background: #fff; }
-/* html2canvas dibuja el texto grande de Oswald más abajo que el navegador: más aire en el PDF */
-.rde-captura .rdp-cuota-val { line-height: 1.3; margin-top: 0; }
-.rde-captura .rdp-cuota-sub { margin-top: 1.5mm; }
-.rde-captura .rdp-precio, .rde-captura .rdp-modelo { line-height: 1.2; }
+/* html2canvas mide la línea base con una imagen de prueba; con «img { display: block }» bajaba todo el texto */
+body > div > img[src^="data:image/gif"] { display: inline !important; }
 `;
   function estilos() {
     if (document.getElementById('rde-css')) return;
@@ -313,6 +312,7 @@
 
   // Cada cara de la hoja (.rdp) es una página A4 del PDF: cara 1 + reverso.
   async function generarPDF(html) {
+    estilos();
     await librerias();
     const caja = document.createElement('div');
     caja.className = 'rde-captura';
@@ -320,6 +320,7 @@
     document.body.appendChild(caja);
     const paginas = [];
     try {
+      await window.rdHojas.fuentes();      // la letra, antes de medir
       window.rdHojas.preparar(caja);       // recorta el equipamiento que no cabe en cada cara
       caja.style.cssText = '';             // preparar() la devuelve a su sitio (fuera de pantalla)
       if (document.fonts && document.fonts.ready) await document.fonts.ready;
@@ -331,6 +332,7 @@
         pagina.appendChild(caras[i]);
         document.body.appendChild(pagina);
         paginas.push(pagina);
+        await window.rdHojas.fotos(pagina);
         await recortarFotos(pagina);
         const lienzo = await window.html2canvas(pagina, { scale: 2, backgroundColor: '#ffffff', useCORS: true, logging: false });
         if (i > 0) pdf.addPage('a4', 'portrait');
@@ -581,7 +583,7 @@
   }
 
   // ── 3) Vista del cliente (abre el enlace) ─────────────────────────────────
-  function vistaCliente() {
+  async function vistaCliente() {
     const p = new URLSearchParams(location.search);
     const ver = p.get('ver');
     if (!coche() || !window.rdHojas || (ver !== 'sim' && ver !== 'ficha')) return;
@@ -597,13 +599,18 @@
     capa.className = 'rdv';
     capa.innerHTML = `
 <div class="rdv-barra">
-  <button type="button" class="rdv-pdf">⬇ Descargar PDF</button>
-  <button type="button" class="rdv-ver">Ver el coche ›</button>
+  <button type="button" class="rdv-pdf">Descargar PDF</button>
+  <button type="button" class="rdv-ver">Ver el coche</button>
 </div>
 <div class="rdv-hojas"><div class="rdv-hoja">${html}</div></div>`;
+    // La página de debajo se oculta: si es más ancha que el móvil, descuadra la hoja
+    const debajo = Array.from(document.body.children).filter(e => !/^(SCRIPT|STYLE)$/.test(e.tagName));
+    debajo.forEach(e => e.classList.add('rdv-oculto'));
+    const cerrar = () => { capa.remove(); debajo.forEach(e => e.classList.remove('rdv-oculto')); document.documentElement.style.overflow = ''; };
     document.body.appendChild(capa);
     document.documentElement.style.overflow = 'hidden';
     const hojaTmp = capa.querySelector('.rdv-hoja');
+    await window.rdHojas.fuentes();
     window.rdHojas.preparar(hojaTmp);
     // Cada cara (frente y reverso) en su propio folio
     const hojas = capa.querySelector('.rdv-hojas');
@@ -619,15 +626,14 @@
     // zoom (no transform) para que la hoja reduzca también su hueco y quede centrada en el móvil
     const escalar = () => papeles.forEach(papel => {
       papel.style.zoom = '';
-      papel.style.zoom = Math.min(1, (window.innerWidth - 16) / papel.offsetWidth);
+      papel.style.zoom = Math.min(1, (document.documentElement.clientWidth - 16) / papel.offsetWidth);
     });
     escalar();
     window.addEventListener('resize', escalar);
 
     capa.querySelector('.rdv-ver').addEventListener('click', () => {
       if (location.pathname.includes('/motor/')) { location.href = location.pathname.replace('/motor/', '/coches/'); return; }
-      capa.remove();
-      document.documentElement.style.overflow = '';
+      cerrar();
       // el cliente no ve las calculadoras: se le lleva al ejemplo / «Pídeme tu cuota»
       const destino = document.getElementById(tipo === 'sim' ? (esAsesor() ? 'financiera-tabs' : 'rd-fin-ejemplo') : 'm-modelo');
       if (destino) destino.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -641,7 +647,7 @@
         btn.textContent = '✓ PDF descargado';
       } catch (_) {
         btn.textContent = 'Imprimir / guardar PDF';
-        btn.onclick = () => { capa.remove(); document.documentElement.style.overflow = '';
+        btn.onclick = () => { cerrar();
           tipo === 'sim' ? rdImprimirSimulacion(f) : rdImprimirFicha(); };
       }
       btn.disabled = false;

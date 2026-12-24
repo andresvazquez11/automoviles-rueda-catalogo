@@ -40,7 +40,7 @@
 <script>
 // Si este ordenador tiene una portada vieja, se recarga sola (una vez por versión).
 (function () {
-  var BUILD = "20261224175734";
+  var BUILD = "20261224181951";
   function comprobar() {
     fetch('/version.json?t=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
