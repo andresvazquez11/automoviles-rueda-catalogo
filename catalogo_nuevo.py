@@ -253,7 +253,7 @@ def paginas_sueltas(G, perfil: dict, hist: dict, n: int) -> list:
         if t:
             texto = " ".join(_plano(x) for x in re.findall(r"<(?:h1|h2|p)\b[^>]*>(.*?)</(?:h1|h2|p)>", t.split("<body", 1)[1], re.S))
         else:
-            cab, texto = '<title>Historial de precios · Automóviles Rueda</title>\n<meta name="robots" content="noindex, follow">', "Historial de precios"
+            cab, texto = '<title>Automóviles Rueda</title>\n<meta name="robots" content="noindex, follow">', ""   # solo se abre en modo asesor
         out.append((carpeta, cab, f'<article id="detalle" data-ver="{ver}"><p>{html.escape(texto)}</p></article>'))
     return out
 

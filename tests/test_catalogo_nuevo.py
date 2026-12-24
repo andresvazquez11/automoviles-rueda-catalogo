@@ -97,6 +97,15 @@ class CatalogoNuevo(unittest.TestCase):
                     d = (RAIZ / u.lstrip("/")) if u.startswith("/") else f.parent / u
                     self.assertTrue(Path(str(d).split("?")[0]).exists(), f"{f.name}: {u}")
 
+    def test_historial_de_precios_solo_asesor(self):
+        """El cliente no lo ve: ni botón, ni hoja, ni texto en la dirección antigua."""
+        for n in ("base", "catalogo", "mas", "contacta", "arranque"):
+            self.assertNotIn("Historial de precios", leer(RAIZ / f"assets/nueva/{n}.js"))
+        self.assertIn("Historial de precios", leer(RAIZ / "assets/nueva/ase.js"))
+        for a in ASESORES:
+            for p in ("index.html", "historial-precios/index.html"):
+                self.assertNotIn("Historial de precios", leer(NUEVA / a / p))
+
     def test_buscadores(self):
         for f in [NUEVA / "panel/index.html", *(RAIZ.glob("motor/*.html"))]:
             self.assertIn('content="noindex', leer(f))
