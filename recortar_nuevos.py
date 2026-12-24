@@ -11,7 +11,7 @@ Coche recortado con borde limpio y sombra propia, para el catálogo nuevo (catal
 """
 from __future__ import annotations
 
-import hashlib, json, platform, shutil, subprocess, tempfile
+import hashlib, json, platform, shutil, subprocess, sys, tempfile
 from pathlib import Path
 
 try:
@@ -27,6 +27,7 @@ DESTINO = BASE_DIR / "web_fotos" / "nueva"
 REGISTRO = BASE_DIR / "recortes_nuevos.json"
 SUBE = 0          # inclinar el coche: probado y descartado por Andrés. No volver a activarlo.
 ANCHO = 1000
+INTENTOS = 3      # veces que se prueba el recortador bueno con la misma foto antes de dejar el sencillo
 
 
 def cargar_registro() -> dict:
@@ -129,7 +130,7 @@ def main():
             i = RP.clave(c); huella[i] = hashlib.sha1(f.read_bytes()).hexdigest()[:16]
             v = viejo.get(i, {}); rec = BASE_DIR / v["archivo"] if v.get("hash") == huella[i] else None
             T.append((i, f, rec, c["modelo"].replace("Leon", "León")))
-    hecho = lambda i: reg.get(i, {}).get("hash") == huella[i] and (DESTINO / f"{i}_v.webp").exists() and (reg[i]["metodo"] == "mac" or not mac)
+    hecho = lambda i: reg.get(i, {}).get("hash") == huella[i] and (DESTINO / f"{i}_v.webp").exists() and (reg[i]["metodo"] == "mac" or not mac or reg[i].get("fallos", 0) >= INTENTOS)
     faltan = [t for t in T if not hecho(t[0])]
     print(f"\n  ✂️  Recortes del catálogo nuevo: {len(T) - len(faltan)} al día, {len(faltan)} por hacer")
     if faltan:
@@ -139,19 +140,20 @@ def main():
             lote = faltan + [t for t in T if t[0] == BIEN and t not in faltan]
             subprocess.run(["swiftc", "-O", str(BASE_DIR / "herramientas/recortar.swift"), "-o", str(tmp / "r")], check=True)
             (tmp / "l.txt").write_text("\n".join(f"{f}\t{tmp / i}.png" for i, f, *_ in lote))
-            subprocess.run([str(tmp / "r"), str(tmp / "l.txt")], check=True)
+            subprocess.run([str(tmp / "r"), str(tmp / "l.txt")])
             trasera([t for t in lote if (tmp / f"{t[0]}.png").exists()], tmp)
         for i, f, rec, modelo in faltan:
             try:
                 masc = tmp / f"{i}.png" if mac and (tmp / f"{i}.png").exists() else None
                 if masc is None:
+                    fallos = reg.get(i, {}).get("fallos", 0) + 1 if mac and reg.get(i, {}).get("hash") == huella[i] else int(bool(mac))
                     if not rec or not rec.exists():
                         raise ValueError("sin recorte, se usará la foto")
                     f, masc, rec, metodo = rec, cv2.imread(str(rec), cv2.IMREAD_UNCHANGED)[..., 3], None, "basico"
                 else:
                     metodo = "mac"
                 nota = hace(i, f, masc, rec)
-                reg[i] = {"hash": huella[i], "metodo": metodo}
+                reg[i] = {"hash": huella[i], "metodo": metodo, **({"fallos": fallos} if metodo == "basico" and fallos else {})}
                 print(f"  ✓ {i} {modelo} ({metodo}) {nota}")
             except Exception as e:
                 reg.pop(i, None)
@@ -166,5 +168,10 @@ def main():
     REGISTRO.write_text(json.dumps(reg, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
+def pendientes() -> int:
+    """Coches con el recorte sencillo que un Mac todavía puede mejorar."""
+    return sum(r["metodo"] == "basico" and r.get("fallos", 0) < INTENTOS for r in cargar_registro().values())
+
+
 if __name__ == "__main__":
-    main()
+    print(pendientes()) if "--pendientes" in sys.argv else main()

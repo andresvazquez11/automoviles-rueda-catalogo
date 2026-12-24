@@ -90,7 +90,7 @@ def idiomas(G, coches: list, trads: dict, paginas: list) -> dict:
     for t in paginas:
         for m in re.finditer(r'data-es="([^"]*)" data-en="([^"]*)"(?: data-de="([^"]*)")?', t):
             es, en, de = (html.unescape(x or "") for x in m.groups())
-            if en and len(es) < 260:
+            if en and len(es) < 260 and not es.startswith("Última actualización"):   # lleva la hora: cambiaría todas las fichas en cada pasada
                 dic.setdefault(es, [en, de or en])
     for c in coches:
         tr = trads[c["n"]]

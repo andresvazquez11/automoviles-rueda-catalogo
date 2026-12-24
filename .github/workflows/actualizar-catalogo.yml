@@ -87,6 +87,8 @@ jobs:
     # web y el correo decían 19:02, y el informe/historial también salían en UTC.
     env:
       TZ: Europe/Madrid
+    outputs:
+      basicos: ${{ steps.basicos.outputs.n }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -173,12 +175,7 @@ jobs:
 
       - name: Commitear y subir cambios
         run: |
-          git add index.html web_fotos/ coches/ assets/ alejandro/ eva/ nueva/ \
-                  historial-precios/ quienes-somos/ comparador.json \
-                  datos_coches.json historial_precios.json coches_lista.json \
-                  traducciones_cache.json historial_cambios_precio.json \
-                  fichas_tecnicas.json recortes.json recortes_nuevos.json sitemap.xml robots.txt pruebas.json \
-                  traducciones_de.json 404.html vendidos.json precios_vistos.json version.json
+          bash herramientas/anadir_web.sh
           git commit -m "Actualización automática del catálogo $(date '+%d/%m/%Y %H:%M')" || echo "Sin cambios que subir"
           # Si mientras corría esto alguien subió algo (guardado desde /admin/, o
           # un cambio de la web), el push se rechaza: se incorpora y se reintenta.
@@ -200,15 +197,14 @@ jobs:
             git reset --hard origin/main
             for f in $DATOS; do [ -f "$RUNNER_TEMP/datos_corrida/$f" ] && cp "$RUNNER_TEMP/datos_corrida/$f" "$f"; done
             python3 generar_web.py
-            git add index.html web_fotos/ coches/ assets/ alejandro/ eva/ nueva/ \
-                    historial-precios/ quienes-somos/ comparador.json \
-                    datos_coches.json historial_precios.json coches_lista.json \
-                    traducciones_cache.json historial_cambios_precio.json \
-                    fichas_tecnicas.json recortes.json recortes_nuevos.json sitemap.xml robots.txt pruebas.json \
-                    traducciones_de.json 404.html vendidos.json precios_vistos.json version.json
+            bash herramientas/anadir_web.sh
             git commit -m "Actualización automática del catálogo $(date '+%d/%m/%Y %H:%M') (regenerada tras conflicto)" || echo "Sin cambios que subir"
           done
           exit 1
+
+      - name: Coches nuevos que necesitan el recorte bueno
+        id: basicos
+        run: echo "n=$(python3 recortar_nuevos.py --pendientes)" >> "$GITHUB_OUTPUT"
 
       - name: Preparar resumen para el correo
         id: resumen
@@ -278,3 +274,44 @@ jobs:
 
             Revisá el detalle acá:
             ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+  # Recorte bueno de los coches nuevos. El recortador de Apple solo existe en macOS: este trabajo se lanza en un
+  # Mac de GitHub SOLO cuando ha entrado un coche nuevo (o ha cambiado su foto). La web ya está publicada con el
+  # recorte sencillo; aquí se mejora unos minutos después. Si falla, no pasa nada: se reintenta en la siguiente
+  # actualización (hasta 3 veces por foto) y el coche sigue saliendo con el recorte sencillo.
+  recortes:
+    needs: actualizar
+    if: needs.actualizar.outputs.basicos != '' && needs.actualizar.outputs.basicos != '0'
+    runs-on: macos-15
+    timeout-minutes: 20
+    continue-on-error: true
+    permissions:
+      contents: write
+    env:
+      TZ: Europe/Madrid
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt opencv-python-headless numpy
+      - name: Recortar y rehacer el catálogo
+        run: python3 catalogo_nuevo.py
+      - name: Subir
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for intento in 1 2 3; do
+            bash herramientas/anadir_web.sh
+            git diff --cached --quiet && { echo "Nada que mejorar"; exit 0; }
+            git commit -m "Recortes de coches nuevos $(date '+%d/%m/%Y %H:%M')"
+            git push origin HEAD:main && exit 0
+            # Alguien subió algo a la vez: se parte de lo último, conservando los recortes ya hechos
+            mkdir -p "$RUNNER_TEMP/r"; cp -R web_fotos/nueva "$RUNNER_TEMP/r/"; cp recortes_nuevos.json "$RUNNER_TEMP/r/"
+            git fetch origin main && git reset --hard origin/main
+            cp -R "$RUNNER_TEMP/r/nueva" web_fotos/; cp "$RUNNER_TEMP/r/recortes_nuevos.json" .
+            python3 catalogo_nuevo.py
+          done
+          exit 1
