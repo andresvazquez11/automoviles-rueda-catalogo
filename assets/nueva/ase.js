@@ -7,10 +7,10 @@ const pegaStk=()=>{STK={};window.D.stock.forEach(x=>{if(x.w)STK[x.w]=x})};
 AS.txt=c=>STK[c.id]?matri(STK[c.id].mat)+' '+(STK[c.id].mat||'')+' '+(STK[c.id].b||''):'';
 AS.tar=c=>{const x=STK[c.id];return x?'<div class="asl">'+ic('llave')+esc(matri(x.mat))+(x.ub?'<span>'+esc(RDUBIC.etiqueta(x.ub))+'</span>':'')+'</div>':''};
 const bAc=(c,L)=>L.map(a=>'<button data-'+a[0]+'="'+c.id+a[1]+'">'+ic(a[2],20)+'<span>'+a[3]+'</span></button>').join('');
-const acA=c=>'<div class="aca">'+bAc(c,[['cal','|imprimir','imp','Imprimir ficha'],['cal','|pdf','entra','Descargar PDF']])+'</div>',acG=c=>'<div class="aca">'+bAc(c,[['ge','|rebajar','baja','Rebajar'],['ge','|reservar','cand2',c.estado==='Disponible'?'Reservar':'Quitar reserva'],['ge','|destacar','nuevos2','Destacar']])+'<a href="'+CFG.panel+'?nuevo='+c.id+'#nuevos">'+ic('nuevos',20)+'<span>Contra uno nuevo</span></a></div>';
+const acA=c=>'<div class="aca">'+bAc(c,[['cal','|imprimir','imp','Imprimir ficha'],['cal','|pdf','entra','Descargar PDF']])+'</div>',acG=c=>'<div class="aca">'+bAc(c,[['ge','|rebajar','baja','Rebajar'],['ge','|reservar','cand2',c.estado==='Disponible'?'Reservar':'Quitar reserva'],['ge','|destacar','nuevos2','Destacar']])+'</div>';
 // Ficha del asesor: a la vista, solo lo que puede ver un cliente; días en stock, rebajar, margen y compra salen con «Más opciones»
 AS.fic=c=>{const x=STK[c.id];return'<div class="asd">'+(x?'<button data-mt="'+esc(matri(x.mat))+'">'+esc(matri(x.mat))+'</button>'+(x.ub?'<span>'+esc(RDUBIC.etiqueta(x.ub))+'</span>':''):'')+'</div>'
- +'<div id="kfi"></div>'+acA(c)+btCmp(c.id)+btV('ges')+'<div class="v-g">'
+ +'<div id="kfi"></div>'+acA(c)+btCmp(c.id)+cnH(c)+btV('ges')+'<div class="v-g">'
  +(x?'<div class="asd"><span>'+pl(x.dias,'día','días')+' en stock</span></div>':'<div class="asd"><span>No está en el último Excel de stock</span></div>')+acG(c)
  +(x?'<details class="asf"><summary>'+ic('llave')+'<span>Margen y origen</span>'+ic('der',18)+'</summary><dl><div><dt>Margen final</dt><dd>'+(x.margen==null?'Sin dato':eur(MFI(x)))+'</dd></div><div><dt>Origen</dt><dd>'+esc(x.ori||'Sin dato')+'</dd></div></dl></details>':'')
  +'<div id="rd-gest-banner" class="rd-gest-banner" hidden></div><details class="rd-gestion" id="rd-gestion"><summary>'+ic('euro',20)+'<span>Compra, margen y negociación</span>'+ic('der',18)+'</summary><div id="rd-gestion-cuerpo" class="rd-gest-cuerpo"><p class="rd-gest-nota">Cargando…</p></div></details></div>'};
