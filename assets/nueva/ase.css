@@ -103,3 +103,8 @@ details.asf{margin-top:14px;padding:0 15px}details.asf summary{display:flex;alig
 #kfi .kf b{font-size:13px;gap:5px;letter-spacing:-.01em}#kfi .kf .mj{font-size:12px}
 .pie2 .kl b,.pie2 .kl small{white-space:nowrap}.pie2 .kl b{font-size:18px}.pie2 .kl small{font-size:12px;letter-spacing:-.01em}
 @media(max-width:759px){.pie2{gap:8px;padding-left:12px;padding-right:12px}.pie2 .kl{padding:0 11px;flex:none}.pie2 [data-en]{padding:0 13px;flex:none}.pie2 [data-en] .ic{display:none}.pie2 .wa{padding:0 8px;min-width:0}}
+
+/* La pantalla se enseña al cliente: esto solo se ve al pulsar su botón */
+html:not(.v-cmp) .v-c,html:not(.v-fin) .v-f,html:not(.v-ges) .v-g{display:none!important}
+html:not(.v-cmp) .kf button,html:not(.v-cmp) #kfi .kf button{min-height:58px;align-items:center;text-align:center}
+.vis{display:flex;align-items:center;justify-content:center;width:100%;min-height:46px;margin-top:12px;border-radius:14px;font-weight:700;font-size:15px;color:var(--tx2);text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--ln)}.vis.kcm{margin:-8px 0 8px}
