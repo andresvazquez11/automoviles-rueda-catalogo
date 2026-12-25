@@ -1960,17 +1960,47 @@ def bloque_ejemplo_financiacion(car: dict, datos: dict) -> str:
     cuota = _eur(fin.get("cuota"), 2) if fin.get("cuota") else ""
     titulo_opc = (i18n_span("¿Quieres otra cuota? Te la calculo a medida", "Want a different payment? I will tailor it for you")
                   if cuota else i18n_span("¿Cómo la prefieres? Te la calculo a medida", "How would you like it? I will tailor it for you"))
-    otra_cuota = (
+    # El precio financiando sale de la mejor campaña con descuento; el ejemplo oficial de Das WeltAuto suele ser OTRA campaña
+    # (sin descuento y con menos TIN). Si no es la misma, se enseñan por separado: esa cuota no vale para ese precio.
+    pf = precio_fin.calcular(car)
+    otra_camp = bool(pf and pf["origen"] == "campana")
+    con_dto = legal_dto = ""
+    if otra_camp:
+        con_dto = (
+            f'<div class="rd-fe-dto"><b class="rd-fe-dto-tit">{i18n_span("Con descuento por financiar", "With financing discount")}</b>'
+            '<div class="rd-fe-datos">'
+            f'<div><span>{i18n_span("Precio del coche", "Car price")}</span><b>{_eur(pf["pf"])}</b></div>'
+            f'<div><span>{i18n_span("Descuento", "Discount")}</span><b>−{_eur(pf["bonif"])}</b></div>'
+            f'<div><span>TIN</span><b>{pf["tin"].replace(".", ",")} %</b></div>'
+            f'<div><span>{i18n_span("Plazo", "Term")}</span><b>{pf["plazos"].replace("-", " a ").split(" meses")[0]} {i18n_span("meses", "months")}</b></div></div>'
+            + (f'<p class="rd-fe-dto-n">{i18n_span("Es otra campaña: la cuota del ejemplo de arriba no lleva este descuento.", "This is a different offer: the payment in the example above does not include this discount.")}</p>' if cuota else '')
+            + wa(f'Me interesa con el descuento por financiar ({_eur(pf["pf"])}). ¿Qué cuota me quedaría?', "rd-fe-op", "fin-con-descuento",
+                 i18n_span("Pídeme la cuota con descuento", "Ask me for the discounted payment")) + '</div>')
+        legal_dto = (
+            f'<p>Precio financiando de {_eur(pf["pf"])}: precio al contado de {_eur(pf["contado"])} menos la bonificación de {_eur(pf["bonif"])} de {pf["financiera"]} (IVA incluido). '
+            f'Para particulares y autónomos que financien con {pf["financiera"]} (según condiciones contractuales). Capital mínimo a financiar: {_eur(pf["cap_min"])}. '
+            f'Producto {pf["producto"]}, {pf["plazos"].replace("-", " a ")}. TIN {pf["tin"].replace(".", ",")} %. Comisión de apertura 2,99 %. '
+            + (f'Permanencia mínima: {pf["perm"]} meses. ' if pf.get("perm") else '')
+            + 'La TAE y la cuota dependen de la entrada, el plazo y el seguro, y se dan en el presupuesto.'
+            + (' No es la campaña del ejemplo de financiación, que tiene sus propias condiciones.' if cuota else '') + '</p>')
+    otra_cuota = con_dto + (
         '<div class="rd-fe-otra">'
         f'<div class="rd-fe-otra-tit">{titulo_opc}</div>'
         f'<div class="rd-fe-opc">{opciones}</div>{boton_wa}</div>')
+    def condiciones(parrafos):
+        if not parrafos:
+            return ''
+        return (f'<a class="rd-fe-con" href="#legal-fin">{i18n_span("* Ver condiciones", "* See conditions")}</a>'
+                f'<div class="rd-fe-legal" id="legal-fin"><b>{i18n_span("Condiciones de la financiación", "Financing conditions")}</b>'
+                f'{parrafos}<a class="chip" href="#rd-fin-ejemplo">{i18n_span("Volver a la cuota", "Back to the payment")}</a></div>')
+
     if not cuota:
         return (
             '\n  <section class="rd-fin-ejemplo rd-fe-sin" id="rd-fin-ejemplo">'
             f'<div class="rd-fe-cab"><span class="rd-fe-etq">{i18n_span("Financiación a tu medida", "Tailored financing")}</span></div>'
             f'<div class="rd-fe-pide">{i18n_span("Pídeme tu cuota", "Ask me for your monthly payment")}</div>'
             f'<p class="rd-fe-txt">{i18n_span("Te calculo la cuota de este coche a tu medida: plazo, entrada y con o sin cuota final. Sin compromiso.", "I will work out the monthly payment for this car to suit you: term, down payment and with or without a final payment. No obligation.")}</p>'
-            f'{otra_cuota}</section>')
+            f'{otra_cuota}{condiciones(legal_dto)}</section>')
 
     meses = str(fin.get("meses") or "").strip()
     try:
@@ -1978,7 +2008,9 @@ def bloque_ejemplo_financiacion(car: dict, datos: dict) -> str:
     except ValueError:
         cuota_final = 0
     pct = lambda v: (str(v).replace(".", ",") + " %") if v else ""
+    pe = _re.search(r"Precio financiando:\s*([\d.]+),\d\d", fin.get("ejemplo") or "")
     filas = [
+        (i18n_span("Precio del coche", "Car price") if otra_camp or not pf else i18n_span("Precio financiando", "Financed price"), pe.group(1) + " €" if pe else ""),
         (i18n_span("Plazo", "Term"), f'{meses} {i18n_span("meses", "months")}' if meses else ""),
         (i18n_span("Entrada", "Down payment"), _eur(fin.get("entrada") or 0)),
     ]
@@ -1996,10 +2028,6 @@ def bloque_ejemplo_financiacion(car: dict, datos: dict) -> str:
     legal = html.escape(fin.get("ejemplo", "").strip())
     # Llamada (*) junto a la cuota; en la ficha nueva el texto legal baja al final de la página (mas.js, completa)
     llamada = '<a class="rd-fe-ast" href="#legal-fin" aria-label="Condiciones de la financiación">*</a>' if legal else ''
-    condiciones = (
-        f'<a class="rd-fe-con" href="#legal-fin">{i18n_span("* Ver condiciones", "* See conditions")}</a>'
-        f'<div class="rd-fe-legal" id="legal-fin"><b>{i18n_span("Condiciones de la financiación", "Financing conditions")}</b>'
-        f'<p>{legal}</p><a class="chip" href="#rd-fin-ejemplo">{i18n_span("Volver a la cuota", "Back to the payment")}</a></div>') if legal else ''
     return (
         '\n  <section class="rd-fin-ejemplo" id="rd-fin-ejemplo">'
         '<div class="rd-fe-cab">'
@@ -2007,7 +2035,7 @@ def bloque_ejemplo_financiacion(car: dict, datos: dict) -> str:
         '<span class="rd-fe-ent">Das WeltAuto · Volkswagen Financial Services</span></div>'
         f'<div class="rd-fe-cuota"><span class="rd-fe-desde">{i18n_span("Desde", "From")}</span> '
         f'<strong>{cuota}</strong><span class="rd-fe-mes">{i18n_span("/mes", "/month")}</span>{llamada}</div>'
-        f'<div class="rd-fe-datos">{celdas}</div>{flex}{condiciones}'
+        f'<div class="rd-fe-datos">{celdas}</div>{flex}{condiciones((f"<p>{legal}</p>" if legal else "") + legal_dto)}'
         + f'{otra_cuota}</section>')
 
 # Opiniones de Google del concesionario. Se muestran solo con datos REALES:

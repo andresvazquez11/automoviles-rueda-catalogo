@@ -61,7 +61,7 @@ def datos_coche(G, car: dict, hist: dict, fotos: list, ficha: "dict | None", rec
     cuota = G._cuota_display(car) if (car.get("financiacion") or {}).get("cuota") else 0
     return {
         "id": i, "archivo": G.archivo_ficha(car), "modelo": car["modelo"].replace("Leon", "León"), "version": car["version"],
-        "precio": _numero(car["precio"]), "pf": pf["pf"] if pf else 0, "antes": G.precio_antes_auto(car, hist), "km": _numero(car.get("km")),
+        "precio": _numero(car["precio"]), "pf": pf["pf"] if pf else 0, "pfc": int(bool(pf and pf["origen"] == "campana")), "antes": G.precio_antes_auto(car, hist), "km": _numero(car.get("km")),
         "estado": "Reservado" if car["estado"] == "No disponible" else "Disponible", "comb": car.get("combustible", ""),
         "cambio": car.get("cambio", ""), "anio": str(G.anio_coche(car)), "fecha": car.get("fecha", ""), "color": car.get("color", ""),
         "novedad": car["estado"] != "No disponible" and G.es_novedad(car, hist),
