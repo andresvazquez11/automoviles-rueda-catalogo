@@ -251,10 +251,11 @@ async def obtener_coches_del_listado(page) -> list[dict]:
     """Navega al listado, carga todos los coches y extrae datos básicos + URL."""
     print("  Accediendo al listado de Automóviles Rueda...")
     try:
-        await page.goto(LISTING, wait_until="domcontentloaded", timeout=90000)
+        resp = await page.goto(LISTING, wait_until="domcontentloaded", timeout=90000)
     except Exception:
         print("  ⚠️  Timeout a 90s, reintentando una vez más...")
-        await page.goto(LISTING, wait_until="domcontentloaded", timeout=90000)
+        resp = await page.goto(LISTING, wait_until="domcontentloaded", timeout=90000)
+    print(f"  Respuesta de Das WeltAuto: {resp.status if resp else 'sin respuesta'}")
     await page.wait_for_timeout(2500)
 
     # Cerrar cookies si aparecen

@@ -272,6 +272,8 @@ jobs:
           body: |
             Algo falló durante la actualización ${{ github.event_name == 'workflow_dispatch' && inputs.origen != 'programado' && 'MANUAL (lanzada a mano)' || 'automática' }} del catálogo.
 
+            ${{ env.MOTIVO_FALLO }}
+
             Revisá el detalle acá:
             ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
 

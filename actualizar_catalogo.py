@@ -6,7 +6,7 @@ Actualización automática del catálogo Automóviles Rueda
 - Historial diario: acumula todos los cambios del día aunque actualices varias veces
 - Regeneración de PDF, fotos y prompts solo de los coches afectados
 """
-import asyncio, copy, json, shutil
+import asyncio, copy, json, os, re, shutil
 from pathlib import Path
 from datetime import datetime
 
@@ -528,6 +528,47 @@ def generar_informe(nuevos, vendidos, cambios, anteriores, actuales,
     ]
     return "\n".join(lines)
 
+def lectura_fiable(anteriores_dwa: list, vivos: list) -> bool:
+    """¿La lectura de Das WeltAuto es creíble? Vacía, o con menos de la mitad de los coches que había, es un
+    fallo de la página o de la conexión, no una venta masiva (25/12/2026: devolvió 0 coches dos veces seguidas
+    y todos pasaron a «Retirado»)."""
+    if not vivos:
+        return False
+    publicados = [c for c in anteriores_dwa if c.get("estado") != "Retirado"]
+    return len(publicados) < 10 or len(vivos) * 2 >= len(publicados)
+
+def recuperar_fotos_archivadas(coches: list) -> int:
+    """Devuelve a su sitio las carpetas de coches que SIGUEN publicados y que una lectura fallida archivó como
+    « · RETIRADO». Solo si falta la carpeta del coche; entre varias copias, la última archivada."""
+    archivo, n = PHOTOS_DIR / "_archivo_carpetas_viejas", 0
+    if not archivo.is_dir():
+        return 0
+    for c in coches:
+        if c.get("estado") not in ("Disponible", "No disponible"):
+            continue
+        destino = PHOTOS_DIR / nombre_carpeta(c["n"], c["modelo"], c.get("precio", ""), c["estado"])
+        if destino.exists():
+            continue
+        base = nombre_carpeta(c["n"], c["modelo"], c.get("precio", ""), "Retirado")
+        copias = []
+        for d in archivo.iterdir():
+            m = re.fullmatch(re.escape(base) + r"(?: \((\d{4}-\d{2}-\d{2}) #(\d+)\))?", d.name)
+            if m and d.is_dir():
+                copias.append(((m[1] or "", int(m[2] or 0)), d))
+        if copias:
+            shutil.move(str(max(copias, key=lambda x: x[0])[1]), str(destino))
+            n += 1
+    return n
+
+def parar_por_lectura_fallida(leidos: int, antes: int):
+    motivo = (f"Das WeltAuto ha devuelto {leidos} coches y antes había {antes}. No se ha tocado nada: "
+              "la web sigue con los datos de la última lectura buena.")
+    print(f"::error::{motivo}")
+    if os.environ.get("GITHUB_ENV"):
+        with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as f:
+            f.write(f"MOTIVO_FALLO={motivo}\n")
+    raise SystemExit(1)
+
 async def main():
     print()
     print("=" * 60)
@@ -555,7 +596,20 @@ async def main():
                          "AppleWebKit/537.36 Chrome/120 Safari/537.36")
         )
         page = await ctx.new_page()
-        actuales_vivos = await obtener_coches_del_listado(page)
+        _antes_dwa = [c for c in anteriores if c.get("fuente") != "motorflash"]
+        for _intento in range(3):
+            actuales_vivos = await obtener_coches_del_listado(page)
+            if lectura_fiable(_antes_dwa, actuales_vivos):
+                break
+            print(f"  ⚠️  Lectura no fiable ({len(actuales_vivos)} coches), intento {_intento + 1} de 3")
+            if _intento < 2:
+                await page.wait_for_timeout(30000)
+        else:
+            parar_por_lectura_fallida(len(actuales_vivos),
+                                      len([c for c in _antes_dwa if c.get("estado") != "Retirado"]))
+        _rec = recuperar_fotos_archivadas(_antes_dwa)
+        if _rec:
+            print(f"  🗂  {_rec} carpeta(s) de fotos recuperadas del archivo")
         total    = len(actuales_vivos)
         for c in actuales_vivos:
             c["_total"] = total

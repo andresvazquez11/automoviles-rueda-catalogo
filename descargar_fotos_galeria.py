@@ -198,7 +198,7 @@ async def main():
     print(f"  ✅  ¡Completado!")
     print(f"  Coches procesados: {total}")
     print(f"  Total fotos: {sum(totales)}")
-    print(f"  Media por coche: {sum(totales)/total:.1f} fotos")
+    print(f"  Media por coche: {sum(totales)/max(total, 1):.1f} fotos")
     print(f"  Cada carpeta tiene: fotos + prompt_gemini.txt")
     print(f"  Carpeta: catalogo_automoviles_rueda/fotos/")
     print("=" * 60)
