@@ -1994,15 +1994,20 @@ def bloque_ejemplo_financiacion(car: dict, datos: dict) -> str:
             f"At the end of the {meses} months you can swap it for another car, hand it back or keep it by paying the final instalment.")
             + '</p>')
     legal = html.escape(fin.get("ejemplo", "").strip())
+    # Llamada (*) junto a la cuota; en la ficha nueva el texto legal baja al final de la página (mas.js, completa)
+    llamada = '<a class="rd-fe-ast" href="#legal-fin" aria-label="Condiciones de la financiación">*</a>' if legal else ''
+    condiciones = (
+        f'<a class="rd-fe-con" href="#legal-fin">{i18n_span("* Ver condiciones", "* See conditions")}</a>'
+        f'<div class="rd-fe-legal" id="legal-fin"><b>{i18n_span("Condiciones de la financiación", "Financing conditions")}</b>'
+        f'<p>{legal}</p><a class="chip" href="#rd-fin-ejemplo">{i18n_span("Volver a la cuota", "Back to the payment")}</a></div>') if legal else ''
     return (
         '\n  <section class="rd-fin-ejemplo" id="rd-fin-ejemplo">'
         '<div class="rd-fe-cab">'
         f'<span class="rd-fe-etq">{i18n_span("Ejemplo de financiación", "Financing example")}</span>'
         '<span class="rd-fe-ent">Das WeltAuto · Volkswagen Financial Services</span></div>'
         f'<div class="rd-fe-cuota"><span class="rd-fe-desde">{i18n_span("Desde", "From")}</span> '
-        f'<strong>{cuota}</strong><span class="rd-fe-mes">{i18n_span("/mes", "/month")}</span></div>'
-        f'<div class="rd-fe-datos">{celdas}</div>{flex}'
-        + (f'<p class="rd-fe-legal">{legal}</p>' if legal else '')
+        f'<strong>{cuota}</strong><span class="rd-fe-mes">{i18n_span("/mes", "/month")}</span>{llamada}</div>'
+        f'<div class="rd-fe-datos">{celdas}</div>{flex}{condiciones}'
         + f'{otra_cuota}</section>')
 
 # Opiniones de Google del concesionario. Se muestran solo con datos REALES:
