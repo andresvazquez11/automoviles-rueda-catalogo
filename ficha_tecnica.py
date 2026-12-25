@@ -404,6 +404,10 @@ async def _descargar(pendientes: list[dict]) -> dict[str, dict]:
     return nuevas
 
 
+def sin_extras(f: dict | None) -> bool:
+    return bool(f) and f.get("fuente") == "dwa" and not f.get("extras")
+
+
 def cargar_fichas() -> dict:
     if FICHAS_PATH.exists():
         try:
@@ -427,10 +431,15 @@ def main():
                        # ficha de MotorFlash casi vacía (leída con un diseño antiguo de su web): releer
                        or (c.get("fuente") == "motorflash"
                            and not fichas[clave_ficha(c)].get("dims")
-                           and not fichas[clave_ficha(c)].get("serie")))]
+                           and not fichas[clave_ficha(c)].get("serie"))
+                       # anuncio de DWA sin extras: se añaden a veces días después, así que se vuelve a mirar
+                       or sin_extras(fichas.get(clave_ficha(c))))]
     print(f"\n  📋 Fichas técnicas: {len(fichas)} guardadas, {len(pendientes)} por leer")
     if pendientes:
-        fichas.update(asyncio.run(_descargar(pendientes)))
+        for k, f in asyncio.run(_descargar(pendientes)).items():
+            # Releída y sigue sin extras: se queda la guardada, que ya está traducida
+            if not (sin_extras(f) and fichas.get(k, {}).get("huella") == f["huella"]):
+                fichas[k] = f
     # Traducir las nuevas y reintentar las que otro día quedaron sin traducir
     sin_ingles = [f for f in fichas.values() if not f.get("en") and _textos_traducibles(f)]
     if sin_ingles:
