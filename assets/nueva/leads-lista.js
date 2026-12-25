@@ -8,7 +8,7 @@ function tarL(l){const a=l.a,e=estL(l),v=vehL(l),pr=preL(l),ec=a&&!finL(l)?coche
  return'<article class="lt '+EL[e][1]+'" data-l="'+esc(l.id)+'"><header><div><b>'+esc(nomL(l))+'</b>'+(l.t?'<a href="tel:+'+wn(l.t)+'">'+tlf(l.t)+'</a>':'<span>Sin teléfono</span>')+'</div><span class="es '+EL[e][1]+'">'+EL[e][0]+'</span></header>'
  +'<p class="lco">'+(v?(f?'<a href="'+esc(f)+'" target="_blank" rel="noopener">'+esc(v)+'</a>':'<b>'+esc(v)+'</b>')+(pr?' <b>'+eur(pr)+'</b>':''):'')+'<small>'+(e==='otro'&&!l.s?'Tienda':oriL(l))+', '+haceL(l)+'</small></p>'
  +(ec.s==='ok'?'':'<p class="lav">'+(ec.s==='vendido'?'Ese coche ya está vendido. ':'Ese coche ya no está en la web. ')+(ec.alt.length?'El mensaje le ofrece '+(ec.alt.length===1?'uno parecido':ec.alt.length+' parecidos')+'.':'Ahora no hay ninguno parecido.')+'</p>')
- +A.map((p,i)=>'<div class="lav si"><b>'+TIP[p.tipo]+' un coche que busca</b>'+esc(p.coche)+(p.precio&&!p.est?', '+eur(p.precio)+(p.antes?', antes '+eur(p.antes):''):', sin precio todavía')+(p.pub?'':', aún sin publicar')+'<span><button data-t="av|'+i+'">Preparar mensaje</button><button data-t="ds|'+i+'">Ya no avisar</button></span></div>').join('')
+ +A.map((p,i)=>'<div class="lav si"><b>'+TIP[p.tipo]+' un coche que busca</b>'+datA(p)+'<span class="avb"><button class="p" data-t="vc|'+i+'">Ver el coche</button><button data-t="av|'+i+'">Preparar mensaje</button><button data-t="ds|'+i+'">Ya no avisar</button></span></div>').join('')
  +(a?'<div class="lps">'+PZ.map(p=>'<button data-t="p|'+p[0]+'" class="'+(a[p[0]]?'on':'')+(p[0]==='r'?' re':'')+(p[0]==='x'?' ce':'')+'" aria-pressed="'+!!a[p[0]]+'">'+ic(a[p[0]]&&p[0]!=='x'?'ok':p[2],18)+'<span>'+p[1]+(a[p[0]]?'<small>'+horaP(a[p[0]])+'</small>':'')+'</span></button>').join('')+'</div>':'')
  +(en.length?'<p class="len">'+en.map(h=>'Ficha enviada el '+fd(String(h.f).slice(0,10))+(h.coche?', '+esc(h.coche):'')).join('<br>')+'</p>':'')
  +'<div class="lbt"><button class="p" data-t="wa|"'+(l.t?'':' disabled')+'>'+ic('wa',20)+(q&&!a['w'+q]?'Enviar WhatsApp '+q:'WhatsApp')+'</button>'+(l.t?'<a href="tel:+'+wn(l.t)+'">'+ic('tel',20)+'Llamar</a>':'<button disabled>'+ic('tel',20)+'Llamar</button>')+(l.e?'<a class="so" href="mailto:'+esc(l.e)+'" aria-label="Correo a '+esc(l.e)+'">'+ic('mail',20)+'</a>':'')+'<button class="'+(m?'on':'')+'" data-t="ms|" aria-expanded="'+!!m+'">Mensaje</button></div>'
@@ -37,6 +37,7 @@ document.addEventListener('click',e=>{const s=e.target.closest('[data-cl],[data-
  else if(t==='ms'){MSJ[id]?delete MSJ[id]:MSJ[id]={};refL()}
  else if(t==='q'){MSJ[id]={q:+v};refL()}
  else if(t==='co')copia(txtL(l));
+ else if(t==='vc')verA(A());
  else if(t==='av'){MSJ[id]={q:0,x:A().msg};refL();aviso('Mensaje preparado. Revísalo y envíalo')}
  else if(t==='ds'){const p=A();RD_LEADS.descartar(id,p.al,p.b);refL()}
  else if(t==='np')nuevoP('l',id);else if(t==='vp')verP('l',id,+v);
