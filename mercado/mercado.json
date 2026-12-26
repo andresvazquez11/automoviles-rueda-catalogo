@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-25",
+ "fecha": "2026-12-26",
  "fuente": "coches.com y Carnovo (precio al contado anunciado)",
  "coches": {
   "1": {
@@ -12,6 +12,14 @@
    "anuncios": 8,
    "detalle": [
     {
+     "precio": 15400,
+     "km": 12874,
+     "anio": 2026,
+     "version": "1.0 MPI 59KW STYLE+ S/S",
+     "fuente": "Carnovo",
+     "url": "https://carnovo.com/es/stock/seat/ibiza/6cc1eb6c-0ef9-46dc-b62b-d57cbb8730da"
+    },
+    {
      "precio": 16500,
      "km": 13842,
      "anio": 2026,
@@ -20,7 +28,7 @@
      "url": "https://www.coches.com/coches-segunda-mano/ocasion-seat-ibiza-80-10-mpi-s_s-style-59kw.htm?id=x329XYwlpntK"
     },
     {
-     "precio": 15300,
+     "precio": 15000,
      "km": 13900,
      "anio": 2026,
      "version": "1.0 MPI S&S Style 59 kW (80 CV)",
@@ -66,20 +74,12 @@
      "version": "1.0 MPI S&S Style Plus 59 kW (80 CV)",
      "fuente": "coches.com",
      "url": "https://www.coches.com/coches-segunda-mano/ocasion-seat-ibiza-80-10-mpi-s_s-style-59kw.htm?id=a6B7-_ThSKYd"
-    },
-    {
-     "precio": 15800,
-     "km": 16029,
-     "anio": 2026,
-     "version": "1.0 MPI S&S Style 59 kW (80 CV)",
-     "fuente": "coches.com",
-     "url": "https://www.coches.com/coches-segunda-mano/ocasion-seat-ibiza-80-10-mpi-s_s-style-59kw.htm?id=g0YC-7jSsG8o"
     }
    ],
-   "media": 15550,
+   "media": 15500,
    "minimo": 14990,
    "maximo": 16500,
-   "diferencia": -350
+   "diferencia": -300
   },
   "2": {
    "n": 2,
@@ -304,7 +304,7 @@
    "anuncios": 8,
    "detalle": [
     {
-     "precio": 15300,
+     "precio": 15000,
      "km": 13900,
      "anio": 2026,
      "version": "1.0 MPI S&S Style 59 kW (80 CV)",
@@ -326,6 +326,14 @@
      "version": "1.0 MPI S&S Style 59 kW (80 CV)",
      "fuente": "coches.com",
      "url": "https://www.coches.com/coches-segunda-mano/ocasion-seat-ibiza-80-10-mpi-s_s-style-59kw.htm?id=qNKQ83w348Y4"
+    },
+    {
+     "precio": 15400,
+     "km": 12874,
+     "anio": 2026,
+     "version": "1.0 MPI 59KW STYLE+ S/S",
+     "fuente": "Carnovo",
+     "url": "https://carnovo.com/es/stock/seat/ibiza/6cc1eb6c-0ef9-46dc-b62b-d57cbb8730da"
     },
     {
      "precio": 15800,
@@ -358,20 +366,12 @@
      "version": "1.0 MPI S&S Style Plus 59 kW (80 CV)",
      "fuente": "coches.com",
      "url": "https://www.coches.com/coches-segunda-mano/ocasion-seat-ibiza-80-10-mpi-s_s-style-59kw.htm?id=0h7s2LRjDaW_"
-    },
-    {
-     "precio": 14990,
-     "km": 10862,
-     "anio": 2026,
-     "version": "1.0 MPI S&S Style Plus 59 kW (80 CV)",
-     "fuente": "coches.com",
-     "url": "https://www.coches.com/coches-segunda-mano/ocasion-seat-ibiza-80-10-mpi-s_s-style-59kw.htm?id=a6B7-_ThSKYd"
     }
    ],
-   "media": 15550,
+   "media": 15600,
    "minimo": 14990,
    "maximo": 16500,
-   "diferencia": -50
+   "diferencia": -100
   },
   "6": {
    "n": 6,
@@ -399,6 +399,14 @@
      "version": "1.0 TSI S&S Xperience XS 81 kW (110 CV)",
      "fuente": "coches.com",
      "url": "https://www.coches.com/coches-segunda-mano/ocasion-seat-arona-110-10-tsi-s_s-xperience-xs-110.htm?id=k1401UTh7VU9"
+    },
+    {
+     "precio": 16500,
+     "km": 49000,
+     "anio": 2022,
+     "version": "Arona 1.0 TSI 81 kW (110 CV) DSG X-Perience",
+     "fuente": "Carnovo",
+     "url": "https://carnovo.com/es/stock/seat/arona/3d112060-c779-4f40-ba3a-25c6dbbe3220"
     },
     {
      "precio": 16900,
@@ -447,14 +455,6 @@
      "version": "1.0 TSI 81kW (110CV) Xperience XL",
      "fuente": "coches.com",
      "url": "https://www.coches.com/coches-segunda-mano/ocasion-seat-arona-110-10-tsi-s_s-xperience-110.htm?id=vK2xVAg38ajS"
-    },
-    {
-     "precio": 16500,
-     "km": 48371,
-     "anio": 2023,
-     "version": "1.0 TSI S&S Xperience XS Edition 81 kW (110 CV)",
-     "fuente": "coches.com",
-     "url": "https://www.coches.com/coches-segunda-mano/ocasion-seat-arona-110-10-tsi-s_s-xperience-xs-edition-110.htm?id=M9aM-YXomZEN"
     }
    ],
    "media": 16150,
@@ -530,7 +530,7 @@
      "url": "https://www.coches.com/coches-segunda-mano/ocasion-seat-arona-116-10-tsi-s_s-style-115.htm?id=UCqghrfsxPpB"
     },
     {
-     "precio": 19900,
+     "precio": 19400,
      "km": 12000,
      "anio": 2026,
      "version": "1.0 TSI S&S FR 85 kW (115 CV)",
@@ -538,10 +538,10 @@
      "url": "https://www.coches.com/coches-segunda-mano/ocasion-seat-arona-116-10-tsi-s_s-fr-xm-115.htm?id=lXBu2vCS4b3O"
     }
    ],
-   "media": 20950,
-   "minimo": 19900,
+   "media": 20900,
+   "minimo": 19400,
    "maximo": 22200,
-   "diferencia": 950
+   "diferencia": 1000
   },
   "10": {
    "n": 10,
@@ -680,26 +680,26 @@
      "url": "https://www.coches.com/coches-segunda-mano/ocasion-seat-arona-115-10-tsi-s_s-x-perience-115.htm?id=wDsD0KQii7It"
     },
     {
+     "precio": 19800,
+     "km": 15333,
+     "anio": 2025,
+     "version": "1.0 TSI 85KW STYLE SPECIAL EDITION DSG 5P",
+     "fuente": "Carnovo",
+     "url": "https://carnovo.com/es/stock/seat/arona/aadbf8be-0b21-4163-9418-89a8a105c24b"
+    },
+    {
      "precio": 16990,
      "km": 15446,
      "anio": 2025,
      "version": "1.0 TSI Style Special Edition 85 kW (115 CV)",
      "fuente": "coches.com",
      "url": "https://www.coches.com/coches-segunda-mano/ocasion-seat-arona-115-10-tsi-s_s-x-perience-115.htm?id=nsBLPnA7dmm1"
-    },
-    {
-     "precio": 17490,
-     "km": 13367,
-     "anio": 2025,
-     "version": "1.0 TSI 85kW (115CV) Style XM",
-     "fuente": "coches.com",
-     "url": "https://www.coches.com/coches-segunda-mano/ocasion-seat-arona-116-10-tsi-s_s-style-115.htm?id=qc3SHR7K9hB-"
     }
    ],
-   "media": 18000,
+   "media": 18300,
    "minimo": 16990,
-   "maximo": 19300,
-   "diferencia": -100
+   "maximo": 19800,
+   "diferencia": -400
   },
   "12": {
    "n": 12,
@@ -800,7 +800,7 @@
    "anuncios": 7,
    "detalle": [
     {
-     "precio": 27711,
+     "precio": 27490,
      "km": 5970,
      "anio": 2025,
      "version": "1.5 eTSI DSG 110 kW (150 CV)",
@@ -856,10 +856,10 @@
      "url": "https://www.coches.com/km0/seminuevo-cupra-leon-150-15-etsi-dsg-110kw.htm?id=aGeZswLh22kv"
     }
    ],
-   "media": 30000,
-   "minimo": 27711,
+   "media": 29950,
+   "minimo": 27490,
    "maximo": 32700,
-   "diferencia": 900
+   "diferencia": 950
   },
   "15": {
    "n": 15,
@@ -990,7 +990,7 @@
      "url": "https://www.coches.com/coches-segunda-mano/ocasion-seat-ibiza-80-10-mpi-s_s-style-59kw.htm?id=qNKQ83w348Y4"
     },
     {
-     "precio": 15300,
+     "precio": 15000,
      "km": 13900,
      "anio": 2026,
      "version": "1.0 MPI S&S Style 59 kW (80 CV)",
@@ -1006,16 +1006,16 @@
      "url": "https://www.coches.com/coches-segunda-mano/ocasion-seat-ibiza-80-10-mpi-s_s-style-59kw.htm?id=x329XYwlpntK"
     },
     {
-     "precio": 14990,
-     "km": 11366,
+     "precio": 15400,
+     "km": 12874,
      "anio": 2026,
-     "version": "1.0 MPI S&S Style 59 kW (80 CV)",
-     "fuente": "coches.com",
-     "url": "https://www.coches.com/coches-segunda-mano/ocasion-seat-ibiza-80-10-mpi-s_s-style-59kw.htm?id=Ba6ypEYR6cbT"
+     "version": "1.0 MPI 59KW STYLE+ S/S",
+     "fuente": "Carnovo",
+     "url": "https://carnovo.com/es/stock/seat/ibiza/6cc1eb6c-0ef9-46dc-b62b-d57cbb8730da"
     }
    ],
    "media": 15700,
-   "minimo": 14990,
+   "minimo": 15000,
    "maximo": 16500,
    "diferencia": -800
   },
@@ -1345,6 +1345,14 @@
      "url": "https://www.coches.com/coches-segunda-mano/ocasion-seat-ibiza-80-10-mpi-s_s-style-59kw.htm?id=a6B7-_ThSKYd"
     },
     {
+     "precio": 15400,
+     "km": 12874,
+     "anio": 2026,
+     "version": "1.0 MPI 59KW STYLE+ S/S",
+     "fuente": "Carnovo",
+     "url": "https://carnovo.com/es/stock/seat/ibiza/6cc1eb6c-0ef9-46dc-b62b-d57cbb8730da"
+    },
+    {
      "precio": 16500,
      "km": 13842,
      "anio": 2026,
@@ -1353,7 +1361,7 @@
      "url": "https://www.coches.com/coches-segunda-mano/ocasion-seat-ibiza-80-10-mpi-s_s-style-59kw.htm?id=x329XYwlpntK"
     },
     {
-     "precio": 15300,
+     "precio": 15000,
      "km": 13900,
      "anio": 2026,
      "version": "1.0 MPI S&S Style 59 kW (80 CV)",
@@ -1375,20 +1383,12 @@
      "version": "1.0 MPI S&S Style 59 kW (80 CV)",
      "fuente": "coches.com",
      "url": "https://www.coches.com/coches-segunda-mano/ocasion-seat-ibiza-80-10-mpi-s_s-style-59kw.htm?id=qNKQ83w348Y4"
-    },
-    {
-     "precio": 15500,
-     "km": 8143,
-     "anio": 2026,
-     "version": "1.0 MPI 80 STYLE+ 5P",
-     "fuente": "coches.com",
-     "url": "https://www.coches.com/km0/seminuevo-seat-ibiza-80-10-mpi-s_s-style-xm-80.htm?id=1AgJk-AVvpby"
     }
    ],
-   "media": 15450,
+   "media": 15400,
    "minimo": 14990,
    "maximo": 16500,
-   "diferencia": -550
+   "diferencia": -500
   },
   "22": {
    "n": 22,
@@ -1456,18 +1456,18 @@
      "url": "https://www.coches.com/coches-segunda-mano/ocasion-seat-arona-116-10-tsi-s_s-style-115.htm?id=GVTQ0DqOEmTD"
     },
     {
-     "precio": 18890,
-     "km": 19733,
+     "precio": 19200,
+     "km": 26310,
      "anio": 2026,
-     "version": "1.0 TSI S&S Style + Sound 85 kW (115 CV)",
-     "fuente": "coches.com",
-     "url": "https://www.coches.com/coches-segunda-mano/ocasion-seat-arona-116-10-tsi-s_s-style-115.htm?id=_sO1dHEYNfd1"
+     "version": "1.0 TSI 85KW STYLE+ S/S 5P",
+     "fuente": "Carnovo",
+     "url": "https://carnovo.com/es/stock/seat/arona/293e82b1-a4e5-48a0-9d27-674bff0c2d7f"
     }
    ],
-   "media": 18450,
+   "media": 18500,
    "minimo": 16590,
-   "maximo": 18900,
-   "diferencia": 450
+   "maximo": 19200,
+   "diferencia": 400
   },
   "23": {
    "n": 23,
@@ -1550,505 +1550,6 @@
   },
   "24": {
    "n": 24,
-   "coche": "CUPRA Terramar 1.5 eTSI DSG 110 kW (150 CV)",
-   "url_nuestra": "/esp/concesionario-seat-automoviles-rueda/cupra-terramar-gasolina-150-cv-del-2026-en-malaga/163429723",
-   "nuestro": 35900,
-   "km": 3280,
-   "anio": 2026,
-   "anuncios": 8,
-   "detalle": [
-    {
-     "precio": 37360,
-     "km": 5000,
-     "anio": 2026,
-     "version": "1.5 eTSI DSG 110 kW (150 CV)",
-     "fuente": "coches.com",
-     "url": "https://www.coches.com/km0/seminuevo-cupra-terramar-150-15-etsi-110-dsg.htm?id=rnpg-RIEKVjc"
-    },
-    {
-     "precio": 36990,
-     "km": 113,
-     "anio": 2026,
-     "version": "1.5 eTSI Beyond 110 DSG",
-     "fuente": "coches.com",
-     "url": "https://www.coches.com/km0/seminuevo-cupra-terramar-150-15-etsi-beyond-110-dsg.htm?id=eUUZnjt12EQR"
-    },
-    {
-     "precio": 37695,
-     "km": 1,
-     "anio": 2026,
-     "version": "1.5 eTSI Beyond DSG 110 kW (150 CV)",
-     "fuente": "coches.com",
-     "url": "https://www.coches.com/km0/seminuevo-cupra-terramar-150-15-etsi-beyond-110-dsg.htm?id=46LxIfeNhDMF"
-    },
-    {
-     "precio": 40050,
-     "km": 0,
-     "anio": 2026,
-     "version": "1.5 eTSI 110kW (150 CV) DSG",
-     "fuente": "coches.com",
-     "url": "https://www.coches.com/km0/seminuevo-cupra-terramar-150-15-etsi-110-dsg.htm?id=Ew_J5KHPokg0"
-    },
-    {
-     "precio": 33500,
-     "km": 8125,
-     "anio": 2026,
-     "version": "1.5 ETSI 110 KW (150 CV) DSG 7 VEL",
-     "fuente": "Carnovo",
-     "url": "https://carnovo.com/es/stock/cupra/terramar/781b8500-9e60-4d56-95ed-4b0a54b0359b"
-    },
-    {
-     "precio": 36900,
-     "km": 11912,
-     "anio": 2026,
-     "version": "1.5 eTSI 110kW (150 CV) DSG",
-     "fuente": "coches.com",
-     "url": "https://www.coches.com/coches-segunda-mano/ocasion-cupra-terramar-150-15-etsi-110-dsg.htm?id=3hcHDGix86wn"
-    },
-    {
-     "precio": 37990,
-     "km": 12842,
-     "anio": 2026,
-     "version": "1.5 eTSI 110kW (150 CV) DSG",
-     "fuente": "coches.com",
-     "url": "https://www.coches.com/coches-segunda-mano/ocasion-cupra-terramar-150-15-etsi-110-dsg.htm?id=gIhHXMvvIXS6"
-    },
-    {
-     "precio": 34700,
-     "km": 14884,
-     "anio": 2026,
-     "version": "1.5 ETSI MHEV 110KW DSG",
-     "fuente": "Carnovo",
-     "url": "https://carnovo.com/es/stock/cupra/terramar/0d268aea-4494-4bea-93cf-a8cbaf757cfd"
-    }
-   ],
-   "media": 36900,
-   "minimo": 33500,
-   "maximo": 40050,
-   "diferencia": -1000
-  },
-  "25": {
-   "n": 25,
-   "coche": "CUPRA Tavascan 77kWh Endurance 210 kW (286 CV)",
-   "url_nuestra": "/esp/concesionario-seat-automoviles-rueda/cupra-tavascan-electrico-286-cv-del-2025-en-malaga/156976378",
-   "nuestro": 35900,
-   "km": 22510,
-   "anio": 2025,
-   "anuncios": 0,
-   "detalle": []
-  },
-  "26": {
-   "n": 26,
-   "coche": "SEAT León 1.5 eTSI S&S FR Special Edition DSG 110 kW (150 CV)",
-   "url_nuestra": "/esp/concesionario-seat-automoviles-rueda/seat-leon-gasolina-150-cv-del-2025-en-malaga/151393698",
-   "nuestro": 27900,
-   "km": 1550,
-   "anio": 2025,
-   "anuncios": 5,
-   "detalle": [
-    {
-     "precio": 24599,
-     "km": 9349,
-     "anio": 2025,
-     "version": "1.5 eTSI FR Special Edition",
-     "fuente": "coches.com",
-     "url": "https://www.coches.com/km0/seminuevo-seat-leon-150-15-etsi-dsg-7-s_s-fr-special-edition-150.htm?id=wsP0nQVnTMKk"
-    },
-    {
-     "precio": 26900,
-     "km": 9681,
-     "anio": 2025,
-     "version": "1.5 eTSI S&S FR Special Edition DSG 110 kW (150 CV)",
-     "fuente": "coches.com",
-     "url": "https://www.coches.com/km0/seminuevo-seat-leon-150-15-etsi-dsg-7-s_s-fr-special-edition-150.htm?id=fHxz4LKnzEek"
-    },
-    {
-     "precio": 28600,
-     "km": 1000,
-     "anio": 2026,
-     "version": "1.5 eTSI S&S FR Special Edition DSG 110 kW (150 CV)",
-     "fuente": "coches.com",
-     "url": "https://www.coches.com/km0/seminuevo-seat-leon-150-15-etsi-dsg-7-s_s-fr-special-edition-150.htm?id=xeqQfGLo6B6E"
-    },
-    {
-     "precio": 28763,
-     "km": 15,
-     "anio": 2026,
-     "version": "1.5 eTSI S&S FR Special Edition DSG 110 kW (150 CV)",
-     "fuente": "coches.com",
-     "url": "https://www.coches.com/km0/seminuevo-seat-leon-150-15-etsi-dsg-7-s_s-fr-special-edition-150.htm?id=z_BLKbguPt4d"
-    },
-    {
-     "precio": 28976,
-     "km": 2,
-     "anio": 2026,
-     "version": "1.5 eTSI S&S FR Special Edition DSG 110 kW (150 CV)",
-     "fuente": "coches.com",
-     "url": "https://www.coches.com/km0/seminuevo-seat-leon-150-15-etsi-dsg-7-s_s-fr-special-edition-150.htm?id=Ayei1MB_bosM"
-    }
-   ],
-   "media": 27550,
-   "minimo": 24599,
-   "maximo": 28976,
-   "diferencia": 350
-  },
-  "27": {
-   "n": 27,
-   "coche": "SEAT Arona 1.0 TSI S&S FR Plus DSG 81 kW (110 CV)",
-   "url_nuestra": "/esp/concesionario-seat-automoviles-rueda/seat-arona-gasolina-110-cv-del-2022-en-malaga/151394046",
-   "nuestro": 17500,
-   "km": 78233,
-   "anio": 2022,
-   "anuncios": 5,
-   "detalle": [
-    {
-     "precio": 17499,
-     "km": 56461,
-     "anio": 2022,
-     "version": "1.0 TSI FR",
-     "fuente": "coches.com",
-     "url": "https://www.coches.com/coches-segunda-mano/ocasion-seat-arona-110-10-tsi-s_s-fr-dsg7-110.htm?id=igmegnou5d48"
-    },
-    {
-     "precio": 16290,
-     "km": 50500,
-     "anio": 2022,
-     "version": "1.0 TSI 81kW (110CV) DSG FR",
-     "fuente": "coches.com",
-     "url": "https://www.coches.com/coches-segunda-mano/ocasion-seat-arona-110-10-tsi-s_s-fr-dsg7-110.htm?id=yxfRsX1KkvMY"
-    },
-    {
-     "precio": 18990,
-     "km": 52000,
-     "anio": 2023,
-     "version": "1.0 TSI S&S FR DSG7 XM 110",
-     "fuente": "coches.com",
-     "url": "https://www.coches.com/coches-segunda-mano/ocasion-seat-arona-110-10-tsi-s_s-fr-dsg7-xm-110.htm?id=SU2ke8o1lIxK"
-    },
-    {
-     "precio": 17350,
-     "km": 45723,
-     "anio": 2023,
-     "version": "1.0 TSI S&S FR XL DSG 81 kW (110 CV)",
-     "fuente": "coches.com",
-     "url": "https://www.coches.com/coches-segunda-mano/ocasion-seat-arona-110-10-tsi-s_s-fr-dsg7-110.htm?id=siIfHOspbXMi"
-    },
-    {
-     "precio": 18000,
-     "km": 44000,
-     "anio": 2023,
-     "version": "1.0 TSI S&S FR DSG7 XM 110",
-     "fuente": "coches.com",
-     "url": "https://www.coches.com/coches-segunda-mano/ocasion-seat-arona-110-10-tsi-s_s-fr-dsg7-xm-110.htm?id=XLyhJDVpXo4P"
-    }
-   ],
-   "media": 17650,
-   "minimo": 16290,
-   "maximo": 18990,
-   "diferencia": -150
-  },
-  "28": {
-   "n": 28,
-   "coche": "CUPRA Formentor 1.5 TSI 110 kW (150 CV)",
-   "url_nuestra": "/esp/concesionario-seat-automoviles-rueda/cupra-formentor-gasolina-150-cv-del-2025-en-malaga/151394958",
-   "nuestro": 28900,
-   "km": 14172,
-   "anio": 2025,
-   "anuncios": 7,
-   "detalle": [
-    {
-     "precio": 31790,
-     "km": 13575,
-     "anio": 2025,
-     "version": "1.5 eTSI 110kW (150 CV) DSG",
-     "fuente": "Carnovo",
-     "url": "https://carnovo.com/es/stock/cupra/formentor/6dd79de8-b00e-49ab-82f6-36ca6593f1ca"
-    },
-    {
-     "precio": 32990,
-     "km": 19415,
-     "anio": 2025,
-     "version": "1.5 eTSI 110kW (150 CV) DSG",
-     "fuente": "Carnovo",
-     "url": "https://carnovo.com/es/stock/cupra/formentor/6b4c2c3f-6309-4e49-a1b9-078b6877771d"
-    },
-    {
-     "precio": 28600,
-     "km": 8816,
-     "anio": 2025,
-     "version": "1.5 TSI 110kW (150 CV)",
-     "fuente": "coches.com",
-     "url": "https://www.coches.com/km0/seminuevo-cupra-formentor-150-15-tsi-150.htm?id=BXetuoYEnyaT"
-    },
-    {
-     "precio": 28400,
-     "km": 6363,
-     "anio": 2025,
-     "version": "1.5 TSI 110 kW (150 CV)",
-     "fuente": "coches.com",
-     "url": "https://www.coches.com/km0/seminuevo-cupra-formentor-150-15-tsi-150.htm?id=usKRDU-scekX"
-    },
-    {
-     "precio": 23199,
-     "km": 14913,
-     "anio": 2024,
-     "version": "1.5 TSI ACT",
-     "fuente": "coches.com",
-     "url": "https://www.coches.com/coches-segunda-mano/ocasion-cupra-formentor-150-15-tsi-150.htm?id=bv4Fm0fqrnhI"
-    },
-    {
-     "precio": 28790,
-     "km": 9884,
-     "anio": 2026,
-     "version": "1.5 TSI 110 kW (150 CV)",
-     "fuente": "coches.com",
-     "url": "https://www.coches.com/km0/seminuevo-cupra-formentor-150-15-tsi-150.htm?id=KGT5PZo4vZMe"
-    },
-    {
-     "precio": 24690,
-     "km": 25257,
-     "anio": 2024,
-     "version": "1.5 TSI 110kW (150 CV)",
-     "fuente": "coches.com",
-     "url": "https://www.coches.com/coches-segunda-mano/ocasion-cupra-formentor-150-15-tsi-150.htm?id=rCPxDf1Ct-cU"
-    }
-   ],
-   "media": 28350,
-   "minimo": 23199,
-   "maximo": 32990,
-   "diferencia": 550
-  },
-  "29": {
-   "n": 29,
-   "coche": "CUPRA Leon Sportstourer 1.5 eTSI DSG 110 kW (150 CV)",
-   "url_nuestra": "/esp/concesionario-seat-automoviles-rueda/cupra-leon-sportstourer-gasolina-150-cv-del-2025-en-malaga/156969010",
-   "nuestro": 27900,
-   "km": 19966,
-   "anio": 2025,
-   "anuncios": 8,
-   "detalle": [
-    {
-     "precio": 31990,
-     "km": 22604,
-     "anio": 2025,
-     "version": "SP 1.5 eTSI 110kW (150CV) DSG",
-     "fuente": "Carnovo",
-     "url": "https://carnovo.com/es/stock/cupra/leon/a2ca3e74-0a2c-4ded-a48e-5b46f484cb78"
-    },
-    {
-     "precio": 27900,
-     "km": 23010,
-     "anio": 2025,
-     "version": "1.5 eTSI DSG 110 kW (150 CV)",
-     "fuente": "coches.com",
-     "url": "https://www.coches.com/coches-segunda-mano/ocasion-cupra-leon-150-sportstourer-15-etsi-110-dsg.htm?id=pUu7LrdIX_QP"
-    },
-    {
-     "precio": 29290,
-     "km": 15785,
-     "anio": 2025,
-     "version": "1.5 eTSI DSG 110 kW (150 CV)",
-     "fuente": "coches.com",
-     "url": "https://www.coches.com/coches-segunda-mano/ocasion-cupra-leon-150-sportstourer-15-etsi-110-dsg.htm?id=-RuQwRc1VFsX"
-    },
-    {
-     "precio": 25990,
-     "km": 25439,
-     "anio": 2025,
-     "version": "SP 1.5 eTSI 110kW (150CV) DSG",
-     "fuente": "Carnovo",
-     "url": "https://carnovo.com/es/stock/cupra/leon/e6aa7c7a-4f3b-450c-b315-fb03277d01e9"
-    },
-    {
-     "precio": 26900,
-     "km": 13909,
-     "anio": 2025,
-     "version": "1.5 ETSI MHEV 150 DSG 5P (EDGE PACK)",
-     "fuente": "coches.com",
-     "url": "https://www.coches.com/coches-segunda-mano/ocasion-cupra-leon-150-15-etsi-110-dsg.htm?id=sIlO3C70uH7y"
-    },
-    {
-     "precio": 27690,
-     "km": 26392,
-     "anio": 2025,
-     "version": "1.5 eTSI DSG 110 kW (150 CV)",
-     "fuente": "coches.com",
-     "url": "https://www.coches.com/coches-segunda-mano/ocasion-cupra-leon-150-sportstourer-15-etsi-110-dsg.htm?id=14pqoRf0ghvd"
-    },
-    {
-     "precio": 26200,
-     "km": 26494,
-     "anio": 2025,
-     "version": "1.5 ETSI MHEV 150 DSG 5P",
-     "fuente": "coches.com",
-     "url": "https://www.coches.com/coches-segunda-mano/ocasion-cupra-leon-150-15-etsi-110-dsg.htm?id=WRQlfsai_Lb9"
-    },
-    {
-     "precio": 26890,
-     "km": 27138,
-     "anio": 2025,
-     "version": "1.5 eTSI DSG 110 kW (150 CV)",
-     "fuente": "coches.com",
-     "url": "https://www.coches.com/coches-segunda-mano/ocasion-cupra-leon-150-sportstourer-15-etsi-110-dsg.htm?id=VpfyJlV6pd_1"
-    }
-   ],
-   "media": 27850,
-   "minimo": 25990,
-   "maximo": 31990,
-   "diferencia": 50
-  },
-  "30": {
-   "n": 30,
-   "coche": "CUPRA León 1.5 TSI e-Hybrid DSG 150 kW (204 CV)",
-   "url_nuestra": "/esp/concesionario-seat-automoviles-rueda/cupra-leon-hibrido-electro-gasolina-204-cv-del-2025-en-malaga/151395138",
-   "nuestro": 33900,
-   "km": 3600,
-   "anio": 2025,
-   "anuncios": 7,
-   "detalle": [
-    {
-     "precio": 30900,
-     "km": 5240,
-     "anio": 2025,
-     "version": "1.5 TSI e-Hybrid DSG 150 kW (204 CV)",
-     "fuente": "coches.com",
-     "url": "https://www.coches.com/km0/seminuevo-cupra-leon-204-14-tsi-e-hybrid-dsg-204.htm?id=4gfB2uzs0cQh"
-    },
-    {
-     "precio": 30490,
-     "km": 6533,
-     "anio": 2025,
-     "version": "1.5 TSI e-Hybrid 150W (204CV) DSG",
-     "fuente": "coches.com",
-     "url": "https://www.coches.com/km0/seminuevo-cupra-leon-204-15-tsi-e-hybrid-150kw-dsg.htm?id=oMU9fD3k3pow"
-    },
-    {
-     "precio": 33900,
-     "km": 50,
-     "anio": 2025,
-     "version": "1.5 TSI e-Hybrid 150kW DSG",
-     "fuente": "coches.com",
-     "url": "https://www.coches.com/km0/seminuevo-cupra-leon-204-15-tsi-e-hybrid-150kw-dsg.htm?id=dkGRMTdP1h_Y"
-    },
-    {
-     "precio": 30490,
-     "km": 7458,
-     "anio": 2025,
-     "version": "1.5 TSI e-Hybrid 150W (204CV) DSG",
-     "fuente": "coches.com",
-     "url": "https://www.coches.com/km0/seminuevo-cupra-leon-204-15-tsi-e-hybrid-150kw-dsg.htm?id=N0uFrs7N6Oj4"
-    },
-    {
-     "precio": 30490,
-     "km": 10509,
-     "anio": 2025,
-     "version": "1.5 TSI e-Hybrid 150W (204CV) DSG",
-     "fuente": "coches.com",
-     "url": "https://www.coches.com/coches-segunda-mano/ocasion-cupra-leon-204-15-tsi-e-hybrid-150kw-dsg.htm?id=wguIxOxrhZtT"
-    },
-    {
-     "precio": 29990,
-     "km": 11146,
-     "anio": 2025,
-     "version": "1.5 TSI e-Hybrid DSG 150 kW (204 CV)",
-     "fuente": "coches.com",
-     "url": "https://www.coches.com/coches-segunda-mano/ocasion-cupra-leon-204-14-tsi-e-hybrid-dsg-204.htm?id=csaY0X2T8W2R"
-    },
-    {
-     "precio": 30490,
-     "km": 11243,
-     "anio": 2025,
-     "version": "1.5 TSI e-Hybrid 150W (204CV) DSG",
-     "fuente": "coches.com",
-     "url": "https://www.coches.com/coches-segunda-mano/ocasion-cupra-leon-204-15-tsi-e-hybrid-150kw-dsg.htm?id=q7SO4ZGe72GU"
-    }
-   ],
-   "media": 30950,
-   "minimo": 29990,
-   "maximo": 33900,
-   "diferencia": 2950
-  },
-  "31": {
-   "n": 31,
-   "coche": "CUPRA León 1.4 e-Hybrid DSG 180 kW (245 CV)",
-   "url_nuestra": "/esp/concesionario-seat-automoviles-rueda/cupra-leon-hibrido-electro-gasolina-245-cv-del-2021-en-malaga/155656894",
-   "nuestro": 23900,
-   "km": 65890,
-   "anio": 2021,
-   "anuncios": 8,
-   "detalle": [
-    {
-     "precio": 24990,
-     "km": 80500,
-     "anio": 2021,
-     "version": "1.4 e-Hybrid 180kW (245CV) DSG",
-     "fuente": "coches.com",
-     "url": "https://www.coches.com/coches-segunda-mano/ocasion-cupra-leon-245-14-tsi-vz-e-hybrid-dsg-245.htm?id=nZ1mH0Mb_Z6A"
-    },
-    {
-     "precio": 21990,
-     "km": 80700,
-     "anio": 2021,
-     "version": "1.4 e-Hybrid 180kW (245CV) DSG",
-     "fuente": "coches.com",
-     "url": "https://www.coches.com/coches-segunda-mano/ocasion-cupra-leon-245-14-tsi-vz-e-hybrid-dsg-245.htm?id=XToQpYURfLzb"
-    },
-    {
-     "precio": 26190,
-     "km": 82801,
-     "anio": 2021,
-     "version": "1.4 e-Hybrid DSG 180 kW (245 CV)",
-     "fuente": "coches.com",
-     "url": "https://www.coches.com/coches-segunda-mano/ocasion-cupra-leon-245-14-tsi-vz-e-hybrid-dsg-245.htm?id=clCrvNpI-Yr7"
-    },
-    {
-     "precio": 25990,
-     "km": 92128,
-     "anio": 2021,
-     "version": "1.4 e-Hybrid 180kW (245CV) DSG",
-     "fuente": "coches.com",
-     "url": "https://www.coches.com/coches-segunda-mano/ocasion-cupra-leon-245-14-tsi-vz-e-hybrid-dsg-245.htm?id=Sdky13ySdXTq"
-    },
-    {
-     "precio": 24990,
-     "km": 98000,
-     "anio": 2021,
-     "version": "1.4 e-Hybrid 180kW (245CV) DSG",
-     "fuente": "coches.com",
-     "url": "https://www.coches.com/coches-segunda-mano/ocasion-cupra-leon-245-14-tsi-vz-e-hybrid-dsg-245.htm?id=b_s2jodYsP0j"
-    },
-    {
-     "precio": 25490,
-     "km": 72114,
-     "anio": 2020,
-     "version": "1.4 e-Hybrid DSG 180 kW (245 CV)",
-     "fuente": "coches.com",
-     "url": "https://www.coches.com/coches-segunda-mano/ocasion-cupra-leon-245-14-tsi-vz-e-hybrid-dsg-245.htm?id=UFjFNL-KkKj1"
-    },
-    {
-     "precio": 20999,
-     "km": 73666,
-     "anio": 2020,
-     "version": "1.4 e-HYBRID",
-     "fuente": "coches.com",
-     "url": "https://www.coches.com/coches-segunda-mano/ocasion-cupra-leon-245-14-tsi-vz-e-hybrid-dsg-245.htm?id=OTYHXki5_iyw"
-    },
-    {
-     "precio": 25490,
-     "km": 85000,
-     "anio": 2020,
-     "version": "1.4 e-Hybrid 180kW (245CV) DSG",
-     "fuente": "coches.com",
-     "url": "https://www.coches.com/coches-segunda-mano/ocasion-cupra-leon-245-14-tsi-vz-e-hybrid-dsg-245.htm?id=YeBHBXYxjyRw"
-    }
-   ],
-   "media": 24500,
-   "minimo": 20999,
-   "maximo": 26190,
-   "diferencia": -600
-  },
-  "32": {
-   "n": 32,
    "coche": "CUPRA León 1.5 eTSI DSG 110 kW (150 CV)",
    "url_nuestra": "/esp/concesionario-seat-automoviles-rueda/cupra-leon-gasolina-150-cv-del-2026-en-malaga/212437749",
    "nuestro": 28900,
@@ -2113,21 +1614,21 @@
      "url": "https://www.coches.com/coches-segunda-mano/ocasion-cupra-leon-150-15-etsi-dsg-110kw.htm?id=dR4KObwgzfGJ"
     },
     {
-     "precio": 30800,
-     "km": 11350,
+     "precio": 27450,
+     "km": 25704,
      "anio": 2026,
-     "version": "1.5 ETSI MHEV 110KW DSG 5P",
-     "fuente": "Carnovo",
-     "url": "https://carnovo.com/es/stock/cupra/leon/37036134-6e11-444b-b864-a9a96ee070b2"
+     "version": "1.5 eTSI DSG 110 kW (150 CV)",
+     "fuente": "coches.com",
+     "url": "https://www.coches.com/coches-segunda-mano/ocasion-cupra-leon-150-15-etsi-110-dsg.htm?id=cOvhvzYsPBX7"
     }
    ],
-   "media": 28550,
+   "media": 28100,
    "minimo": 25490,
    "maximo": 30800,
-   "diferencia": 350
+   "diferencia": 800
   },
-  "33": {
-   "n": 33,
+  "25": {
+   "n": 25,
    "coche": "SEAT Ibiza 1.0 TSI S&S Style 85 kW (115 CV)",
    "url_nuestra": "/esp/concesionario-seat-automoviles-rueda/seat-ibiza-gasolina-115-cv-del-2026-en-malaga/212000127",
    "nuestro": 20500,
@@ -2205,8 +1706,8 @@
    "maximo": 21140,
    "diferencia": 300
   },
-  "34": {
-   "n": 34,
+  "26": {
+   "n": 26,
    "coche": "SEAT Ibiza 1.0 MPI S&S Style 59 kW (80 CV)",
    "url_nuestra": "/esp/concesionario-seat-automoviles-rueda/seat-ibiza-gasolina-80-cv-del-2026-en-malaga/211998213",
    "nuestro": 15700,
@@ -2255,7 +1756,7 @@
      "url": "https://www.coches.com/coches-segunda-mano/ocasion-seat-ibiza-80-10-mpi-s_s-style-59kw.htm?id=qNKQ83w348Y4"
     },
     {
-     "precio": 15300,
+     "precio": 15000,
      "km": 13900,
      "anio": 2026,
      "version": "1.0 MPI S&S Style 59 kW (80 CV)",
@@ -2271,21 +1772,21 @@
      "url": "https://www.coches.com/coches-segunda-mano/ocasion-seat-ibiza-80-10-mpi-s_s-style-59kw.htm?id=x329XYwlpntK"
     },
     {
-     "precio": 14990,
-     "km": 11366,
+     "precio": 15400,
+     "km": 12874,
      "anio": 2026,
-     "version": "1.0 MPI S&S Style 59 kW (80 CV)",
-     "fuente": "coches.com",
-     "url": "https://www.coches.com/coches-segunda-mano/ocasion-seat-ibiza-80-10-mpi-s_s-style-59kw.htm?id=Ba6ypEYR6cbT"
+     "version": "1.0 MPI 59KW STYLE+ S/S",
+     "fuente": "Carnovo",
+     "url": "https://carnovo.com/es/stock/seat/ibiza/6cc1eb6c-0ef9-46dc-b62b-d57cbb8730da"
     }
    ],
    "media": 15700,
-   "minimo": 14990,
+   "minimo": 15000,
    "maximo": 16500,
    "diferencia": 0
   },
-  "35": {
-   "n": 35,
+  "27": {
+   "n": 27,
    "coche": "CUPRA León 1.5 eTSI DSG 110 kW (150 CV)",
    "url_nuestra": "/esp/concesionario-seat-automoviles-rueda/cupra-leon-gasolina-150-cv-del-2026-en-malaga/208257926",
    "nuestro": 30900,
@@ -2363,8 +1864,8 @@
    "maximo": 36950,
    "diferencia": -1150
   },
-  "36": {
-   "n": 36,
+  "28": {
+   "n": 28,
    "coche": "CUPRA León 1.5 TSI e-Hybrid DSG 150 kW (204 CV)",
    "url_nuestra": "/esp/concesionario-seat-automoviles-rueda/cupra-leon-hibrido-electro-gasolina-204-cv-del-2026-en-malaga/208352747",
    "nuestro": 36900,
@@ -2442,8 +1943,8 @@
    "maximo": 37900,
    "diferencia": 3250
   },
-  "37": {
-   "n": 37,
+  "29": {
+   "n": 29,
    "coche": "Kia Sportage 1.6 T-GDi Drive 4x2 110 kW (150 CV)",
    "url_nuestra": "/esp/concesionario-seat-automoviles-rueda/kia-sportage-gasolina-150-cv-del-2022-en-malaga/203846578",
    "nuestro": 17500,
@@ -2521,8 +2022,8 @@
    "maximo": 20715,
    "diferencia": -1700
   },
-  "38": {
-   "n": 38,
+  "30": {
+   "n": 30,
    "coche": "SEAT Ibiza 1.0 TSI Special Edition 85 kW (115 CV)",
    "url_nuestra": "/esp/concesionario-seat-automoviles-rueda/seat-ibiza-gasolina-115-cv-del-2025-en-malaga/205899223",
    "nuestro": 18500,
@@ -2600,8 +2101,8 @@
    "maximo": 18550,
    "diferencia": 1000
   },
-  "39": {
-   "n": 39,
+  "31": {
+   "n": 31,
    "coche": "SEAT Ibiza 1.0 TSI Special Edition 85 kW (115 CV)",
    "url_nuestra": "/esp/concesionario-seat-automoviles-rueda/seat-ibiza-gasolina-115-cv-del-2025-en-malaga/203846746",
    "nuestro": 18300,
@@ -2679,8 +2180,8 @@
    "maximo": 18550,
    "diferencia": 800
   },
-  "40": {
-   "n": 40,
+  "32": {
+   "n": 32,
    "coche": "SEAT Ibiza 1.0 TSI Special Edition 85 kW (115 CV)",
    "url_nuestra": "/esp/concesionario-seat-automoviles-rueda/seat-ibiza-gasolina-115-cv-del-2025-en-malaga/203846677",
    "nuestro": 18300,
@@ -2758,8 +2259,8 @@
    "maximo": 18550,
    "diferencia": 800
   },
-  "41": {
-   "n": 41,
+  "33": {
+   "n": 33,
    "coche": "SEAT Arona 1.0 TSI Xperience Special Edition 85 kW (115 CV)",
    "url_nuestra": "/esp/concesionario-seat-automoviles-rueda/seat-arona-gasolina-115-cv-del-2025-en-malaga/196354573",
    "nuestro": 18900,
@@ -2837,8 +2338,8 @@
    "maximo": 20600,
    "diferencia": -450
   },
-  "42": {
-   "n": 42,
+  "34": {
+   "n": 34,
    "coche": "SEAT Arona 1.0 TSI FR Special Edition 85 kW (115 CV)",
    "url_nuestra": "/esp/concesionario-seat-automoviles-rueda/seat-arona-gasolina-115-cv-del-2025-en-malaga/193183603",
    "nuestro": 20900,
@@ -2916,8 +2417,8 @@
    "maximo": 21900,
    "diferencia": 1050
   },
-  "43": {
-   "n": 43,
+  "35": {
+   "n": 35,
    "coche": "CUPRA Formentor 1.5 TSI e-Hybrid DSG 150 kW (204 CV)",
    "url_nuestra": "/esp/concesionario-seat-automoviles-rueda/cupra-formentor-hibrido-electro-gasolina-204-cv-del-2026-en-malaga/191192446",
    "nuestro": 36900,
@@ -2963,8 +2464,8 @@
    "maximo": 37700,
    "diferencia": 1400
   },
-  "44": {
-   "n": 44,
+  "36": {
+   "n": 36,
    "coche": "CUPRA Formentor 1.5 eTSI DSG 110 kW (150 CV)",
    "url_nuestra": "/esp/concesionario-seat-automoviles-rueda/cupra-formentor-gasolina-150-cv-del-2026-en-malaga/178075705",
    "nuestro": 32500,
@@ -3042,8 +2543,8 @@
    "maximo": 36900,
    "diferencia": -600
   },
-  "45": {
-   "n": 45,
+  "37": {
+   "n": 37,
    "coche": "CUPRA Formentor 1.5 TSI e-Hybrid DSG 150 kW (204 CV)",
    "url_nuestra": "/esp/concesionario-seat-automoviles-rueda/cupra-formentor-hibrido-electro-gasolina-204-cv-del-2026-en-malaga/176586541",
    "nuestro": 36900,
@@ -3105,8 +2606,8 @@
    "maximo": 37700,
    "diferencia": 2400
   },
-  "46": {
-   "n": 46,
+  "38": {
+   "n": 38,
    "coche": "SEAT Ibiza 1.0 TSI S&S Style 85 kW (115 CV)",
    "url_nuestra": "/esp/concesionario-seat-automoviles-rueda/seat-ibiza-gasolina-115-cv-del-2026-en-malaga/170994556",
    "nuestro": 20700,
@@ -3184,8 +2685,8 @@
    "maximo": 21140,
    "diferencia": 500
   },
-  "47": {
-   "n": 47,
+  "39": {
+   "n": 39,
    "coche": "CUPRA Tavascan 77kWh Endurance First Edition 210 kW (286 CV)",
    "url_nuestra": "/esp/concesionario-seat-automoviles-rueda/cupra-tavascan-electrico-286-cv-del-2026-en-malaga/166434652",
    "nuestro": 41500,
@@ -3194,8 +2695,8 @@
    "anuncios": 0,
    "detalle": []
   },
-  "48": {
-   "n": 48,
+  "40": {
+   "n": 40,
    "coche": "SEAT Arona 1.0 TSI Style Special Edition 85 kW (115 CV)",
    "url_nuestra": "/esp/concesionario-seat-automoviles-rueda/seat-arona-gasolina-115-cv-del-2025-en-malaga/165438064",
    "nuestro": 18900,
@@ -3273,8 +2774,8 @@
    "maximo": 19900,
    "diferencia": 600
   },
-  "49": {
-   "n": 49,
+  "41": {
+   "n": 41,
    "coche": "SEAT Arona 1.0 TSI Style Plus 81 kW (110 CV)",
    "url_nuestra": "/esp/concesionario-seat-automoviles-rueda/seat-arona-gasolina-110-cv-del-2022-en-malaga/165115441",
    "nuestro": 15900,
@@ -3352,8 +2853,8 @@
    "maximo": 15090,
    "diferencia": 1600
   },
-  "50": {
-   "n": 50,
+  "42": {
+   "n": 42,
    "coche": "SEAT Ibiza 1.0 TSI Special Edition 85 kW (115 CV)",
    "url_nuestra": "/esp/concesionario-seat-automoviles-rueda/seat-ibiza-gasolina-115-cv-del-2025-en-malaga/203846716",
    "nuestro": 18300,
@@ -3431,8 +2932,8 @@
    "maximo": 18550,
    "diferencia": 800
   },
-  "51": {
-   "n": 51,
+  "43": {
+   "n": 43,
    "coche": "SEAT Ibiza 1.0 TSI Special Edition 85 kW (115 CV)",
    "url_nuestra": "/esp/concesionario-seat-automoviles-rueda/seat-ibiza-gasolina-115-cv-del-2025-en-malaga/203846701",
    "nuestro": 18300,
@@ -3510,8 +3011,8 @@
    "maximo": 18550,
    "diferencia": 800
   },
-  "52": {
-   "n": 52,
+  "44": {
+   "n": 44,
    "coche": "SEAT Arona 1.0 TSI Xperience Special Edition 85 kW (115 CV)",
    "url_nuestra": "/esp/concesionario-seat-automoviles-rueda/seat-arona-gasolina-115-cv-del-2025-en-malaga/196348315",
    "nuestro": 19500,
@@ -3589,8 +3090,8 @@
    "maximo": 20599,
    "diferencia": 0
   },
-  "53": {
-   "n": 53,
+  "45": {
+   "n": 45,
    "coche": "SEAT Ibiza 1.0 TSI Special Edition 85 kW (115 CV)",
    "url_nuestra": "/esp/concesionario-seat-automoviles-rueda/seat-ibiza-gasolina-115-cv-del-2025-en-malaga/201280402",
    "nuestro": 18300,
@@ -3668,8 +3169,8 @@
    "maximo": 18550,
    "diferencia": 800
   },
-  "54": {
-   "n": 54,
+  "46": {
+   "n": 46,
    "coche": "SEAT Arona 1.0 TSI Xperience Special Edition 85 kW (115 CV)",
    "url_nuestra": "/esp/concesionario-seat-automoviles-rueda/seat-arona-gasolina-115-cv-del-2025-en-malaga/165442777",
    "nuestro": 19900,
@@ -3746,6 +3247,513 @@
    "minimo": 18200,
    "maximo": 20599,
    "diferencia": 600
+  },
+  "47": {
+   "n": 47,
+   "coche": "CUPRA Terramar 1.5 eTSI DSG 110 kW (150 CV)",
+   "url_nuestra": "/esp/concesionario-seat-automoviles-rueda/cupra-terramar-gasolina-150-cv-del-2026-en-malaga/163429723",
+   "nuestro": 35900,
+   "km": 3280,
+   "anio": 2026,
+   "anuncios": 8,
+   "detalle": [
+    {
+     "precio": 37360,
+     "km": 5000,
+     "anio": 2026,
+     "version": "1.5 eTSI DSG 110 kW (150 CV)",
+     "fuente": "coches.com",
+     "url": "https://www.coches.com/km0/seminuevo-cupra-terramar-150-15-etsi-110-dsg.htm?id=rnpg-RIEKVjc"
+    },
+    {
+     "precio": 36990,
+     "km": 113,
+     "anio": 2026,
+     "version": "1.5 eTSI Beyond 110 DSG",
+     "fuente": "coches.com",
+     "url": "https://www.coches.com/km0/seminuevo-cupra-terramar-150-15-etsi-beyond-110-dsg.htm?id=eUUZnjt12EQR"
+    },
+    {
+     "precio": 37695,
+     "km": 1,
+     "anio": 2026,
+     "version": "1.5 eTSI Beyond DSG 110 kW (150 CV)",
+     "fuente": "coches.com",
+     "url": "https://www.coches.com/km0/seminuevo-cupra-terramar-150-15-etsi-beyond-110-dsg.htm?id=46LxIfeNhDMF"
+    },
+    {
+     "precio": 40050,
+     "km": 0,
+     "anio": 2026,
+     "version": "1.5 eTSI 110kW (150 CV) DSG",
+     "fuente": "coches.com",
+     "url": "https://www.coches.com/km0/seminuevo-cupra-terramar-150-15-etsi-110-dsg.htm?id=Ew_J5KHPokg0"
+    },
+    {
+     "precio": 33500,
+     "km": 8125,
+     "anio": 2026,
+     "version": "1.5 ETSI 110 KW (150 CV) DSG 7 VEL",
+     "fuente": "Carnovo",
+     "url": "https://carnovo.com/es/stock/cupra/terramar/781b8500-9e60-4d56-95ed-4b0a54b0359b"
+    },
+    {
+     "precio": 36900,
+     "km": 11912,
+     "anio": 2026,
+     "version": "1.5 eTSI 110kW (150 CV) DSG",
+     "fuente": "coches.com",
+     "url": "https://www.coches.com/coches-segunda-mano/ocasion-cupra-terramar-150-15-etsi-110-dsg.htm?id=3hcHDGix86wn"
+    },
+    {
+     "precio": 37990,
+     "km": 12842,
+     "anio": 2026,
+     "version": "1.5 eTSI 110kW (150 CV) DSG",
+     "fuente": "coches.com",
+     "url": "https://www.coches.com/coches-segunda-mano/ocasion-cupra-terramar-150-15-etsi-110-dsg.htm?id=gIhHXMvvIXS6"
+    },
+    {
+     "precio": 34700,
+     "km": 14884,
+     "anio": 2026,
+     "version": "1.5 ETSI MHEV 110KW DSG",
+     "fuente": "Carnovo",
+     "url": "https://carnovo.com/es/stock/cupra/terramar/0d268aea-4494-4bea-93cf-a8cbaf757cfd"
+    }
+   ],
+   "media": 36900,
+   "minimo": 33500,
+   "maximo": 40050,
+   "diferencia": -1000
+  },
+  "48": {
+   "n": 48,
+   "coche": "CUPRA Tavascan 77kWh Endurance 210 kW (286 CV)",
+   "url_nuestra": "/esp/concesionario-seat-automoviles-rueda/cupra-tavascan-electrico-286-cv-del-2025-en-malaga/156976378",
+   "nuestro": 35900,
+   "km": 22510,
+   "anio": 2025,
+   "anuncios": 0,
+   "detalle": []
+  },
+  "49": {
+   "n": 49,
+   "coche": "SEAT León 1.5 eTSI S&S FR Special Edition DSG 110 kW (150 CV)",
+   "url_nuestra": "/esp/concesionario-seat-automoviles-rueda/seat-leon-gasolina-150-cv-del-2025-en-malaga/151393698",
+   "nuestro": 27900,
+   "km": 1550,
+   "anio": 2025,
+   "anuncios": 5,
+   "detalle": [
+    {
+     "precio": 24599,
+     "km": 9349,
+     "anio": 2025,
+     "version": "1.5 eTSI FR Special Edition",
+     "fuente": "coches.com",
+     "url": "https://www.coches.com/km0/seminuevo-seat-leon-150-15-etsi-dsg-7-s_s-fr-special-edition-150.htm?id=wsP0nQVnTMKk"
+    },
+    {
+     "precio": 26900,
+     "km": 9681,
+     "anio": 2025,
+     "version": "1.5 eTSI S&S FR Special Edition DSG 110 kW (150 CV)",
+     "fuente": "coches.com",
+     "url": "https://www.coches.com/km0/seminuevo-seat-leon-150-15-etsi-dsg-7-s_s-fr-special-edition-150.htm?id=fHxz4LKnzEek"
+    },
+    {
+     "precio": 28600,
+     "km": 1000,
+     "anio": 2026,
+     "version": "1.5 eTSI S&S FR Special Edition DSG 110 kW (150 CV)",
+     "fuente": "coches.com",
+     "url": "https://www.coches.com/km0/seminuevo-seat-leon-150-15-etsi-dsg-7-s_s-fr-special-edition-150.htm?id=xeqQfGLo6B6E"
+    },
+    {
+     "precio": 28763,
+     "km": 15,
+     "anio": 2026,
+     "version": "1.5 eTSI S&S FR Special Edition DSG 110 kW (150 CV)",
+     "fuente": "coches.com",
+     "url": "https://www.coches.com/km0/seminuevo-seat-leon-150-15-etsi-dsg-7-s_s-fr-special-edition-150.htm?id=z_BLKbguPt4d"
+    },
+    {
+     "precio": 28976,
+     "km": 2,
+     "anio": 2026,
+     "version": "1.5 eTSI S&S FR Special Edition DSG 110 kW (150 CV)",
+     "fuente": "coches.com",
+     "url": "https://www.coches.com/km0/seminuevo-seat-leon-150-15-etsi-dsg-7-s_s-fr-special-edition-150.htm?id=Ayei1MB_bosM"
+    }
+   ],
+   "media": 27550,
+   "minimo": 24599,
+   "maximo": 28976,
+   "diferencia": 350
+  },
+  "50": {
+   "n": 50,
+   "coche": "SEAT Arona 1.0 TSI S&S FR Plus DSG 81 kW (110 CV)",
+   "url_nuestra": "/esp/concesionario-seat-automoviles-rueda/seat-arona-gasolina-110-cv-del-2022-en-malaga/151394046",
+   "nuestro": 17500,
+   "km": 78233,
+   "anio": 2022,
+   "anuncios": 5,
+   "detalle": [
+    {
+     "precio": 17499,
+     "km": 56461,
+     "anio": 2022,
+     "version": "1.0 TSI FR",
+     "fuente": "coches.com",
+     "url": "https://www.coches.com/coches-segunda-mano/ocasion-seat-arona-110-10-tsi-s_s-fr-dsg7-110.htm?id=igmegnou5d48"
+    },
+    {
+     "precio": 16290,
+     "km": 50500,
+     "anio": 2022,
+     "version": "1.0 TSI 81kW (110CV) DSG FR",
+     "fuente": "coches.com",
+     "url": "https://www.coches.com/coches-segunda-mano/ocasion-seat-arona-110-10-tsi-s_s-fr-dsg7-110.htm?id=yxfRsX1KkvMY"
+    },
+    {
+     "precio": 18990,
+     "km": 52000,
+     "anio": 2023,
+     "version": "1.0 TSI S&S FR DSG7 XM 110",
+     "fuente": "coches.com",
+     "url": "https://www.coches.com/coches-segunda-mano/ocasion-seat-arona-110-10-tsi-s_s-fr-dsg7-xm-110.htm?id=SU2ke8o1lIxK"
+    },
+    {
+     "precio": 17350,
+     "km": 45723,
+     "anio": 2023,
+     "version": "1.0 TSI S&S FR XL DSG 81 kW (110 CV)",
+     "fuente": "coches.com",
+     "url": "https://www.coches.com/coches-segunda-mano/ocasion-seat-arona-110-10-tsi-s_s-fr-dsg7-110.htm?id=siIfHOspbXMi"
+    },
+    {
+     "precio": 18000,
+     "km": 44000,
+     "anio": 2023,
+     "version": "1.0 TSI S&S FR DSG7 XM 110",
+     "fuente": "coches.com",
+     "url": "https://www.coches.com/coches-segunda-mano/ocasion-seat-arona-110-10-tsi-s_s-fr-dsg7-xm-110.htm?id=XLyhJDVpXo4P"
+    }
+   ],
+   "media": 17650,
+   "minimo": 16290,
+   "maximo": 18990,
+   "diferencia": -150
+  },
+  "51": {
+   "n": 51,
+   "coche": "CUPRA Formentor 1.5 TSI 110 kW (150 CV)",
+   "url_nuestra": "/esp/concesionario-seat-automoviles-rueda/cupra-formentor-gasolina-150-cv-del-2025-en-malaga/151394958",
+   "nuestro": 28900,
+   "km": 14172,
+   "anio": 2025,
+   "anuncios": 8,
+   "detalle": [
+    {
+     "precio": 31790,
+     "km": 13575,
+     "anio": 2025,
+     "version": "1.5 eTSI 110kW (150 CV) DSG",
+     "fuente": "Carnovo",
+     "url": "https://carnovo.com/es/stock/cupra/formentor/6dd79de8-b00e-49ab-82f6-36ca6593f1ca"
+    },
+    {
+     "precio": 32990,
+     "km": 19415,
+     "anio": 2025,
+     "version": "1.5 eTSI 110kW (150 CV) DSG",
+     "fuente": "Carnovo",
+     "url": "https://carnovo.com/es/stock/cupra/formentor/6b4c2c3f-6309-4e49-a1b9-078b6877771d"
+    },
+    {
+     "precio": 28600,
+     "km": 8816,
+     "anio": 2025,
+     "version": "1.5 TSI 110kW (150 CV)",
+     "fuente": "coches.com",
+     "url": "https://www.coches.com/km0/seminuevo-cupra-formentor-150-15-tsi-150.htm?id=BXetuoYEnyaT"
+    },
+    {
+     "precio": 28400,
+     "km": 6363,
+     "anio": 2025,
+     "version": "1.5 TSI 110 kW (150 CV)",
+     "fuente": "coches.com",
+     "url": "https://www.coches.com/km0/seminuevo-cupra-formentor-150-15-tsi-150.htm?id=usKRDU-scekX"
+    },
+    {
+     "precio": 30900,
+     "km": 2572,
+     "anio": 2025,
+     "version": "1.5 TSI 110KW 5P",
+     "fuente": "Carnovo",
+     "url": "https://carnovo.com/es/stock/cupra/formentor/aad64741-37cd-46a0-bce3-fd9c99b292e5"
+    },
+    {
+     "precio": 23199,
+     "km": 14913,
+     "anio": 2024,
+     "version": "1.5 TSI ACT",
+     "fuente": "coches.com",
+     "url": "https://www.coches.com/coches-segunda-mano/ocasion-cupra-formentor-150-15-tsi-150.htm?id=bv4Fm0fqrnhI"
+    },
+    {
+     "precio": 28790,
+     "km": 9884,
+     "anio": 2026,
+     "version": "1.5 TSI 110 kW (150 CV)",
+     "fuente": "coches.com",
+     "url": "https://www.coches.com/km0/seminuevo-cupra-formentor-150-15-tsi-150.htm?id=KGT5PZo4vZMe"
+    },
+    {
+     "precio": 24690,
+     "km": 25257,
+     "anio": 2024,
+     "version": "1.5 TSI 110kW (150 CV)",
+     "fuente": "coches.com",
+     "url": "https://www.coches.com/coches-segunda-mano/ocasion-cupra-formentor-150-15-tsi-150.htm?id=rCPxDf1Ct-cU"
+    }
+   ],
+   "media": 28650,
+   "minimo": 23199,
+   "maximo": 32990,
+   "diferencia": 250
+  },
+  "52": {
+   "n": 52,
+   "coche": "CUPRA Leon Sportstourer 1.5 eTSI DSG 110 kW (150 CV)",
+   "url_nuestra": "/esp/concesionario-seat-automoviles-rueda/cupra-leon-sportstourer-gasolina-150-cv-del-2025-en-malaga/156969010",
+   "nuestro": 27900,
+   "km": 19966,
+   "anio": 2025,
+   "anuncios": 8,
+   "detalle": [
+    {
+     "precio": 31990,
+     "km": 22604,
+     "anio": 2025,
+     "version": "SP 1.5 eTSI 110kW (150CV) DSG",
+     "fuente": "Carnovo",
+     "url": "https://carnovo.com/es/stock/cupra/leon/a2ca3e74-0a2c-4ded-a48e-5b46f484cb78"
+    },
+    {
+     "precio": 27900,
+     "km": 23010,
+     "anio": 2025,
+     "version": "1.5 eTSI DSG 110 kW (150 CV)",
+     "fuente": "coches.com",
+     "url": "https://www.coches.com/coches-segunda-mano/ocasion-cupra-leon-150-sportstourer-15-etsi-110-dsg.htm?id=pUu7LrdIX_QP"
+    },
+    {
+     "precio": 29290,
+     "km": 15785,
+     "anio": 2025,
+     "version": "1.5 eTSI DSG 110 kW (150 CV)",
+     "fuente": "coches.com",
+     "url": "https://www.coches.com/coches-segunda-mano/ocasion-cupra-leon-150-sportstourer-15-etsi-110-dsg.htm?id=-RuQwRc1VFsX"
+    },
+    {
+     "precio": 25990,
+     "km": 25439,
+     "anio": 2025,
+     "version": "SP 1.5 eTSI 110kW (150CV) DSG",
+     "fuente": "Carnovo",
+     "url": "https://carnovo.com/es/stock/cupra/leon/e6aa7c7a-4f3b-450c-b315-fb03277d01e9"
+    },
+    {
+     "precio": 26900,
+     "km": 13909,
+     "anio": 2025,
+     "version": "1.5 ETSI MHEV 150 DSG 5P (EDGE PACK)",
+     "fuente": "coches.com",
+     "url": "https://www.coches.com/coches-segunda-mano/ocasion-cupra-leon-150-15-etsi-110-dsg.htm?id=sIlO3C70uH7y"
+    },
+    {
+     "precio": 27690,
+     "km": 26392,
+     "anio": 2025,
+     "version": "1.5 eTSI DSG 110 kW (150 CV)",
+     "fuente": "coches.com",
+     "url": "https://www.coches.com/coches-segunda-mano/ocasion-cupra-leon-150-sportstourer-15-etsi-110-dsg.htm?id=14pqoRf0ghvd"
+    },
+    {
+     "precio": 26200,
+     "km": 26494,
+     "anio": 2025,
+     "version": "1.5 ETSI MHEV 150 DSG 5P",
+     "fuente": "coches.com",
+     "url": "https://www.coches.com/coches-segunda-mano/ocasion-cupra-leon-150-15-etsi-110-dsg.htm?id=WRQlfsai_Lb9"
+    },
+    {
+     "precio": 26890,
+     "km": 27138,
+     "anio": 2025,
+     "version": "1.5 eTSI DSG 110 kW (150 CV)",
+     "fuente": "coches.com",
+     "url": "https://www.coches.com/coches-segunda-mano/ocasion-cupra-leon-150-sportstourer-15-etsi-110-dsg.htm?id=VpfyJlV6pd_1"
+    }
+   ],
+   "media": 27850,
+   "minimo": 25990,
+   "maximo": 31990,
+   "diferencia": 50
+  },
+  "53": {
+   "n": 53,
+   "coche": "CUPRA León 1.5 TSI e-Hybrid DSG 150 kW (204 CV)",
+   "url_nuestra": "/esp/concesionario-seat-automoviles-rueda/cupra-leon-hibrido-electro-gasolina-204-cv-del-2025-en-malaga/151395138",
+   "nuestro": 33900,
+   "km": 3600,
+   "anio": 2025,
+   "anuncios": 7,
+   "detalle": [
+    {
+     "precio": 30900,
+     "km": 5240,
+     "anio": 2025,
+     "version": "1.5 TSI e-Hybrid DSG 150 kW (204 CV)",
+     "fuente": "coches.com",
+     "url": "https://www.coches.com/km0/seminuevo-cupra-leon-204-14-tsi-e-hybrid-dsg-204.htm?id=4gfB2uzs0cQh"
+    },
+    {
+     "precio": 30490,
+     "km": 6533,
+     "anio": 2025,
+     "version": "1.5 TSI e-Hybrid 150W (204CV) DSG",
+     "fuente": "coches.com",
+     "url": "https://www.coches.com/km0/seminuevo-cupra-leon-204-15-tsi-e-hybrid-150kw-dsg.htm?id=oMU9fD3k3pow"
+    },
+    {
+     "precio": 33900,
+     "km": 50,
+     "anio": 2025,
+     "version": "1.5 TSI e-Hybrid 150kW DSG",
+     "fuente": "coches.com",
+     "url": "https://www.coches.com/km0/seminuevo-cupra-leon-204-15-tsi-e-hybrid-150kw-dsg.htm?id=dkGRMTdP1h_Y"
+    },
+    {
+     "precio": 30490,
+     "km": 7458,
+     "anio": 2025,
+     "version": "1.5 TSI e-Hybrid 150W (204CV) DSG",
+     "fuente": "coches.com",
+     "url": "https://www.coches.com/km0/seminuevo-cupra-leon-204-15-tsi-e-hybrid-150kw-dsg.htm?id=N0uFrs7N6Oj4"
+    },
+    {
+     "precio": 30490,
+     "km": 10509,
+     "anio": 2025,
+     "version": "1.5 TSI e-Hybrid 150W (204CV) DSG",
+     "fuente": "coches.com",
+     "url": "https://www.coches.com/coches-segunda-mano/ocasion-cupra-leon-204-15-tsi-e-hybrid-150kw-dsg.htm?id=wguIxOxrhZtT"
+    },
+    {
+     "precio": 29990,
+     "km": 11146,
+     "anio": 2025,
+     "version": "1.5 TSI e-Hybrid DSG 150 kW (204 CV)",
+     "fuente": "coches.com",
+     "url": "https://www.coches.com/coches-segunda-mano/ocasion-cupra-leon-204-14-tsi-e-hybrid-dsg-204.htm?id=csaY0X2T8W2R"
+    },
+    {
+     "precio": 30490,
+     "km": 11243,
+     "anio": 2025,
+     "version": "1.5 TSI e-Hybrid 150W (204CV) DSG",
+     "fuente": "coches.com",
+     "url": "https://www.coches.com/coches-segunda-mano/ocasion-cupra-leon-204-15-tsi-e-hybrid-150kw-dsg.htm?id=q7SO4ZGe72GU"
+    }
+   ],
+   "media": 30950,
+   "minimo": 29990,
+   "maximo": 33900,
+   "diferencia": 2950
+  },
+  "54": {
+   "n": 54,
+   "coche": "CUPRA León 1.4 e-Hybrid DSG 180 kW (245 CV)",
+   "url_nuestra": "/esp/concesionario-seat-automoviles-rueda/cupra-leon-hibrido-electro-gasolina-245-cv-del-2021-en-malaga/155656894",
+   "nuestro": 23900,
+   "km": 65890,
+   "anio": 2021,
+   "anuncios": 8,
+   "detalle": [
+    {
+     "precio": 24990,
+     "km": 80500,
+     "anio": 2021,
+     "version": "1.4 e-Hybrid 180kW (245CV) DSG",
+     "fuente": "coches.com",
+     "url": "https://www.coches.com/coches-segunda-mano/ocasion-cupra-leon-245-14-tsi-vz-e-hybrid-dsg-245.htm?id=nZ1mH0Mb_Z6A"
+    },
+    {
+     "precio": 21990,
+     "km": 80700,
+     "anio": 2021,
+     "version": "1.4 e-Hybrid 180kW (245CV) DSG",
+     "fuente": "coches.com",
+     "url": "https://www.coches.com/coches-segunda-mano/ocasion-cupra-leon-245-14-tsi-vz-e-hybrid-dsg-245.htm?id=XToQpYURfLzb"
+    },
+    {
+     "precio": 26190,
+     "km": 82801,
+     "anio": 2021,
+     "version": "1.4 e-Hybrid DSG 180 kW (245 CV)",
+     "fuente": "coches.com",
+     "url": "https://www.coches.com/coches-segunda-mano/ocasion-cupra-leon-245-14-tsi-vz-e-hybrid-dsg-245.htm?id=clCrvNpI-Yr7"
+    },
+    {
+     "precio": 25990,
+     "km": 92128,
+     "anio": 2021,
+     "version": "1.4 e-Hybrid 180kW (245CV) DSG",
+     "fuente": "coches.com",
+     "url": "https://www.coches.com/coches-segunda-mano/ocasion-cupra-leon-245-14-tsi-vz-e-hybrid-dsg-245.htm?id=Sdky13ySdXTq"
+    },
+    {
+     "precio": 24990,
+     "km": 98000,
+     "anio": 2021,
+     "version": "1.4 e-Hybrid 180kW (245CV) DSG",
+     "fuente": "coches.com",
+     "url": "https://www.coches.com/coches-segunda-mano/ocasion-cupra-leon-245-14-tsi-vz-e-hybrid-dsg-245.htm?id=b_s2jodYsP0j"
+    },
+    {
+     "precio": 25490,
+     "km": 72114,
+     "anio": 2020,
+     "version": "1.4 e-Hybrid DSG 180 kW (245 CV)",
+     "fuente": "coches.com",
+     "url": "https://www.coches.com/coches-segunda-mano/ocasion-cupra-leon-245-14-tsi-vz-e-hybrid-dsg-245.htm?id=UFjFNL-KkKj1"
+    },
+    {
+     "precio": 20999,
+     "km": 73666,
+     "anio": 2020,
+     "version": "1.4 e-HYBRID",
+     "fuente": "coches.com",
+     "url": "https://www.coches.com/coches-segunda-mano/ocasion-cupra-leon-245-14-tsi-vz-e-hybrid-dsg-245.htm?id=OTYHXki5_iyw"
+    },
+    {
+     "precio": 25490,
+     "km": 85000,
+     "anio": 2020,
+     "version": "1.4 e-Hybrid 180kW (245CV) DSG",
+     "fuente": "coches.com",
+     "url": "https://www.coches.com/coches-segunda-mano/ocasion-cupra-leon-245-14-tsi-vz-e-hybrid-dsg-245.htm?id=YeBHBXYxjyRw"
+    }
+   ],
+   "media": 24500,
+   "minimo": 20999,
+   "maximo": 26190,
+   "diferencia": -600
   },
   "55": {
    "n": 55,
