@@ -79,6 +79,16 @@
   "precio": "33.500",
   "version": "1.5 TSI e-Hybrid DSG 150 kW (204 CV)"
  },
+ "cupra-formentor-155656777": {
+  "baja": "2026-12-26",
+  "cambio": "Automático",
+  "combustible": "Híbrido",
+  "fecha": "04/2025",
+  "km": "8.819",
+  "modelo": "CUPRA Formentor",
+  "precio": "32.900",
+  "version": "1.5 TSI e-Hybrid DSG 150 kW (204 CV)"
+ },
  "cupra-formentor-155656843": {
   "baja": "2026-11-05",
   "cambio": "Automático",
@@ -308,6 +318,16 @@
   "modelo": "CUPRA Terramar",
   "precio": "37.900",
   "version": "1.5 eTSI Beyond DSG 110 kW (150 CV)"
+ },
+ "cupra-terramar-220711117": {
+  "baja": "2026-12-26",
+  "cambio": "Automático",
+  "combustible": "Híbrido",
+  "fecha": "09/2026",
+  "km": "50",
+  "modelo": "CUPRA Terramar",
+  "precio": "41.900",
+  "version": "1.5 TSI e-Hybrid Beyond DSG 150 kW (204 CV)"
  },
  "cupra-terramar-mf220475788": {
   "baja": "2026-11-25",
