@@ -27,7 +27,7 @@ addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]
  if(ver==='somos')somos();else if(D&&!ver&&!coche)vendida(D.dataset.modelo,+D.dataset.precio);
  if(mio)pideAse(1).then(ok=>{if(!ok){document.documentElement.classList.remove('mio');return}
   if(V){const f=V.F.f.filter(k=>FT[k]&&!F.f.has(k));if(f.length){f.forEach(k=>F.f.add(k));pinta()}if(!toco)pone(V)}
-  if(mat)abreMat(mat[2]);else if(ver==='histo')HER.historial();else if(P.has('avisos'))HER.avisos();else if(HER[P.get('her')])HER[P.get('her')]();else if(P.get('calc')&&uno(P.get('calc')))calcula(P.get('calc'))});
+  const am=mat?mat[2]:/^(\d{4}[A-Z]{3}|[A-Z]\d{4}[A-Z]{2,3})$/i.test(Q.replace(/\s/g,''))?Q:'';if(am)abreMat(am);else if(ver==='histo')HER.historial();else if(P.has('avisos'))HER.avisos();else if(HER[P.get('her')])HER[P.get('her')]();else if(P.get('calc')&&uno(P.get('calc')))calcula(P.get('calc'))});
  const j=u=>fetch(u,{cache:'no-store'}).then(r=>r.ok?r.json():{}).catch(()=>({})),[R,T_]=await Promise.all([j('/rebajas.json'),j('/destacados.json')]);
  let cambia=0;COCHES.forEach(c=>{const m=R[c.id];if(m&&m.descuento>0&&c.antes!==c.precio+m.descuento){c.antes=c.precio+m.descuento;if(!window.PF||c.id===window.PF)cambia=1}});
  const l=(T_[CFG.destacados]||[]).map(x=>x.id).filter(uno);if(l.length){DEST=l;if(!window.PF)cambia=1}
