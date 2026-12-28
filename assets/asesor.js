@@ -315,8 +315,8 @@
       if (c.tipo === 'stock' && prevPrecios && prevPrecios[c.grupo] && c.filas) {   // cambios de precio de venta entre la carga anterior y esta
         var pp = prevPrecios[c.grupo];
         c.filas.forEach(function (f) { var k = String(f.matricula || f.bastidor).trim().toUpperCase(); if (!(k in pp)) return; var a = pp[k], b = Number(f.venta) || 0;
-          if (a === b || b === 0) return;
-          (a === 0 ? out.precio_asig : b < a ? out.precio_baja : out.precio_sube).push([k, nomCorto(f.denominacion), a, b, f.bastidor || '']); });
+          if (a === b || b <= 100) return;   // 1 €, 2 €… son de relleno (el programa obliga a poner algo): es «sin precio»
+          (a <= 100 ? out.precio_asig : b < a ? out.precio_baja : out.precio_sube).push([k, nomCorto(f.denominacion), a, b, f.bastidor || '']); });
       }
       var antes = {}, ahora = {}; prev.coches.forEach(function (x) { antes[x[0]] = x[1]; }); c.coches.forEach(function (x) { ahora[x[0]] = x[1]; });
       var estAntes = {}; prev.coches.forEach(function (x) { estAntes[x[0]] = x[2]; });   // estado que tenía en la carga anterior (si la foto lo trae)
@@ -349,7 +349,7 @@
     if (fm) p.push('📅 matric. ' + fm);
     if (x[8]) p.push('🏷️ ' + x[8]);
     if (x[3] !== '' && x[3] != null) p.push(Number(String(x[3]).replace(/[^\d]/g, '')).toLocaleString('es-ES') + ' km');
-    p.push(x[4] ? '💶 ' + pe(x[4]) : 'sin precio');
+    p.push(x[4] > 100 ? '💶 ' + pe(x[4]) : 'sin precio');
     return p.join(' · ');
   }
   function difEur(d) { return (d < 0 ? '-' : '+') + Math.abs(Math.round(d)).toLocaleString('es-ES') + ' €'; }   // diferencia con signo: -900 € / +200 €

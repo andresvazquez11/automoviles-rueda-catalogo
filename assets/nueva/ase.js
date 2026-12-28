@@ -49,11 +49,30 @@ const lineas=n=>{const cuerpo=String(n.cuerpo||'').split('\n').filter(Boolean),e
  // el aviso guarda como mucho 12 coches con enlace: el resto se saca del texto por la matrícula
  const ya=new Set(ev.flatMap(x=>[x.d&&x.d.am,(x.t.match(PLACA)||[''])[0]]).filter(Boolean).map(k=>k.replace(/\s/g,'')));
  cuerpo.forEach(l=>{const m=l.match(/^(.+?)\s\(\d+\):\s(.+)$/);if(m)m[2].split(', ').forEach(c=>{const p=c.match(PLACA);if(p&&!ya.has(p[0].replace(/\s/g,''))){ya.add(p[0].replace(/\s/g,''));ev.push({t:m[1]+': '+c,d:{am:p[0]}})}})});return ev};
-const abreAvisos=()=>Hoja.abre('Avisos','<div class="qs" id="av0"></div>',async c=>{const z=$('#av0',c);z.innerHTML='<p>Cargando…</p>';await nuevos();const L=leid(),S=pend(),C=window.D.avisos.length;
- z.innerHTML=(C?'<a class="fi" href="'+CFG.panel+'#clientes">'+ic('gente')+'<span>'+pl(C,'coche para un cliente','coches para clientes')+'</span>'+ic('der',17)+'</a>':'')
- +(S.length?'<h3>Seguimientos</h3>'+S.slice(0,8).map(p=>'<a class="fi" href="'+CFG.panel+'#clientes">'+ic('reloj')+'<span>'+esc(p.x)+'<small>'+p.c+(p.c==='Vencido'?', '+fdia(p.f):'')+', '+esc(p.n)+'</small></span>'+ic('der',17)+'</a>').join(''):'')
- +'<h3>Últimos avisos</h3>'+(noti.map(n=>'<div class="avn'+(L.includes(n.t)?'':' nu')+'"><b>'+esc(n.titulo||'')+'</b><small>'+esc(new Date(n.t).toLocaleString('es-ES',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}))+'</small>'+lineas(n).map(l=>l.d?'<button '+(l.d.co?'data-co="'+esc(l.d.co):'data-am="'+esc(l.d.am))+'">'+esc(l.t)+ic('der',15)+'</button>':'<p>'+esc(l.t)+'</p>').join('')+'</div>').join('')||'<p>Todavía no hay avisos.</p>')+'<p id="av1"></p>';
- RD_AVISOS.pintar($('#av1',c));$$('[data-am]',c).forEach(b=>b.onclick=()=>abreMat(b.dataset.am));$$('[data-co]',c).forEach(b=>b.onclick=()=>ficha(b.dataset.co));try{localStorage.setItem('rd_noti_leidas',JSON.stringify([...new Set([...L,...noti.map(n=>n.t)])].slice(-60)))}catch(e){}nuevos(0)});
+// Los avisos ya guardados con precios de relleno (1 €, 2 €…) se corrigen al mostrarlos
+const sinRelleno=t=>String(t).replace(/^🔺 Subida de precio(?: \(\d+\))?: (.*?)(?: ·)? \d{1,2} € → ([\d.]+ €) \([^)]*\)/,'💶 Precio puesto: $1 · $2').replace(/💶 \d{1,2} €/g,'sin precio');
+// Todo lo que se pulsa en la campanita se abre en otra pestaña, para no perder la lista
+const enlace=(href,html,cls)=>'<a class="'+(cls||'al')+'" target="_blank" rel="noopener" href="'+esc(href)+'">'+html+'</a>';
+const dirCoche=t=>{const k=String(t).toUpperCase().replace(/\s/g,''),w=window.D.stock.find(y=>[y.mat,matri(y.mat),y.b].includes(k)),c=w&&w.w&&uno(w.w);return c?c.url:CFG.panel+'?c='+encodeURIComponent(w&&w.mat||k)+'#stock'};
+const cliV=()=>{try{return JSON.parse(localStorage.getItem('rd_cli_leidos')||'[]')||[]}catch(e){return[]}};
+const cliK=a=>[a.id,a.al,a.b,a.tipo,a.precio].join('|'),cliNuevos=()=>{const v=cliV();return window.D.avisos.filter(a=>!v.includes(cliK(a)))};
+const guardaL=(k,v)=>{try{localStorage.setItem(k,JSON.stringify([...new Set(v)].slice(-300)))}catch(e){}};
+const precioT=p=>p>100?Math.round(p).toLocaleString('es-ES')+' €':'sin precio';
+const unCliente=(a,v)=>{const l=(window.D.leads||[]).find(x=>x.id===a.id)||{},tel=String(l.t||'').replace(/\D/g,''),ya=v.includes(cliK(a));
+ return'<details class="avn'+(ya?'':' nu')+'"'+(ya?'':' open')+'><summary><b>'+esc(l.n||l.t||'Cliente')+'</b><small>'+esc(a.coche)+'</small></summary><p>'+(a.tipo==='baja'?'Ha bajado de precio: '+precioT(a.antes)+' → '+precioT(a.precio):a.tipo==='precio'?'Ya tiene precio: '+precioT(a.precio):'Coincide con lo que busca: '+(a.est?'sin precio todavía':precioT(a.precio)))+(a.cerca?' (parecido, no exacto)':'')+(a.dudas.length?'<br>Sin comprobar: '+esc(a.dudas.join(', ')):'')+'</p><div class="acc">'+enlace(dirCoche(a.b),'Ver coche','chip')+enlace(CFG.panel+'#clientes','Ver cliente','chip')+(tel?enlace('https://wa.me/'+(tel.length===9?'34':'')+tel+'?text='+encodeURIComponent(a.msg),'WhatsApp','chip'):'')+(ya?'':'<button class="chip" data-lc="'+esc(cliK(a))+'">Marcar como leído</button>')+'</div></details>'};
+const unAviso=(n,L)=>{const ya=L.includes(n.t);return'<details class="avn'+(ya?'':' nu')+'"'+(ya?'':' open')+'><summary><b>'+esc(n.titulo||'')+'</b><small>'+esc(new Date(n.t).toLocaleString('es-ES',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}))+'</small></summary>'+lineas(n).map(l=>{const t=esc(sinRelleno(l.t));return l.d?enlace(l.d.co?uno(l.d.co).url:dirCoche(l.d.am),t+ic('der',15)):'<p>'+t+'</p>'}).join('')+(ya?'':'<div class="acc"><button class="chip" data-ln="'+esc(n.t)+'">Marcar como leído</button></div>')+'</details>'};
+const abreAvisos=()=>Hoja.abre('Avisos','<div class="qs" id="av0"></div>',async c=>{const z=$('#av0',c);z.innerHTML='<p>Cargando…</p>';await nuevos();
+ const dibuja=()=>{const L=leid(),V=cliV(),S=pend(),A=[...window.D.avisos].sort((a,b)=>V.includes(cliK(a))-V.includes(cliK(b))),na=cliNuevos().length,nn=noti.filter(n=>!L.includes(n.t)).length,abierto=$('#avc',z);const o=abierto&&abierto.open;
+ z.innerHTML=(na+nn?'<div class="acc"><button class="chip" id="lt">Marcar todo como leído</button></div>':'')
+ +(A.length?'<details class="avg" id="avc"'+(o?' open':'')+'><summary>'+ic('gente')+'<span>'+pl(A.length,'coche para un cliente','coches para clientes')+'<small>'+(na?pl(na,'sin leer','sin leer'):'todos leídos')+'</small></span></summary>'+A.map(a=>unCliente(a,V)).join('')+'</details>':'')
+ +(S.length?'<h3>Seguimientos</h3>'+S.slice(0,8).map(p=>enlace(CFG.panel+'#clientes',ic('reloj')+'<span>'+esc(p.x)+'<small>'+p.c+(p.c==='Vencido'?', '+fdia(p.f):'')+', '+esc(p.n)+'</small></span>'+ic('der',17),'fi')).join(''):'')
+ +'<h3>'+(nn?pl(nn,'aviso nuevo','avisos nuevos'):'Sin avisos nuevos')+'</h3>'+(noti.filter(n=>!L.includes(n.t)).map(n=>unAviso(n,L)).join(''))
+ +(noti.some(n=>L.includes(n.t))?'<h3>Leídos</h3>'+noti.filter(n=>L.includes(n.t)).map(n=>unAviso(n,L)).join(''):'')+'<p id="av1"></p>';
+ RD_AVISOS.pintar($('#av1',z));
+ $$('[data-ln]',z).forEach(b=>b.onclick=()=>{guardaL('rd_noti_leidas',[...leid(),b.dataset.ln]);dibuja();nuevos(0)});
+ $$('[data-lc]',z).forEach(b=>b.onclick=()=>{guardaL('rd_cli_leidos',[...cliV(),b.dataset.lc]);dibuja();nuevos(0)});
+ const t=$('#lt',z);if(t)t.onclick=()=>{guardaL('rd_noti_leidas',[...leid(),...noti.map(n=>n.t)]);guardaL('rd_cli_leidos',[...cliV(),...window.D.avisos.map(cliK)]);dibuja();nuevos(0)}};
+ dibuja()});
 
 // ---------- herramientas ----------
 const hoyL=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -61,7 +80,7 @@ const hoyL=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth(
 const pend=()=>{const h=hoyL(),m=new Date(Date.parse(h)+864e5).toISOString().slice(0,10);return[...window.D.clientes,...window.D.leads].flatMap(x=>(x.p||[]).filter(p=>p&&!p.h&&p.f&&p.f<=m).map(p=>({n:x.n||x.k||'Sin nombre',x:p.x,f:p.f,c:p.f<h?'Vencido':p.f===h?'Hoy':'Mañana'}))).sort((a,b)=>a.f.localeCompare(b.f))};
 let noti=[];const leid=()=>{try{return JSON.parse(localStorage.getItem('rd_noti_leidas')||'[]')||[]}catch(e){return[]}};
 async function nuevos(red){if(!AS.on)return;if(red!==0)try{const n=(await RD_AVISOS.historial()).slice(0,20),habia=noti.length,v=new Set(noti.map(x=>x.t));if(habia&&n.some(x=>!v.has(x.t)))aviso('Aviso nuevo: '+(n[0].titulo||'toca la campanita'));noti=n}catch(e){}
- const L=leid(),n=noti.filter(x=>!L.includes(x.t)).length+pend().filter(p=>p.c!=='Mañana').length+window.D.avisos.length,e=$('#bn em');if(e)e.textContent=n||''}
+ const L=leid(),n=noti.filter(x=>!L.includes(x.t)).length+pend().filter(p=>p.c!=='Mañana').length+cliNuevos().length,e=$('#bn em');if(e)e.textContent=n||''}
 setInterval(()=>{if(!document.hidden&&AS.on)nuevos()},6e4);if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.rd==='aviso')nuevos()});
 function asesor(){const D=window.D,m=D.fechas.ventas.slice(0,7),v=D.ventas.filter(x=>x.fecha.startsWith(m)).length,P_=pend(),mes=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'][+m.slice(5)-1];
  const Z=[['panel','Panel',pl(v,'entrega','entregas')+' en '+mes,'panel','#0b2f4e','#2f74ab'],['stock','Stock',pl(D.stock.length,'coche','coches'),'stock','#0b6a70','#22a9ac'],['clientes','Clientes',D.avisos.length?pl(D.avisos.length,'coche para un cliente','coches para clientes'):pl(D.leads.length,'lead','leads'),'gente','#96450a','#e8923a'],['nuevos','Nuevos','Campañas y comparativa','nuevos','#5a2ea6','#a27be8']];

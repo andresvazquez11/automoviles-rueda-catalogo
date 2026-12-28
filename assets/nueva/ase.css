@@ -84,7 +84,19 @@ html:not(.rd-asesor) .rd-ubic, html:not(.rd-asesor) #rd-ubic-ficha, html:not(.rd
 .asl span{font-weight:600}.her .fi{text-align:left;text-decoration:none}.her .fi small{display:block;font-size:13.5px;font-weight:550;color:var(--tx2)}.her .sal{display:flex}
 .rd-gestion{margin-top:12px;border:1px solid var(--ln);border-radius:18px;overflow:hidden}.rd-gestion>summary{display:flex;align-items:center;gap:10px;min-height:56px;padding:0 15px;font-weight:750;cursor:pointer;list-style:none}.rd-gestion>summary::-webkit-details-marker{display:none}.rd-gestion>summary span{flex:1}.rd-gestion[open]>summary>.ic:last-child{transform:rotate(90deg)}.rd-gest-cuerpo{overflow-x:auto}.rd-gest-cuerpo a{color:inherit}.rd-gest-cuerpo button{min-height:44px}
 .cpo select{width:100%;min-height:52px;padding:0 14px;border:1px solid var(--ln);border-radius:14px;background:var(--sol);color:var(--ink);font:650 17px Archivo,system-ui}.kfu{display:block;width:100%;padding:11px 0;border-bottom:1px solid var(--ln);text-align:left}.kfu span{display:block;font-size:14px;color:var(--tx2)}
-.avn{padding:14px 0;border-bottom:1px solid var(--ln)}.avn.nu{border-left:4px solid #f2c14e;padding-left:12px}.avn small{display:block;color:var(--mut);margin-bottom:4px}.avn p{margin:4px 0}.avn button{display:flex;width:100%;min-height:44px;align-items:center;justify-content:space-between;gap:8px;text-align:left;font-weight:600}
+.avn{padding:8px 0;border-bottom:1px solid var(--ln)}
+.avn.nu{border-left:4px solid #f2c14e;padding-left:12px}
+.avn summary,.avg summary{cursor:pointer;min-height:44px;list-style:none;position:relative;padding-right:28px}
+.avn summary{display:flex;flex-direction:column;justify-content:center}
+.avn summary::-webkit-details-marker,.avg summary::-webkit-details-marker{display:none}
+.avn summary::after,.avg summary::after{content:'▾';position:absolute;right:4px;top:50%;transform:translateY(-50%) rotate(-90deg);color:var(--mut)}
+.avn[open]>summary::after,.avg[open]>summary::after{transform:translateY(-50%)}
+.avn small{display:block;color:var(--mut)}
+.avn p{margin:4px 0}
+.avn .al{display:flex;width:100%;min-height:44px;align-items:center;justify-content:space-between;gap:8px;text-align:left;font-weight:600;color:inherit;text-decoration:none}
+.acc{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.acc a{display:inline-grid;place-items:center;text-decoration:none;color:inherit}
+.avg .chip{background:var(--sup)}.avg{border-radius:16px;background:var(--s2);padding:4px 12px;margin-bottom:12px}
+.avg>summary{display:flex;align-items:center;gap:10px;font-weight:750}.avg>summary small{display:block;font-weight:550;color:var(--mut)}
 #rd-esc *,#rd-live *,#rd-ns *{font-family:Archivo,system-ui,sans-serif!important}
 
 /* Ficha del asesor */
