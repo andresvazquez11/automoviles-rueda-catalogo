@@ -60,6 +60,7 @@ body.rd-cx-abierto .rd-folleto-btn { display: none !important; }   /* comparador
 .fl-web { margin-top: 3mm; border: 1.6pt solid #000; border-radius: 4mm; padding: 2.4mm 5mm;
   display: flex; justify-content: space-between; align-items: center; gap: 4mm; font-size: 8.8pt; line-height: 1.25; }
 .fl-web .fl-dom { font-size: 16.5pt; }
+.fl-oc { color: #7a7a7a; }   /* dirección en dos tonos: «ocasion» en gris, también en blanco y negro */
 .fl-head2 { display: flex; justify-content: space-between; align-items: baseline; gap: 4mm; font-size: 9pt; }
 .fl-head2 .fl-marca { font-size: 13pt; }
 
@@ -165,7 +166,8 @@ body.rd-cx-abierto .rd-folleto-btn { display: none !important; }   /* comparador
 
   const hoy = () => new Date().toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' });
 
-  const dominioHTML = web => `<div class="fl-dom fl-an">${esc(web)}</div>`;
+  const dosTonos = web => esc(web).replace(/(rueda)(ocasion)/i, '$1<span class="fl-oc">$2</span>');
+  const dominioHTML = web => `<div class="fl-dom fl-an">${dosTonos(web)}</div>`;
 
   // Rebajas manuales (/rebajas.json, las edita el asesor en /admin/): mismo criterio que la web (rebajas.js)
   let manuales = {};
@@ -216,7 +218,7 @@ body.rd-cx-abierto .rd-folleto-btn { display: none !important; }   /* comparador
   }
   function cabecera2(a) {
     return `
-  <div class="fl-head2"><span class="fl-marca fl-an">Automóviles Rueda</span><span>${esc(a.web)}</span><span>${esc(a.nombre)}, <b>${esc(a.telefono)}</b></span></div>`;
+  <div class="fl-head2"><span class="fl-marca fl-an">Automóviles Rueda</span><span>${dosTonos(a.web)}</span><span>${esc(a.nombre)}, <b>${esc(a.telefono)}</b></span></div>`;
   }
   function garantia() {
     return `
