@@ -37,3 +37,9 @@
 .pie2 a{color:var(--ink)}
 .cua>div:last-child:nth-child(odd){grid-column:1/-1}
 @media(min-width:1000px){.gal button{max-width:none}.gal button:first-child img{aspect-ratio:auto}.pie2{left:36%}}
+
+/* En un dispositivo de asesor, mientras se abren los datos, el pie avisa en vez de enseñar los botones de cliente */
+html.mio:not(.rd-asesor) .pie2>*{visibility:hidden}
+html.mio:not(.rd-asesor) .pie2::after{content:'Abriendo modo asesor…';position:absolute;inset:0;display:grid;place-items:center;font-weight:750;color:var(--mut)}
+/* extras más pedidos */
+.exs{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 4px}.exs span{padding:6px 9px;border-radius:10px;background:var(--s2);font-weight:700;font-size:12.5px}.exs span.no{background:none;border:1.5px dashed var(--ln);color:var(--mut);font-weight:600}

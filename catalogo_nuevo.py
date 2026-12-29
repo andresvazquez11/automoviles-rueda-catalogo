@@ -55,6 +55,29 @@ def ruta(perfil: dict) -> str:
     return "/" + "".join(p + "/" for p in (CARPETA, perfil["carpeta"]) if p)
 
 
+# Los extras que más preguntan. Salen del equipamiento de cada coche; si no aparece, es que la ficha no lo dice
+EXTRAS = {
+    "camara": r"c[aá]maras? (de )?(marcha atr[aá]s|trasera|visi[oó]n trasera|aparcamiento)|c[aá]maras frontal y de marcha atr[aá]s|traser[oa]s[^,;]*(radar|sensor) y c[aá]mara",
+    "sensores": r"sensor(es)? de (parking|aparcamiento)|distancia de aparcamiento|ayuda de aparcamiento|park assist",
+    "carplay": r"app-connect|full link|car ?play|android auto",
+    "navegador": r"(?<!sin )(sistema|aparato) de navegaci[oó]n",
+    "calefac": r"calefacci[oó]n en los asientos|asientos[^,;]{0,40}(calefactables|calefactados)",
+    "techo": r"techo (panor[aá]mico|solar|corredizo)|techo de cristal",
+    "enganche": r"enganche para remolque|gancho de remolque|dispositivo de remolque",
+}
+
+
+def extras(car: dict, ficha: "dict | None") -> "list | None":
+    textos = list(car.get("equipamiento") or [])
+    for bloque in ((ficha or {}).get("serie"), (ficha or {}).get("extras")):
+        for grupo in (bloque or {}).values():
+            textos += grupo if isinstance(grupo, list) else [grupo]
+    if not textos:
+        return None
+    textos = [str(t).lower() for t in textos]
+    return [clave for clave, patron in EXTRAS.items() if any(re.search(patron, t) for t in textos)]
+
+
 def datos_coche(G, car: dict, hist: dict, fotos: list, ficha: "dict | None", recortes: dict) -> dict:
     i = G.id_estable_coche(car)
     pf = precio_fin.calcular(car) if car["estado"] != "No disponible" else None
@@ -67,6 +90,7 @@ def datos_coche(G, car: dict, hist: dict, fotos: list, ficha: "dict | None", rec
         "novedad": car["estado"] != "No disponible" and G.es_novedad(car, hist),
         "cuota": f"Desde {cuota:.0f} €/mes" if cuota else "",
         "garantia": _plano(confianza_dwa.pastilla_tarjeta_html(ficha, lambda es, *_: es)).replace("🛡", "").strip(),
+        "ex": extras(car, ficha),
         "fotos": fotos, "recorte": f"/web_fotos/nueva/{i}_v.webp" if i in recortes else (fotos[0] if fotos else ""),
     }
 

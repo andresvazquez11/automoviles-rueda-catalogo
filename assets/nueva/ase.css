@@ -105,7 +105,7 @@ html:not(.rd-asesor) .rd-ubic, html:not(.rd-asesor) #rd-ubic-ficha, html:not(.rd
 .kac{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.kac button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:0 8px;border-radius:16px;background:var(--s2);font-weight:750;font-size:15px;text-align:center;line-height:1.15}.kac button:first-child{background:var(--ink);color:var(--bg)}.kac .wa{background:#14713f;color:#fff}
 details.asf{margin-top:14px;padding:0 15px}details.asf summary{display:flex;align-items:center;gap:10px;min-height:54px;font-weight:750;cursor:pointer;list-style:none}details.asf summary::-webkit-details-marker{display:none}details.asf summary span{flex:1}details.asf dl{padding-bottom:15px}
 .dud h2{font-size:21px;font-weight:850;letter-spacing:-.02em;margin:22px 0 8px}.dud ul{list-style:none;padding:0}.dud li{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--ln)}.dud li .ic{flex:none;color:var(--ok);margin-top:2px}.dud .cua{margin-top:12px}
-.pie2 .kl{text-align:left;padding:0 14px}.pie2 [data-en]{display:flex;align-items:center;gap:8px;padding:0 14px}.cop{width:100%;justify-content:center;min-height:48px;margin-top:8px}
+.pie2 .kl{text-align:left;padding:0 14px}.pie2 [data-en],.pie2 .ld{display:flex;align-items:center;gap:8px;padding:0 14px;white-space:nowrap}.cop{width:100%;justify-content:center;min-height:48px;margin-top:8px}
 #bk2{margin-left:auto;background:#f2c14e;color:#1d1503;cursor:pointer}html:not(.pf) #bk2{display:none}
 /* Pantalla para enseñar */
 .ensc{color:#fff;background:radial-gradient(70% 60% at 50% 70%,var(--l),transparent),var(--c);padding:calc(76px + env(safe-area-inset-top)) 22px 14px;text-align:center}.ensc h2{font-size:28px;font-weight:850;letter-spacing:-.03em;line-height:1.1}.ensc small{display:block;font-size:15px;font-weight:600;letter-spacing:0;margin-top:4px}.ensc .cx{width:min(100%,440px);margin:6px auto 0}
@@ -114,7 +114,7 @@ details.asf{margin-top:14px;padding:0 15px}details.asf summary{display:flex;alig
 @media(min-width:760px){.hoja .caja.llena:has(.ens){width:min(980px,96vw);margin-left:calc(min(980px,96vw)/-2)}.enb dl{grid-template-columns:repeat(4,1fr)}.enp{grid-template-columns:repeat(5,1fr)}}
 #kfi .kf b{font-size:13px;gap:5px;letter-spacing:-.01em}#kfi .kf .mj{font-size:12px}
 .pie2 .kl b,.pie2 .kl small{white-space:nowrap}.pie2 .kl b{font-size:18px}.pie2 .kl small{font-size:12px;letter-spacing:-.01em}
-@media(max-width:759px){.pie2{gap:8px;padding-left:12px;padding-right:12px}.pie2 .kl{padding:0 11px;flex:none}.pie2 [data-en]{padding:0 13px;flex:none}.pie2 [data-en] .ic{display:none}.pie2 .wa{padding:0 8px;min-width:0}}
+@media(max-width:759px){.pie2{gap:6px;padding-left:10px;padding-right:10px}.pie2 .kl{padding:0 9px;flex:none}.pie2 [data-en]{padding:0 10px;flex:none}.pie2 [data-en] span{display:none}.pie2 .ld .ic{display:none}.pie2 .ld{padding:0 10px;flex:none}.pie2 .wa{padding:0 8px;min-width:0;white-space:nowrap;font-size:14px;gap:6px}}
 
 /* La pantalla se enseña al cliente: esto solo se ve al pulsar su botón */
 html:not(.v-cmp) .v-c,html:not(.v-fin) .v-f,html:not(.v-ges) .v-g{display:none!important}

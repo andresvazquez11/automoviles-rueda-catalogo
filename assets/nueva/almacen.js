@@ -17,7 +17,10 @@ const AL=(()=>{
  let tk={};const token=async p=>tk[p]||(tk[p]=hx(await crypto.subtle.deriveBits({name:'PBKDF2',salt:te.encode('rueda-acceso'),iterations:1e5,hash:'SHA-256'},await bruta(p,'deriveBits'),256)));
  // Misma caché de sesión que usan leads.js y asesor.js («rd_alm|ruta»)
  const cg=r=>{try{const o=JSON.parse(sessionStorage.getItem('rd_alm|'+r));if(o&&Date.now()-o.t<(/otros$/.test(r)?6e4:18e4))return o.d}catch(e){}},cs=(r,d)=>{try{sessionStorage.setItem('rd_alm|'+r,JSON.stringify({t:Date.now(),d}))}catch(e){}},cb=r=>{try{sessionStorage.removeItem('rd_alm|'+r)}catch(e){}};
- async function api(m,ruta,cuerpo,fresco){const g=m==='GET'&&/^\/lotes\//.test(ruta);if(g&&!fresco){const c=cg(ruta);if(c)return c}if(m!=='GET')cb(ruta.replace(/^\/lote\/([\w-]+).*$/,'/lotes/$1'));
+ const vuelo={};
+ async function api(m,ruta,cuerpo,fresco){const g=m==='GET'&&/^\/lotes\//.test(ruta);if(g&&!fresco){const c=cg(ruta);if(c)return c;if(vuelo[ruta])return vuelo[ruta]}
+  const p=pide(m,ruta,cuerpo,g);if(g){vuelo[ruta]=p;const fin=()=>{delete vuelo[ruta]};p.then(fin,fin)}return p}
+ async function pide(m,ruta,cuerpo,g){if(m!=='GET')cb(ruta.replace(/^\/lote\/([\w-]+).*$/,'/lotes/$1'));
   const r=await fetch(ALM+ruta,{method:m,headers:{'X-Acceso':await token(clave()),'Content-Type':'application/json'},body:cuerpo?JSON.stringify(cuerpo):undefined});if(r.status===401)throw Error('El almacén no acepta la contraseña');if(!r.ok)throw Error('El almacén responde con el error '+r.status);const d=await r.json();if(g)cs(ruta,d);return d}
  const lotes=async(t,f=()=>true)=>Promise.all((await api('GET','/lotes/'+t)).filter(f).map(async l=>({id:l.id,t:l.t||'',d:await descifra(l.d)})));
 
@@ -54,7 +57,7 @@ const AL=(()=>{
  const base=async()=>B=B||await descifra(await(async()=>{const r=await fetch(CFG.base,{cache:'no-cache'});if(!r.ok)throw Error('No se han podido abrir los datos');return r.json()})());
  async function entra(p){const a=clave();mem=p;try{localStorage.setItem(KEY,p)}catch(e){}try{B=null;await base();return true}catch(e){mem='';try{a&&a!==p?localStorage.setItem(KEY,a):localStorage.removeItem(KEY)}catch(e2){}if(/abrir los datos|fetch/i.test(e.message))throw e;return false}}
  const carga=()=>lis=lis||hace().catch(e=>{lis=null;throw e});
- async function hace(){await base();const b=B,H=structuredClone(b.historial),antes=new Map(b.stock.stock.map(x=>[x.bastidor,x]));let red=true;const cae=e=>{red=false;return[]};
+ async function hace(){const antesDe=base();['stock','ventas','cartera','otros'].forEach(t=>api('GET','/lotes/'+t).catch(()=>{}));await antesDe;const b=B,H=structuredClone(b.historial),antes=new Map(b.stock.stock.map(x=>[x.bastidor,x]));let red=true;const cae=e=>{red=false;return[]};
   const idg=l=>(l.id.match(/^s-(\d{4}-\d\d-\d\d)-(.+)$/)||[]).slice(1),ult={};const LS=await api('GET','/lotes/stock').catch(cae);LS.forEach(l=>{const[f,g]=idg(l);if(f&&(!ult[g]||f>ult[g]))ult[g]=f});
   const[V,C,S,O,mer,cam]=await Promise.all([lotes('ventas',l=>b.lotes.ventas[l.id]!==(l.t||'')).catch(cae),lotes('cartera',l=>!b.carteras[l.id]).catch(cae),lotes('stock',l=>{const[f,g]=idg(l);return!f||f===ult[g]||f>=mas(H.ultima_carga,-12)}).catch(cae),lotes('otros',l=>/^(clientes|leads|ubicaciones|novedades|reg-)/.test(l.id)).catch(cae),j('/mercado/mercado.json',{coches:{},fecha:''}),j('/historial_cambios_precio.json',[])]);
   const otro=id=>(O.find(l=>l.id===id)||{}).d;
