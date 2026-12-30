@@ -1,9 +1,4 @@
 {
- "dwa-193183603": {
-  "hash": "d0a8df25f7ff7bb6",
-  "archivo": "web_fotos/recortes/dwa-193183603.webp",
-  "proporcion": 1.674
- },
  "dwa-191192446": {
   "hash": "bdb1ad8872b1ff6f",
   "archivo": "web_fotos/recortes/dwa-191192446.webp",
@@ -229,11 +224,6 @@
   "archivo": "web_fotos/recortes/dwa-220826050.webp",
   "proporcion": 1.854
  },
- "dwa-220841302": {
-  "hash": "fe5886011030b1b3",
-  "archivo": "web_fotos/recortes/dwa-220841302.webp",
-  "proporcion": 1.743
- },
  "dwa-220932991": {
   "hash": "5e7f783d5e96af7b",
   "archivo": "web_fotos/recortes/dwa-220932991.webp",
@@ -268,5 +258,20 @@
   "hash": "558595e52a96758d",
   "archivo": "web_fotos/recortes/dwa-221005251.webp",
   "proporcion": 1.812
+ },
+ "mf-221066613": {
+  "hash": "239ee8d6b8cae4bf",
+  "archivo": "web_fotos/recortes/mf-221066613.webp",
+  "proporcion": 1.805
+ },
+ "mf-221061441": {
+  "hash": "56ec841cd935d0ff",
+  "archivo": "web_fotos/recortes/mf-221061441.webp",
+  "proporcion": 1.77
+ },
+ "mf-221060271": {
+  "hash": "e53d4b2c44ff8a49",
+  "archivo": "web_fotos/recortes/mf-221060271.webp",
+  "proporcion": 1.724
  }
 }

@@ -398,5 +398,25 @@
     "url": "/esp/concesionario-seat-automoviles-rueda/seat-leon-gasolina-150-cv-del-2025-en-malaga/151393698",
     "precio_anterior": 28500.0,
     "precio_nuevo": 27900.0
+  },
+  {
+    "fecha_iso": "2026-12-30T10:03:29",
+    "fecha": "30/12/2026",
+    "n": 3,
+    "modelo": "SEAT León",
+    "version": "1.5 TSI S&S FR Special Edition 110 kW (150 CV)",
+    "url": "/esp/concesionario-seat-automoviles-rueda/seat-leon-gasolina-150-cv-del-2026-en-malaga/220998982",
+    "precio_anterior": 24900.0,
+    "precio_nuevo": 25200.0
+  },
+  {
+    "fecha_iso": "2026-12-30T10:03:29",
+    "fecha": "30/12/2026",
+    "n": 20,
+    "modelo": "SEAT Ibiza",
+    "version": "1.0 MPI S&S Style 59 kW (80 CV)",
+    "url": "/esp/concesionario-seat-automoviles-rueda/seat-ibiza-gasolina-80-cv-del-2026-en-malaga/221005251",
+    "precio_anterior": 14900.0,
+    "precio_nuevo": 15200.0
   }
 ]

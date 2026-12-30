@@ -257,7 +257,8 @@
     "CUPRA León|2023": "2026-10-31",
     "SEAT Ateca|2021": "2026-11-12",
     "Volkswagen T-Cross|2021": "2026-11-28",
-    "SEAT Ateca|2026": "2026-12-24"
+    "SEAT Ateca|2026": "2026-12-24",
+    "Volkswagen Tiguan|2019": "2026-12-30"
   },
   "Abarth 500": {
     "videos": [
@@ -520,6 +521,34 @@
         "auto": "2026-11-28",
         "desde": 2020,
         "hasta": 2022
+      }
+    ]
+  },
+  "Volkswagen Tiguan": {
+    "videos": [
+      {
+        "youtube": "p1fjXW8tDhc",
+        "titulo": "Volkswagen Tiguan SUV",
+        "medio": "coches.net",
+        "auto": "2026-12-30",
+        "desde": 2018,
+        "hasta": 2020
+      },
+      {
+        "youtube": "Zw0K9PDjgBE",
+        "titulo": "Volkswagen Tiguan Allspace 2019 - Prueba / Análisis / Review",
+        "medio": "TestCoches - Carlos González",
+        "auto": "2026-12-30",
+        "desde": 2018,
+        "hasta": 2020
+      },
+      {
+        "youtube": "XhkkQN3WHEs",
+        "titulo": "Volkswagen Tiguan AllSpace 2.0 TSI 4Motion - Test - Matías Antico - TN Autos",
+        "medio": "MatiasAntico",
+        "auto": "2026-12-30",
+        "desde": 2018,
+        "hasta": 2020
       }
     ]
   }
