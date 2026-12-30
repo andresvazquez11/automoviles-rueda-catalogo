@@ -1258,5 +1258,15 @@
   "modelo": "SEAT León",
   "precio": "24.900",
   "version": "1.5 TSI S&S FR Special Edition 110 kW (150 CV)"
+ },
+ "seat-leon-mf221061441": {
+  "baja": "2026-12-30",
+  "cambio": "Manual",
+  "combustible": "Gasolina",
+  "fecha": "11/2025",
+  "km": "13.597 km",
+  "modelo": "SEAT León",
+  "precio": "19.900",
+  "version": "1.5 TSI S&S Style XS 85 kW (116 CV)"
  }
 }
