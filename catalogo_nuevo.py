@@ -64,7 +64,26 @@ EXTRAS = {
     "calefac": r"calefacci[oó]n en los asientos|asientos[^,;]{0,40}(calefactables|calefactados)",
     "techo": r"techo (panor[aá]mico|solar|corredizo)|techo de cristal",
     "enganche": r"enganche para remolque|gancho de remolque|dispositivo de remolque",
+    # los que solo cuentan para la barra de equipamiento del asesor
+    "sens_del": r"(aparcamiento|parking)[^,;]{0,25}delant",
+    "crucero": r"crucero adaptativ|velocidad de crucero adaptativ|control de distancia(?! de aparc)|(?<!sin )\bacc\b",
+    "clima": r"climatronic|climatizador|bizona|trizona|3 zonas|aire acondicionado[^,;]{0,20}autom",
+    "sinllave": r"keyless|sin llave",
+    "cuadro": r"cockpit|cuadro (de (mandos|instrumentos) )?(digital|virtual)|instrumentaci[oó]n digital",
+    "led": r"faros(?! antiniebla)[^,;]{0,30}\bled\b|full led|matrix",
+    "cargador": r"wireless charg|carga inal[aá]mbrica|cargador inal",
+    "porton": r"port[oó]n[^,;]{0,30}el[eé]ctric|pedal virtual",
+    "angulo": r"[aá]ngulo muerto|cambio de carril|side assist",
+    "llantas17": r"llantas[^,;]{0,60}\b1[789](\"|'| pulgadas|x|\))|\b[678](,5)?j ?x ?1[789]",
 }
+# Las 14 cosas que suman en la barra («¿está bien equipado?»)
+PUNTUAN = ("camara", "sens_del", "carplay", "crucero", "clima", "sinllave", "cuadro",
+           "led", "cargador", "navegador", "calefac", "porton", "angulo", "llantas17")
+GAMAS = r"\b(FR Plus|FR XS|FR|X-?Perience|Style Plus|Style|VZ|Advance|Beyond|Endurance|Reference|First Edition|Special Edition)\b"
+
+
+def gama(version: str) -> str:
+    return " ".join(dict.fromkeys(re.findall(GAMAS, version or "", re.I)))
 
 
 def extras(car: dict, ficha: "dict | None") -> "list | None":
@@ -90,7 +109,9 @@ def datos_coche(G, car: dict, hist: dict, fotos: list, ficha: "dict | None", rec
         "novedad": car["estado"] != "No disponible" and G.es_novedad(car, hist),
         "cuota": f"Desde {cuota:.0f} €/mes" if cuota else "",
         "garantia": _plano(confianza_dwa.pastilla_tarjeta_html(ficha, lambda es, *_: es)).replace("🛡", "").strip(),
-        "ex": extras(car, ficha),
+        "ex": extras(car, ficha), "gama": gama(car["version"]),
+        # sin extras publicados en el anuncio solo se conoce lo de serie: la barra lo avisa
+        "completa": bool((ficha or {}).get("extras")),
         "fotos": fotos, "recorte": f"/web_fotos/nueva/{i}_v.webp" if i in recortes else (fotos[0] if fotos else ""),
     }
 

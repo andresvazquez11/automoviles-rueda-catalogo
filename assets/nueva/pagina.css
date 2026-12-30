@@ -42,4 +42,10 @@
 html.mio:not(.rd-asesor) .pie2>*{visibility:hidden}
 html.mio:not(.rd-asesor) .pie2::after{content:'Abriendo modo asesor…';position:absolute;inset:0;display:grid;place-items:center;font-weight:750;color:var(--mut)}
 /* extras más pedidos */
-.exs{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 4px}.exs span{padding:6px 9px;border-radius:10px;background:var(--s2);font-weight:700;font-size:12.5px}.exs span.no{background:none;border:1.5px dashed var(--ln);color:var(--mut);font-weight:600}
+.exs{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 4px}.exs span{padding:6px 9px;border-radius:10px;background:var(--s2);font-weight:700;font-size:12.5px}/* barra de equipamiento (asesor) */
+.beq{margin:14px 0 4px;padding:14px;border-radius:16px;background:var(--s2)}
+.beq .bt{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 0 8px}.beq .bt b{font-size:19px;white-space:nowrap}.beq .bt span{font-size:12.5px;font-weight:650;color:var(--mut);text-align:right}
+.beq .bb{display:flex;gap:4px}.beq .bb i{flex:1;height:12px;border-radius:4px;background:var(--ln)}.beq .bb i.on{background:#3f9142}
+.beq.falta .bb i{background:repeating-linear-gradient(135deg,var(--ln) 0 4px,transparent 4px 8px)}
+.beq .bn{margin:8px 0 0;font-size:12.5px;font-weight:650;color:var(--mut)}
+.beq ul{list-style:none;margin:10px 0 0;padding:0;font-size:14px;font-weight:700}.beq li{display:block!important;margin:0!important;padding:3px 0!important;border:0!important;line-height:1.4}.beq li.no{color:var(--mut);font-weight:600}
