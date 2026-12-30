@@ -83,8 +83,8 @@ class CatalogoNuevo(unittest.TestCase):
     def test_programas_sin_choques(self):
         """Los archivos de una misma página comparten nombres: juntos no pueden repetir ninguno."""
         n = lambda *a: "\n;".join(leer(RAIZ / "assets" / f"{x}.js") for x in a)
-        web = n("nueva/base", "nueva/catalogo", "nueva/mas", "nueva/contacta", "nueva/arranque", "leads", "asesor", "avisos", "escaner", "nueva/almacen", "nueva/ase", "nueva/calcula")
-        panel = n("nueva/base", "leads", "asesor", "avisos", "escaner", "nueva/almacen", "nueva/entra-panel", "nueva/panel", "nueva/zonas", "nueva/informes")
+        web = n("nueva/base", "nueva/catalogo", "nueva/mas", "nueva/contacta", "nueva/arranque", "leads", "asesor", "avisos", "escaner", "nueva/almacen", "nueva/buscador", "nueva/ase", "nueva/calcula")
+        panel = n("nueva/base", "leads", "asesor", "avisos", "escaner", "nueva/almacen", "nueva/buscador", "nueva/entra-panel", "nueva/panel", "nueva/zonas", "nueva/informes")
         for t in (web, panel):
             r = subprocess.run(["node", "--check", "-"], input=t, text=True, capture_output=True)
             self.assertEqual(0, r.returncode, r.stderr[-400:])
