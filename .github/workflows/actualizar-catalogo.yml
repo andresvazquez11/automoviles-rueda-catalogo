@@ -194,7 +194,11 @@ jobs:
             echo "⚠️  Conflicto con cambios subidos a la vez: se regenera la web sobre la versión remota"
             mkdir -p "$RUNNER_TEMP/datos_corrida"
             for f in $DATOS; do [ -f "$f" ] && cp "$f" "$RUNNER_TEMP/datos_corrida/"; done
+            mia=$(git rev-parse HEAD)
             git reset --hard origin/main
+            # Las fotos recién descargadas van en el commit que se descarta: se recuperan, o el coche nuevo
+            # se queda «sin foto verificada» y no se publica (pasó el 30/12 con Tiguan, Formentor y León).
+            git diff -z --name-only --diff-filter=AM "$mia^" "$mia" -- web_fotos | xargs -0 -r git checkout "$mia" --
             for f in $DATOS; do [ -f "$RUNNER_TEMP/datos_corrida/$f" ] && cp "$RUNNER_TEMP/datos_corrida/$f" "$f"; done
             python3 generar_web.py
             bash herramientas/anadir_web.sh
