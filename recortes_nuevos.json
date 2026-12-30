@@ -191,10 +191,6 @@
   "hash": "558595e52a96758d",
   "metodo": "mac"
  },
- "dwa-221003212": {
-  "hash": "b2069884070f798c",
-  "metodo": "mac"
- },
  "dwa-221003192": {
   "hash": "422520476b671757",
   "metodo": "mac"
@@ -205,6 +201,18 @@
  },
  "dwa-221005251": {
   "hash": "558595e52a96758d",
+  "metodo": "mac"
+ },
+ "mf-221066613": {
+  "hash": "239ee8d6b8cae4bf",
+  "metodo": "mac"
+ },
+ "mf-221061441": {
+  "hash": "56ec841cd935d0ff",
+  "metodo": "mac"
+ },
+ "mf-221060271": {
+  "hash": "e53d4b2c44ff8a49",
   "metodo": "mac"
  }
 }
