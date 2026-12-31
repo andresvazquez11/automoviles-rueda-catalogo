@@ -115,6 +115,30 @@
         "titulo": "Prueba del León Sportstourer",
         "medio": "Víctor Delgado",
         "desde": 2024
+      },
+      {
+        "youtube": "pA8vv-_vy9Q",
+        "titulo": "Seat León FR 2021 - Prueba / Review en español",
+        "medio": "HolyCars TV",
+        "auto": "2026-12-31",
+        "desde": 2020,
+        "hasta": 2022
+      },
+      {
+        "youtube": "LOycao5-Yuw",
+        "titulo": "Seat León e-Hybrid en el Eco-Rally Castellón 2021",
+        "medio": "coches.net",
+        "auto": "2026-12-31",
+        "desde": 2020,
+        "hasta": 2022
+      },
+      {
+        "youtube": "ubUavz9Xe-g",
+        "titulo": "SEAT LEÓN · Prueba / Test / Review en español",
+        "medio": "coches.net",
+        "auto": "2026-12-31",
+        "desde": 2020,
+        "hasta": 2022
       }
     ]
   },
@@ -258,7 +282,8 @@
     "SEAT Ateca|2021": "2026-11-12",
     "Volkswagen T-Cross|2021": "2026-11-28",
     "SEAT Ateca|2026": "2026-12-24",
-    "Volkswagen Tiguan|2019": "2026-12-30"
+    "Volkswagen Tiguan|2019": "2026-12-30",
+    "SEAT León|2021": "2026-12-31"
   },
   "Abarth 500": {
     "videos": [
