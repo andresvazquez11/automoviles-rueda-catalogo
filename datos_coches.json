@@ -346,7 +346,7 @@
     "km": "18.970",
     "fecha": "01/2026",
     "cambio": "Manual",
-    "color": "Gris",
+    "color": "",
     "precio": "18.900",
     "ubicacion": "Málaga",
     "estado": "Disponible",
@@ -374,7 +374,6 @@
       "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/08 - SEAT Arona - 18.900€/foto_07.jpg",
       "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/08 - SEAT Arona - 18.900€/foto_08.jpg"
     ],
-    "carpeta": "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/08 - SEAT Arona - 18.900€",
     "financiacion": {
       "meses": "60",
       "cuota": "154.97",
@@ -2372,16 +2371,16 @@
     "carpeta": "/home/runner/work/automoviles-rueda-catalogo/automoviles-rueda-catalogo/fotos/48 - SEAT Arona - 19.900€",
     "financiacion": {
       "meses": "60",
-      "cuota": "211.93",
+      "cuota": "212.79",
       "tin": "7.99",
-      "tae": "9.24",
-      "cuota_final": "11091.17",
+      "tae": "9.25",
+      "cuota_final": "11028.22",
       "entrada": "3000.00",
       "comision_tipo": "al contado",
       "comision": "535.30",
       "capital": "17902.85",
       "tipo": "",
-      "ejemplo": "* PVPR con campaña de 19.900,00 €. Precio financiando: 19.900,00 €. Precio al contado 19.900,00 €. Oferta para clientes particulares y autónomos que financien a través de Volkswagen Bank GmbH S.E. (según condiciones contractuales), sujeta a un capital mínimo de 10.000,00 €. TIN: 7,99%. TAE: 9,24%. La oferta incluye Seg. Protección Plus Ampliado por 1.002,85€, opcional/es y financiado/s que no está incluido como gasto en el cálculo de la TAE. Ejemplo de cuota a 60 meses: 211,93 €, y si lo deseas, al cabo de 5 años podrás cambiarlo por otro modelo, devolverlo o quedártelo pagando una cuota final en el mes 60 de 11.091,17 € (calculada con 15.000 km anuales). Entrada inicial: 3.000,00 €. Comisión de apertura al contado: 535,30 €. Importe total financiado 17.902,85 €. Importe total de los intereses: 5.904,12 €. Coste total del crédito: 7.442,27 €. Precio total a plazos 26.806,97 €. Importe total adeudado: 23.806,97 €. Sistema de amortización francés"
+      "ejemplo": "* PVPR con campaña de 19.900,00 €. Precio financiando: 19.900,00 €. Precio al contado 19.900,00 €. Oferta para clientes particulares y autónomos que financien a través de Volkswagen Bank GmbH S.E. (según condiciones contractuales), sujeta a un capital mínimo de 10.000,00 €. TIN: 7,99%. TAE: 9,25%. La oferta incluye Seg. Protección Plus Ampliado por 1.002,85€, opcional/es y financiado/s que no está incluido como gasto en el cálculo de la TAE. Ejemplo de cuota a 60 meses: 212,79 €, y si lo deseas, al cabo de 5 años podrás cambiarlo por otro modelo, devolverlo o quedártelo pagando una cuota final en el mes 60 de 11.028,22 € (calculada con 15.000 km anuales). Entrada inicial: 3.000,00 €. Comisión de apertura al contado: 535,30 €. Importe total financiado 17.902,85 €. Importe total de los intereses: 5.892,77 €. Coste total del crédito: 7.430,92 €. Precio total a plazos 26.795,62 €. Importe total adeudado: 23.795,62 €. Sistema de amortización francés"
     }
   },
   {
@@ -2773,7 +2772,8 @@
       "tipo": "",
       "ejemplo": "* PVPR con campaña de 18.899,99 €. Precio financiando: 18.899,99 €. Precio al contado 18.899,99 €. Oferta para clientes particulares y autónomos que financien a través de Volkswagen Bank GmbH S.E. (según condiciones contractuales), sujeta a un capital mínimo de 10.000,00 €. TIN: 7,99%. TAE: 9,19%. La oferta incluye Seg. Protección Plus Ampliado por 943,51€, opcional/es y financiado/s que no está incluido como gasto en el cálculo de la TAE. Ejemplo de cuota a 60 meses: 171,91 €, y si lo deseas, al cabo de 5 años podrás cambiarlo por otro modelo, devolverlo o quedártelo pagando una cuota final en el mes 60 de 12.453,91 € (calculada con 15.000 km anuales). Entrada inicial: 3.000,00 €. Comisión de apertura al contado: 503,62 €. Importe total financiado 16.843,50 €. Importe total de los intereses: 5.925,01 €. Coste total del crédito: 7.372,14 €. Precio total a plazos 25.768,51 €. Importe total adeudado: 22.768,51 €. Sistema de amortización francés"
     },
-    "_intentos_desaparecido": 1
+    "_intentos_desaparecido": 2,
+    "fecha_reservado": "2027-01-01"
   },
   {
     "n": 57,
@@ -2825,7 +2825,8 @@
       "tipo": "",
       "ejemplo": "* PVPR con campaña de 14.900,00 €. Precio financiando: 14.900,00 €. Precio al contado 14.900,00 €. Oferta para clientes particulares y autónomos que financien a través de Volkswagen Bank GmbH S.E. (según condiciones contractuales), sujeta a un capital mínimo de 10.000,00 €. TIN: 7,99%. TAE: 9,17%. La oferta incluye Seg. Protección Plus Ampliado por 706,15€, opcional/es y financiado/s que no está incluido como gasto en el cálculo de la TAE. Ejemplo de cuota a 60 meses: 122,85 €, y si lo deseas, al cabo de 5 años podrás cambiarlo por otro modelo, devolverlo o quedártelo pagando una cuota final en el mes 60 de 9.747,55 € (calculada con 15.000 km anuales). Entrada inicial: 3.000,00 €. Comisión de apertura al contado: 376,92 €. Importe total financiado 12.606,15 €. Importe total de los intereses: 4.512,40 €. Coste total del crédito: 5.595,47 €. Precio total a plazos 20.118,55 €. Importe total adeudado: 17.118,55 €. Sistema de amortización francés"
     },
-    "_intentos_desaparecido": 1
+    "_intentos_desaparecido": 2,
+    "fecha_reservado": "2027-01-01"
   },
   {
     "n": 58,
@@ -2877,7 +2878,7 @@
       "tipo": "",
       "ejemplo": "* PVPR con campaña de 27.900,00 €. Precio financiando: 27.900,00 €. Precio al contado 27.900,00 €. Oferta para clientes particulares y autónomos que financien a través de Volkswagen Bank GmbH S.E. (según condiciones contractuales), sujeta a un capital mínimo de 10.000,00 €. TIN: 7,99%. TAE: 9,15%. La oferta incluye Seg. Protección Plus Ampliado por 1.299,55€, opcional/es y financiado/s que no está incluido como gasto en el cálculo de la TAE. Ejemplo de cuota a 60 meses: 207,88 €, y si lo deseas, al cabo de 5 años podrás cambiarlo por otro modelo, devolverlo o quedártelo pagando una cuota final en el mes 60 de 19.276,55 € (calculada con 15.000 km anuales). Entrada inicial: 6.000,00 €. Comisión de apertura al contado: 693,67 €. Importe total financiado 23.199,55 €. Importe total de los intereses: 8.549,80 €. Coste total del crédito: 10.543,02 €. Precio total a plazos 37.749,35 €. Importe total adeudado: 31.749,35 €. Sistema de amortización francés"
     },
-    "_intentos_desaparecido": 2,
+    "_intentos_desaparecido": 3,
     "fecha_reservado": "2027-01-01"
   },
   {
@@ -2930,7 +2931,7 @@
       "tipo": "",
       "ejemplo": "* PVPR con campaña de 27.500,00 €. Precio financiando: 27.500,00 €. Precio al contado 27.500,00 €. Oferta para clientes particulares y autónomos que financien a través de Volkswagen Bank GmbH S.E. (según condiciones contractuales), sujeta a un capital mínimo de 13.500,00 €. TIN: 6,45%. TAE: 7,66%. La oferta incluye Seg. Protección Plus Ampliado por 1.357,76€ y SEGURO PROTECCION DE MOVILIDAD por 381,07€, opcional/es y financiado/s que no está incluido como gasto en el cálculo de la TAE. Ejemplo de cuota a 60 meses: 323,25 €, y si lo deseas, al cabo de 5 años podrás cambiarlo por otro modelo, devolverlo o quedártelo pagando una cuota final en el mes 60 de 10.618,88 € (calculada con 15.000 km anuales). Entrada inicial: 5.000,00 €. Comisión de apertura al contado: 724,74 €. Importe total financiado 24.238,83 €. Importe total de los intereses: 5.775,05 €. Coste total del crédito: 8.238,62 €. Precio total a plazos 35.013,88 €. Importe total adeudado: 30.013,88 €. Sistema de amortización francés"
     },
-    "_intentos_desaparecido": 3,
+    "_intentos_desaparecido": 4,
     "fecha_reservado": "2026-12-31"
   },
   {
@@ -2983,7 +2984,7 @@
       "tipo": "",
       "ejemplo": "* PVPR con campaña de 20.900,00 €. Bonificación de 700,00 € de Volkswagen Bank GmbH S.E. no incluida. Bonificación sobre PVP, IVA incluido. Precio financiando: 20.200,00 €. Precio al contado 20.900,00 €. Oferta para clientes particulares y autónomos que financien a través de Volkswagen Bank GmbH S.E. (según condiciones contractuales), sujeta a un capital mínimo de 10.000,00 €, y una duración y permanencia mínima de la financiación de 36 meses. TIN: 8,99%. TAE: 10,32%. La oferta incluye Seg. Protección Plus Ampliado por 950,63€, opcional/es y financiado/s que no está incluido como gasto en el cálculo de la TAE. Ejemplo de cuota a 60 meses: 197,58 €, y si lo deseas, al cabo de 5 años podrás cambiarlo por otro modelo, devolverlo o quedártelo pagando una cuota final en el mes 60 de 11.658,78 € (calculada con 15.000 km anuales). Entrada inicial: 4.180,00 €. Comisión de apertura al contado: 507,42 €. Importe total financiado 16.970,63 €. Importe total de los intereses: 6.542,95 €. Coste total del crédito: 8.001,00 €. Precio total a plazos 27.693,58 €. Importe total adeudado: 23.513,58 €. Sistema de amortización francés"
     },
-    "_intentos_desaparecido": 3,
+    "_intentos_desaparecido": 4,
     "fecha_reservado": "2026-12-31"
   },
   {
@@ -3035,7 +3036,7 @@
       "tipo": "",
       "ejemplo": "* PVPR con campaña de 18.700,01 €. Precio financiando: 18.700,01 €. Precio al contado 18.700,01 €. Oferta para clientes particulares y autónomos que financien a través de Volkswagen Bank GmbH S.E. (según condiciones contractuales), sujeta a un capital mínimo de 10.000,00 €. TIN: 7,99%. TAE: 9,17%. La oferta incluye Seg. Protección Plus Ampliado por 887,73€, opcional/es y financiado/s que no está incluido como gasto en el cálculo de la TAE. Ejemplo de cuota a 60 meses: 153,37 €, y si lo deseas, al cabo de 5 años podrás cambiarlo por otro modelo, devolverlo o quedártelo pagando una cuota final en el mes 60 de 12.332,82 € (calculada con 15.000 km anuales). Entrada inicial: 3.740,00 €. Comisión de apertura al contado: 473,85 €. Importe total financiado 15.847,74 €. Importe total de los intereses: 5.687,28 €. Coste total del crédito: 7.048,86 €. Precio total a plazos 25.275,02 €. Importe total adeudado: 21.535,02 €. Sistema de amortización francés"
     },
-    "_intentos_desaparecido": 6,
+    "_intentos_desaparecido": 7,
     "fecha_reservado": "2026-12-30"
   },
   {
