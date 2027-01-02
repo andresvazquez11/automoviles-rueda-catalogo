@@ -249,7 +249,7 @@
     "modelo": "SEAT Arona",
     "precio": "18.900",
     "foto": "/web_fotos/36/foto_01.jpg?v=450158b1",
-    "antes_auto": 19900
+    "antes_auto": 0
   },
   {
     "id": "dwa-191192446",
@@ -305,7 +305,7 @@
     "modelo": "SEAT Arona",
     "precio": "19.500",
     "foto": "/web_fotos/45/foto_01.jpg?v=9e731840",
-    "antes_auto": 19900
+    "antes_auto": 0
   },
   {
     "id": "dwa-201280402",
