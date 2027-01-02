@@ -1,5 +1,5 @@
 {
- "fecha": "2027-01-01",
+ "fecha": "2027-01-02",
  "fuente": "coches.com y Carnovo (precio al contado anunciado)",
  "coches": {
   "1": {
@@ -614,15 +614,15 @@
    "nuestro": 21900,
    "km": 2000,
    "anio": 2026,
-   "anuncios": 7,
+   "anuncios": 8,
    "detalle": [
     {
-     "precio": 20900,
-     "km": 1000,
+     "precio": 24100,
+     "km": 2539,
      "anio": 2026,
-     "version": "1.0 TSI 85KW FR SPECIAL EDITION 5P",
+     "version": "1.0 TSI 85KW FR+ S/S",
      "fuente": "Carnovo",
-     "url": "https://carnovo.com/es/stock/seat/arona/07df420d-39bd-4c7a-895c-3268f47b2de4"
+     "url": "https://carnovo.com/es/stock/seat/arona/536d5c99-02a4-4fc9-92f7-06974b1848ad"
     },
     {
      "precio": 22200,
@@ -631,6 +631,14 @@
      "version": "1.0 TSI S&S FR 85 kW (115 CV)",
      "fuente": "coches.com",
      "url": "https://www.coches.com/km0/seminuevo-seat-arona-116-10-tsi-s_s-fr-xm-115.htm?id=pJxXFLi4_oGD"
+    },
+    {
+     "precio": 26075,
+     "km": 0,
+     "anio": 2026,
+     "version": "1.0 TSI 85kW (115CV) Start&Stop FR+",
+     "fuente": "coches.com",
+     "url": "https://www.coches.com/km0/seminuevo-seat-arona-116-10-tsi-s_s-style-115.htm?id=t8pgPMuVu1b2"
     },
     {
      "precio": 19990,
@@ -673,10 +681,10 @@
      "url": "https://www.coches.com/coches-segunda-mano/ocasion-seat-arona-116-10-tsi-s_s-style-115.htm?id=UCqghrfsxPpB"
     }
    ],
-   "media": 21100,
+   "media": 22150,
    "minimo": 19990,
-   "maximo": 22200,
-   "diferencia": 800
+   "maximo": 26075,
+   "diferencia": -250
   },
   "14": {
    "n": 14,
@@ -783,7 +791,7 @@
      "url": "https://www.coches.com/coches-segunda-mano/ocasion-seat-arona-115-10-tsi-s_s-x-perience-115.htm?id=ZdjHMz9S_Qq7"
     },
     {
-     "precio": 17990,
+     "precio": 17900,
      "km": 14181,
      "anio": 2025,
      "version": "1.0 TSI Style Special Edition 85 kW (115 CV)",
@@ -815,7 +823,7 @@
      "url": "https://www.coches.com/coches-segunda-mano/ocasion-seat-arona-115-10-tsi-s_s-x-perience-115.htm?id=wDsD0KQii7It"
     },
     {
-     "precio": 16990,
+     "precio": 16900,
      "km": 15446,
      "anio": 2025,
      "version": "1.0 TSI Style Special Edition 85 kW (115 CV)",
@@ -832,7 +840,7 @@
     }
    ],
    "media": 18000,
-   "minimo": 16990,
+   "minimo": 16900,
    "maximo": 19300,
    "diferencia": -100
   },
@@ -935,7 +943,7 @@
    "anuncios": 7,
    "detalle": [
     {
-     "precio": 27490,
+     "precio": 27400,
      "km": 5970,
      "anio": 2025,
      "version": "1.5 eTSI DSG 110 kW (150 CV)",
@@ -992,7 +1000,7 @@
     }
    ],
    "media": 29850,
-   "minimo": 27490,
+   "minimo": 27400,
    "maximo": 32700,
    "diferencia": 1050
   },
@@ -1054,26 +1062,26 @@
      "url": "https://www.coches.com/coches-segunda-mano/ocasion-seat-arona-116-10-tsi-s_s-style-115.htm?id=ufgBd-0guoOm"
     },
     {
+     "precio": 19200,
+     "km": 28425,
+     "anio": 2026,
+     "version": "1.0 TSI 85KW STYLE+ S/S 5P",
+     "fuente": "Carnovo",
+     "url": "https://carnovo.com/es/stock/seat/arona/25cb45d7-d460-43d1-902c-a350d636ec6f"
+    },
+    {
      "precio": 18900,
      "km": 17847,
      "anio": 2026,
      "version": "1.0 TSI S&S Style 85 kW (115 CV)",
      "fuente": "coches.com",
      "url": "https://www.coches.com/coches-segunda-mano/ocasion-seat-arona-116-10-tsi-s_s-style-115.htm?id=h4Z-d9vQHBRS"
-    },
-    {
-     "precio": 18490,
-     "km": 16866,
-     "anio": 2026,
-     "version": "1.0 TSI S&S Style+ 85 kW (115 CV)",
-     "fuente": "coches.com",
-     "url": "https://www.coches.com/coches-segunda-mano/ocasion-seat-arona-116-10-tsi-s_s-style-115.htm?id=fOCF5_5xV79l"
     }
    ],
-   "media": 18800,
+   "media": 18900,
    "minimo": 18490,
    "maximo": 19500,
-   "diferencia": 100
+   "diferencia": 0
   },
   "20": {
    "n": 20,
@@ -1483,14 +1491,6 @@
      "url": "https://www.coches.com/km0/seminuevo-cupra-formentor-150-15-etsi-150-dsg.htm?id=OGaHnFjYFBPO"
     },
     {
-     "precio": 34000,
-     "km": 4500,
-     "anio": 2026,
-     "version": "1.5 ETSI MHEV 110KW DSG BEYOND 5P",
-     "fuente": "Carnovo",
-     "url": "https://carnovo.com/es/stock/cupra/formentor/9a796363-f33a-4d27-92ba-ad1125b83b48"
-    },
-    {
      "precio": 31900,
      "km": 7992,
      "anio": 2026,
@@ -1537,12 +1537,20 @@
      "version": "1.5 eTSI 110kW (150 CV) DSG",
      "fuente": "coches.com",
      "url": "https://www.coches.com/km0/seminuevo-cupra-formentor-150-15-etsi-150-dsg.htm?id=0YFyJgmgl98U"
+    },
+    {
+     "precio": 31900,
+     "km": 10,
+     "anio": 2026,
+     "version": "1.5 eTSI DSG 110 kW (150 CV)",
+     "fuente": "coches.com",
+     "url": "https://www.coches.com/km0/seminuevo-cupra-formentor-150-15-etsi-150-dsg.htm?id=fV08nheEUbAS"
     }
    ],
-   "media": 32100,
+   "media": 31850,
    "minimo": 27990,
    "maximo": 35900,
-   "diferencia": 1400
+   "diferencia": 1650
   },
   "27": {
    "n": 27,
@@ -1902,12 +1910,20 @@
      "url": "https://www.coches.com/km0/seminuevo-cupra-leon-204-14-tsi-e-hybrid-dsg-204.htm?id=a-_JAxx5tolq"
     },
     {
-     "precio": 30900,
+     "precio": 30490,
      "km": 5240,
      "anio": 2025,
      "version": "1.5 TSI e-Hybrid DSG 150 kW (204 CV)",
      "fuente": "coches.com",
      "url": "https://www.coches.com/km0/seminuevo-cupra-leon-204-14-tsi-e-hybrid-dsg-204.htm?id=4gfB2uzs0cQh"
+    },
+    {
+     "precio": 33900,
+     "km": 6068,
+     "anio": 2025,
+     "version": "fam. 1.5 PHEV 150KW DSG SP 5P",
+     "fuente": "Carnovo",
+     "url": "https://carnovo.com/es/stock/cupra/leon/23afc21a-510e-4e40-951f-06570c18cae4"
     },
     {
      "precio": 30490,
@@ -1918,26 +1934,18 @@
      "url": "https://www.coches.com/km0/seminuevo-cupra-leon-204-15-tsi-e-hybrid-150kw-dsg.htm?id=N0uFrs7N6Oj4"
     },
     {
-     "precio": 30490,
-     "km": 10509,
+     "precio": 30950,
+     "km": 9540,
      "anio": 2025,
-     "version": "1.5 TSI e-Hybrid 150W (204CV) DSG",
-     "fuente": "coches.com",
-     "url": "https://www.coches.com/coches-segunda-mano/ocasion-cupra-leon-204-15-tsi-e-hybrid-150kw-dsg.htm?id=wguIxOxrhZtT"
-    },
-    {
-     "precio": 29990,
-     "km": 11146,
-     "anio": 2025,
-     "version": "1.5 TSI e-Hybrid DSG 150 kW (204 CV)",
-     "fuente": "coches.com",
-     "url": "https://www.coches.com/coches-segunda-mano/ocasion-cupra-leon-204-14-tsi-e-hybrid-dsg-204.htm?id=csaY0X2T8W2R"
+     "version": "1.5 PHEV 150KW DSG 5P",
+     "fuente": "Carnovo",
+     "url": "https://carnovo.com/es/stock/cupra/leon/7c02b8f6-2fad-439b-8592-bd122f49bf94"
     }
    ],
-   "media": 33600,
-   "minimo": 29990,
+   "media": 34100,
+   "minimo": 30490,
    "maximo": 37900,
-   "diferencia": 3300
+   "diferencia": 2800
   },
   "32": {
    "n": 32,
@@ -2399,14 +2407,6 @@
      "url": "https://www.coches.com/km0/seminuevo-cupra-formentor-150-15-etsi-150-dsg.htm?id=OGaHnFjYFBPO"
     },
     {
-     "precio": 34000,
-     "km": 4500,
-     "anio": 2026,
-     "version": "1.5 ETSI MHEV 110KW DSG BEYOND 5P",
-     "fuente": "Carnovo",
-     "url": "https://carnovo.com/es/stock/cupra/formentor/9a796363-f33a-4d27-92ba-ad1125b83b48"
-    },
-    {
      "precio": 31900,
      "km": 7992,
      "anio": 2026,
@@ -2453,12 +2453,20 @@
      "version": "1.5 eTSI 110kW (150 CV) DSG",
      "fuente": "coches.com",
      "url": "https://www.coches.com/km0/seminuevo-cupra-formentor-150-15-etsi-150-dsg.htm?id=0YFyJgmgl98U"
+    },
+    {
+     "precio": 31900,
+     "km": 10,
+     "anio": 2026,
+     "version": "1.5 eTSI DSG 110 kW (150 CV)",
+     "fuente": "coches.com",
+     "url": "https://www.coches.com/km0/seminuevo-cupra-formentor-150-15-etsi-150-dsg.htm?id=fV08nheEUbAS"
     }
    ],
-   "media": 32100,
+   "media": 31850,
    "minimo": 27990,
    "maximo": 35900,
-   "diferencia": 400
+   "diferencia": 650
   },
   "39": {
    "n": 39,
@@ -2654,20 +2662,12 @@
      "url": "https://www.coches.com/coches-segunda-mano/ocasion-seat-arona-116-10-tsi-s_s-style-115.htm?id=sCHfn_dNPbPc"
     },
     {
-     "precio": 17700,
+     "precio": 17490,
      "km": 12459,
      "anio": 2025,
      "version": "1.0 TSI Style Special Edition 85 kW (115 CV)",
      "fuente": "coches.com",
      "url": "https://www.coches.com/coches-segunda-mano/ocasion-seat-arona-115-10-tsi-s_s-x-perience-115.htm?id=ojDpEJEwSEFN"
-    },
-    {
-     "precio": 18200,
-     "km": 12852,
-     "anio": 2025,
-     "version": "1.0 TSI 85KW STYLE SPECIAL EDITION 5P",
-     "fuente": "Carnovo",
-     "url": "https://carnovo.com/es/stock/seat/arona/0516f15f-b2d4-4ec4-a92e-6b8edaf5617e"
     },
     {
      "precio": 19900,
@@ -2676,12 +2676,20 @@
      "version": "1.0 TSI 85kW (115CV) Xperience",
      "fuente": "coches.com",
      "url": "https://www.coches.com/coches-segunda-mano/ocasion-seat-arona-116-10-tsi-s_s-style-115.htm?id=yxZpwL8qXQEz"
+    },
+    {
+     "precio": 17200,
+     "km": 13253,
+     "anio": 2025,
+     "version": "1.0 TSI Style Special Edition 85 kW (115 CV)",
+     "fuente": "coches.com",
+     "url": "https://www.coches.com/coches-segunda-mano/ocasion-seat-arona-115-10-tsi-s_s-x-perience-115.htm?id=5hFsAmUfbp9E"
     }
    ],
-   "media": 18400,
+   "media": 18250,
    "minimo": 17200,
    "maximo": 19900,
-   "diferencia": 500
+   "diferencia": 650
   },
   "43": {
    "n": 43,
@@ -3359,7 +3367,7 @@
      "url": "https://www.coches.com/km0/seminuevo-cupra-formentor-150-15-tsi-150.htm?id=BXetuoYEnyaT"
     },
     {
-     "precio": 28400,
+     "precio": 28200,
      "km": 6363,
      "anio": 2025,
      "version": "1.5 TSI 110 kW (150 CV)",
@@ -3375,10 +3383,10 @@
      "url": "https://www.coches.com/km0/seminuevo-cupra-formentor-150-15-tsi-150.htm?id=KGT5PZo4vZMe"
     }
    ],
-   "media": 30100,
-   "minimo": 28400,
+   "media": 30050,
+   "minimo": 28200,
    "maximo": 32790,
-   "diferencia": -1200
+   "diferencia": -1150
   },
   "53": {
    "n": 53,
@@ -3469,12 +3477,20 @@
    "anuncios": 7,
    "detalle": [
     {
-     "precio": 30900,
+     "precio": 30490,
      "km": 5240,
      "anio": 2025,
      "version": "1.5 TSI e-Hybrid DSG 150 kW (204 CV)",
      "fuente": "coches.com",
      "url": "https://www.coches.com/km0/seminuevo-cupra-leon-204-14-tsi-e-hybrid-dsg-204.htm?id=4gfB2uzs0cQh"
+    },
+    {
+     "precio": 33900,
+     "km": 6068,
+     "anio": 2025,
+     "version": "fam. 1.5 PHEV 150KW DSG SP 5P",
+     "fuente": "Carnovo",
+     "url": "https://carnovo.com/es/stock/cupra/leon/23afc21a-510e-4e40-951f-06570c18cae4"
     },
     {
      "precio": 33900,
@@ -3493,6 +3509,14 @@
      "url": "https://www.coches.com/km0/seminuevo-cupra-leon-204-15-tsi-e-hybrid-150kw-dsg.htm?id=N0uFrs7N6Oj4"
     },
     {
+     "precio": 30950,
+     "km": 9540,
+     "anio": 2025,
+     "version": "1.5 PHEV 150KW DSG 5P",
+     "fuente": "Carnovo",
+     "url": "https://carnovo.com/es/stock/cupra/leon/7c02b8f6-2fad-439b-8592-bd122f49bf94"
+    },
+    {
      "precio": 30490,
      "km": 10509,
      "anio": 2025,
@@ -3501,34 +3525,18 @@
      "url": "https://www.coches.com/coches-segunda-mano/ocasion-cupra-leon-204-15-tsi-e-hybrid-150kw-dsg.htm?id=wguIxOxrhZtT"
     },
     {
-     "precio": 29990,
+     "precio": 29490,
      "km": 11146,
      "anio": 2025,
      "version": "1.5 TSI e-Hybrid DSG 150 kW (204 CV)",
      "fuente": "coches.com",
      "url": "https://www.coches.com/coches-segunda-mano/ocasion-cupra-leon-204-14-tsi-e-hybrid-dsg-204.htm?id=csaY0X2T8W2R"
-    },
-    {
-     "precio": 30490,
-     "km": 11243,
-     "anio": 2025,
-     "version": "1.5 TSI e-Hybrid 150W (204CV) DSG",
-     "fuente": "coches.com",
-     "url": "https://www.coches.com/coches-segunda-mano/ocasion-cupra-leon-204-15-tsi-e-hybrid-150kw-dsg.htm?id=q7SO4ZGe72GU"
-    },
-    {
-     "precio": 30400,
-     "km": 11723,
-     "anio": 2025,
-     "version": "1.5 TSI e-Hybrid DSG 150 kW (204 CV)",
-     "fuente": "coches.com",
-     "url": "https://www.coches.com/coches-segunda-mano/ocasion-cupra-leon-204-14-tsi-e-hybrid-dsg-204.htm?id=pJ92KEGlLew5"
     }
    ],
-   "media": 30950,
-   "minimo": 29990,
+   "media": 31400,
+   "minimo": 29490,
    "maximo": 33900,
-   "diferencia": 2950
+   "diferencia": 2500
   },
   "55": {
    "n": 55,
@@ -3905,85 +3913,6 @@
   },
   "61": {
    "n": 61,
-   "coche": "SEAT Arona 1.0 TSI S&S Style 85 kW (115 CV)",
-   "url_nuestra": "/esp/concesionario-seat-automoviles-rueda/seat-arona-gasolina-115-cv-del-2026-en-malaga/221003212",
-   "nuestro": 18700,
-   "km": 18973,
-   "anio": 2026,
-   "anuncios": 8,
-   "detalle": [
-    {
-     "precio": 18890,
-     "km": 19733,
-     "anio": 2026,
-     "version": "1.0 TSI S&S Style + Sound 85 kW (115 CV)",
-     "fuente": "coches.com",
-     "url": "https://www.coches.com/coches-segunda-mano/ocasion-seat-arona-116-10-tsi-s_s-style-115.htm?id=_sO1dHEYNfd1"
-    },
-    {
-     "precio": 18900,
-     "km": 17847,
-     "anio": 2026,
-     "version": "1.0 TSI S&S Style 85 kW (115 CV)",
-     "fuente": "coches.com",
-     "url": "https://www.coches.com/coches-segunda-mano/ocasion-seat-arona-116-10-tsi-s_s-style-115.htm?id=h4Z-d9vQHBRS"
-    },
-    {
-     "precio": 18490,
-     "km": 16866,
-     "anio": 2026,
-     "version": "1.0 TSI S&S Style+ 85 kW (115 CV)",
-     "fuente": "coches.com",
-     "url": "https://www.coches.com/coches-segunda-mano/ocasion-seat-arona-116-10-tsi-s_s-style-115.htm?id=fOCF5_5xV79l"
-    },
-    {
-     "precio": 17490,
-     "km": 16348,
-     "anio": 2026,
-     "version": "1.0 TSI S&S Style+ 85 kW (115 CV)",
-     "fuente": "coches.com",
-     "url": "https://www.coches.com/coches-segunda-mano/ocasion-seat-arona-116-10-tsi-s_s-style-115.htm?id=PPQgKurkNQbi"
-    },
-    {
-     "precio": 18490,
-     "km": 15681,
-     "anio": 2026,
-     "version": "1.0 TSI S&S Style+ 85 kW (115 CV)",
-     "fuente": "coches.com",
-     "url": "https://www.coches.com/coches-segunda-mano/ocasion-seat-arona-116-10-tsi-s_s-style-115.htm?id=z3mzl-r7_sZv"
-    },
-    {
-     "precio": 18790,
-     "km": 15329,
-     "anio": 2026,
-     "version": "1.0 TSI S&S Style 85 kW (115 CV)",
-     "fuente": "coches.com",
-     "url": "https://www.coches.com/coches-segunda-mano/ocasion-seat-arona-116-10-tsi-s_s-style-115.htm?id=HJph8FVt4Y0d"
-    },
-    {
-     "precio": 17890,
-     "km": 15143,
-     "anio": 2026,
-     "version": "1.0 TSI S&S Style 85 kW (115 CV)",
-     "fuente": "coches.com",
-     "url": "https://www.coches.com/coches-segunda-mano/ocasion-seat-arona-116-10-tsi-s_s-style-115.htm?id=nTHzbQjbFbk5"
-    },
-    {
-     "precio": 20990,
-     "km": 15133,
-     "anio": 2026,
-     "version": "1.0 TSI 85kW (115CV) Start&Stop Style",
-     "fuente": "coches.com",
-     "url": "https://www.coches.com/coches-segunda-mano/ocasion-seat-arona-116-10-tsi-s_s-style-115.htm?id=ZV4k5i-hsj-T"
-    }
-   ],
-   "media": 18750,
-   "minimo": 17490,
-   "maximo": 20990,
-   "diferencia": -50
-  },
-  "62": {
-   "n": 62,
    "coche": "SEAT Ateca 1.5 TSI S&S X-Perience DSG 110 kW (150 CV)",
    "url_nuestra": null,
    "nuestro": 22500,
@@ -3992,8 +3921,8 @@
    "anuncios": 0,
    "detalle": []
   },
-  "63": {
-   "n": 63,
+  "62": {
+   "n": 62,
    "coche": "SEAT León 1.5 TSI e-Hybrid FR XM DSG 150 kW (204 CV)",
    "url_nuestra": null,
    "nuestro": 31000,
@@ -4019,8 +3948,8 @@
     }
    ]
   },
-  "64": {
-   "n": 64,
+  "63": {
+   "n": 63,
    "coche": "Volkswagen Tiguan Advance 1.5 TSI 110 kW (150 CV) DSG",
    "url_nuestra": null,
    "nuestro": 24900,
@@ -4090,8 +4019,8 @@
    "maximo": 26450,
    "diferencia": 2100
   },
-  "65": {
-   "n": 65,
+  "64": {
+   "n": 64,
    "coche": "SEAT Ateca 1.5 TSI S&S FR DSG 110 kW (150 CV)",
    "url_nuestra": null,
    "nuestro": 31200,
@@ -4153,8 +4082,8 @@
    "maximo": 33900,
    "diferencia": 150
   },
-  "66": {
-   "n": 66,
+  "65": {
+   "n": 65,
    "coche": "Volkswagen T-Cross Advance 1.0 TSI 81 kW (110 CV)",
    "url_nuestra": null,
    "nuestro": 16500,
